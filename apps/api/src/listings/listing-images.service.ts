@@ -84,7 +84,7 @@ export class ListingImagesService {
   async cleanup(removedKeys: string[]): Promise<void> {
     await Promise.all(
       removedKeys.map((key) =>
-        this.storage.delete(key).catch((error) => this.logger.warn(`Silinemedi: ${key} (${String(error)})`))
+        this.storage.deleteImage(key).catch((error) => this.logger.warn(`Silinemedi: ${key} (${String(error)})`))
       )
     )
   }
@@ -111,7 +111,8 @@ export class ListingImagesService {
     }
 
     const finalKey = `listings/${listingId}/${randomUUID()}.${imageExtensions[sniffed]}`
-    await this.storage.move(tmpKey, finalKey)
+    // Orijinal + küçük WebP kopyalar (kart 480 px, detay 1080 px).
+    await this.storage.promoteImage(tmpKey, finalKey)
     return finalKey
   }
 

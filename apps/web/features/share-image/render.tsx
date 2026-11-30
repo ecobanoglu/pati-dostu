@@ -133,7 +133,8 @@ async function buildData(
           .join(" · ")
       : null,
     features,
-    photo: await photoDataUrl(listing.images[0]?.url),
+    // Orijinal JPEG: sayfadaki 1080 px kopya WebP, Satori onu okuyamaz.
+    photo: await photoDataUrl(listing.images[0]?.originalUrl),
     qr: `data:image/svg+xml;base64,${Buffer.from(qrSvg).toString("base64")}`,
     link: `${host}${shortPath}`,
     host,

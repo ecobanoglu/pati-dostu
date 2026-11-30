@@ -56,7 +56,8 @@ export type ListingDetailData = ListingCardData & {
   source: "foster_home" | "street" | "shelter" | "clinic" | null
   lastSeenAddress: string | null
   viewCount: number
-  images: Array<{ url: string }>
+  /** `url` 1080 px WebP kopya (sayfa), `originalUrl` orijinal JPEG (paylaşım görseli). */
+  images: Array<{ url: string; originalUrl: string }>
   owner: {
     id: string
     name: string

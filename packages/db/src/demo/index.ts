@@ -16,6 +16,7 @@ import { DeleteObjectsCommand, ListObjectsV2Command, PutObjectCommand, S3Client 
 import { and, eq, inArray, isNull, like, or, sql } from "drizzle-orm"
 
 import { createDb } from "../client.js"
+import { imageVariantKey, renderImageVariants } from "../images.js"
 import {
   breed,
   city,
@@ -90,6 +91,26 @@ const s3 = new S3Client({
 })
 
 const demoEmail = (key: string) => `${key}@${DEMO_EMAIL_DOMAIN}`
+
+/** Demo fotoğrafını ve API'nin yüklemede ürettiği küçük WebP kopyalarını (480 / 1080 px) depoya yazar. */
+async function putImage(key: string, file: string) {
+  const body = await readFile(file)
+  const put = (k: string, b: Uint8Array, contentType: string) =>
+    s3.send(
+      new PutObjectCommand({
+        Bucket: bucket,
+        Key: k,
+        Body: b,
+        ContentType: contentType,
+        CacheControl: "public, max-age=31536000, immutable",
+      })
+    )
+  const variants = await renderImageVariants(body)
+  await Promise.all([
+    put(key, body, "image/jpeg"),
+    ...variants.map((v) => put(imageVariantKey(key, v.variant), v.body, v.contentType)),
+  ])
+}
 
 /** Demo konu ve cevap kimliklerinin öneki (gerçek hesaba yazılan demo içerik de bununla bulunup silinir). */
 const DEMO_TOPIC_PREFIX = "de000000-"
@@ -371,9 +392,7 @@ async function seedListings(owners: Map<string, string>): Promise<Map<string, { 
     const files = photos.get(d.key) ?? []
     for (const [order, file] of files.entries()) {
       const key = `listings/${row.id}/${randomUUID()}.jpg`
-      await s3.send(
-        new PutObjectCommand({ Bucket: bucket, Key: key, Body: await readFile(file), ContentType: "image/jpeg" })
-      )
+      await putImage(key, file)
       await db.insert(listingImage).values({ listingId: row.id, url: key, sortOrder: order, isCover: order === 0 })
       imageCount++
     }
@@ -440,9 +459,7 @@ async function seedForum(owners: Map<string, string>) {
     })
     for (const [order, file] of (photos.get(`topic-${t.key}`) ?? []).entries()) {
       const key = `forum/${id}/${randomUUID()}.jpg`
-      await s3.send(
-        new PutObjectCommand({ Bucket: bucket, Key: key, Body: await readFile(file), ContentType: "image/jpeg" })
-      )
+      await putImage(key, file)
       await db.insert(forumTopicImage).values({ topicId: id, url: key, sortOrder: order })
     }
     const followers = new Set([authorId, ...(t.followers ?? []).map(who)])
@@ -504,9 +521,7 @@ async function seedPosts(owners: Map<string, string>) {
     let coverUrl: string | null = null
     if (file) {
       coverUrl = `posts/${id}/${randomUUID()}.jpg`
-      await s3.send(
-        new PutObjectCommand({ Bucket: bucket, Key: coverUrl, Body: await readFile(file), ContentType: "image/jpeg" })
-      )
+      await putImage(coverUrl, file)
     }
     const words = plainText(d.content).split(/\s+/).filter(Boolean).length
     const at = new Date(Date.now() - d.daysAgo * 86_400_000)

@@ -33,7 +33,7 @@
     "tabBarLabel": "Hızlı menü"
   },
   "UserMenu": {
-    "open": "Hesap menüsü",
+    "menuSuffix": ", hesap menüsü",
     "goToAccount": "Hesabıma git",
     "dashboard": "Panel özeti",
     "myListings": "İlanlarım",
@@ -339,6 +339,7 @@
     "unsavedChanges": "Kaydedilmemiş değişiklikler var. Sayfadan çıkmak istediğinize emin misiniz?"
   },
   "ListingsPage": {
+    "resultsHeading": "Bulunan ilanlar",
     "breadcrumbHome": "Anasayfa",
     "breadcrumbListings": "İlanlar",
     "titleAll": "Tüm ilanlar",
@@ -1844,7 +1845,7 @@
     "closesAt": "{day}, {n}. aralık kapanış",
     "removeRange": "{day}, {n}. aralığı kaldır",
     "addRange": "+ Ara ekle",
-    "addRangeFor": "{day} için aralık ekle",
+    "addRangeFor": "({day} için)",
     "copyAll": "Tüm günlere kopyala",
     "hoursNote": "Öğle arası için \"+ Ara ekle\" ile ikinci bir saat aralığı girin. Bayram ve resmî tatil kapanışları onaydan sonra eklenebilecek. Barınaklarda bu saatler \"Ziyaret saatleri\" olarak gösterilir.",
     "declaration": "Bilgilerin doğru olduğunu ve kurumu temsil etmeye yetkili olduğumu beyan ederim.",

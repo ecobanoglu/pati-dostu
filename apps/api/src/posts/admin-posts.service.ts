@@ -314,6 +314,8 @@ export class AdminPostsService {
     const coverUrl = input.coverKey ? this.toKey(input.coverKey) : null
     const fresh = [...new Set([...imageKeys(content), ...(coverUrl ? [coverUrl] : [])])].filter((k) => !known.has(k))
     await Promise.all(fresh.map((key) => this.checkImage(key)))
+    // Kapak doğrudan kalıcı alana yüklenir: kart (480 px) ve yazı sayfası (1080 px) kopyaları burada üretilir.
+    if (coverUrl && !coverUrl.startsWith("http")) await this.storage.ensureImageVariants(coverUrl)
 
     const now = Date.now()
     const everPublished = existing?.publishedAt != null && existing.publishedAt.getTime() <= now

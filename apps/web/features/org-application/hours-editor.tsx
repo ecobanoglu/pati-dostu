@@ -145,10 +145,11 @@ export function HoursEditor({
                         const opensAt = addMinutes(last, 60)
                         setDay(day, { ...d, ranges: [...d.ranges, { opensAt, closesAt: addMinutes(opensAt, 180) }] })
                       }}
-                      aria-label={t("addRangeFor", { day: name })}
                       className="min-h-tap text-sm font-extrabold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring"
                     >
                       {t("addRange")}
+                      {/* Ekrandaki metin erişilebilir adın başında kalır; gün yalnız ekran okuyucuya eklenir (WCAG 2.5.3). */}
+                      <span className="sr-only"> {t("addRangeFor", { day: name })}</span>
                     </button>
                   )}
                   {day === 0 && (

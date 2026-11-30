@@ -6,5 +6,5 @@
     "types": ["node"]
   },
   "include": ["src"],
-  "exclude": ["src/seed", "src/demo"]
+  "exclude": ["src/seed", "src/demo", "src/tools"]
 }

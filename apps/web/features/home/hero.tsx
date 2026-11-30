@@ -18,7 +18,7 @@ export async function Hero() {
 
   return (
     <section aria-labelledby="hero-title" className="bg-smoke">
-      <div className="mx-auto grid max-w-site grid-cols-[minmax(0,1fr)] items-center gap-10 px-4 pt-6 pb-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:px-6 lg:py-16">
+      <div className="mx-auto grid max-w-site grid-cols-[minmax(0,1fr)] items-center gap-10 px-4 pt-6 pb-8 lg:items-start lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:px-6 lg:py-16">
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:gap-6">
           <p className="justify-self-start rounded-full bg-background px-3.5 py-1.5 text-sm font-extrabold text-primary">
             {t("badge")}

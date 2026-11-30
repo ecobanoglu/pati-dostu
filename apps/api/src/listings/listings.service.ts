@@ -259,7 +259,7 @@ export class ListingsService {
       districtId: row.l.districtId,
       microchipNumber: row.l.microchipNumber,
       showPhone: row.l.showPhone,
-      images: keys.map((key) => ({ key, url: this.storage.publicUrl(key) })),
+      images: keys.map((key) => ({ key, url: this.storage.imageUrl(key, "thumb") })),
       reviewNote: row.l.reviewNote,
       reviewFields: (row.l.reviewFields as ReviewableField[] | null) ?? null,
       rejectionReason: row.l.rejectionReason,
@@ -322,7 +322,11 @@ export class ListingsService {
     const showPhone = row.l.showPhone && Boolean(row.owner.phone)
     return {
       ...this.toDetailBase(row, locale),
-      images: keys.map((key) => ({ url: this.storage.publicUrl(key) })),
+      // Sayfada 1080 px kopya; orijinal JPEG paylaşım görseli için (Satori WebP okumaz).
+      images: keys.map((key) => ({
+        url: this.storage.imageUrl(key, "large"),
+        originalUrl: this.storage.publicUrl(key),
+      })),
       owner: {
         id: row.owner.id,
         name: row.owner.name,
@@ -507,7 +511,7 @@ export class ListingsService {
       title: r.title,
       type: r.type,
       status: r.status,
-      coverUrl: r.cover ? this.storage.publicUrl(r.cover) : null,
+      coverUrl: r.cover ? this.storage.imageUrl(r.cover, "thumb") : null,
       gender: r.gender,
       vaccinated: r.vaccinated,
       neutered: r.neutered,

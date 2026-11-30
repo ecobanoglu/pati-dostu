@@ -210,16 +210,20 @@ export function ListingResults({
           )}
         </div>
       ) : (
-        <ul
-          data-listing-results
-          className={cn("grid gap-3 sm:gap-5", view === "grid" ? "grid-cols-2 xl:grid-cols-3" : "grid-cols-1")}
-        >
-          {items.map((listing, i) => (
-            <li key={listing.id}>
-              <ListingCard listing={listing} layout={view} priority={i < 3} />
-            </li>
-          ))}
-        </ul>
+        <>
+          {/* Kart başlıkları h3: başlık sırası atlamasın diye (h1 → h3) görünmez bölüm başlığı. */}
+          <h2 className="sr-only">{t("resultsHeading")}</h2>
+          <ul
+            data-listing-results
+            className={cn("grid gap-3 sm:gap-5", view === "grid" ? "grid-cols-2 xl:grid-cols-3" : "grid-cols-1")}
+          >
+            {items.map((listing, i) => (
+              <li key={listing.id}>
+                <ListingCard listing={listing} layout={view} priority={i < 3} />
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
       {/* Daha fazla yükle (masaüstü + mobil) */}

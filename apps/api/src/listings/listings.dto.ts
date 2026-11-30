@@ -119,7 +119,7 @@ export class ListingDetailDto extends createZodDto(
   listingCardSchema
     .extend({
       ...detailFields,
-      images: z.array(z.object({ url: z.string() })),
+      images: z.array(z.object({ url: z.string(), originalUrl: z.string() })),
       owner: z.object({
         id: z.string(),
         name: z.string(),

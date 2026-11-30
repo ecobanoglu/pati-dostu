@@ -285,7 +285,8 @@ export function ListingForm({
           >
             <X aria-hidden="true" className="size-6" />
           </Link>
-          <p className="flex-1 font-extrabold text-heading">{listing ? t("titleEdit") : t("title")}</p>
+          {/* Mobilde sayfanın tek h1'i (masaüstü başlığı gizli). */}
+          <h1 className="flex-1 font-extrabold text-heading">{listing ? t("titleEdit") : t("title")}</h1>
           <p className="pr-3 font-extrabold text-primary" aria-live="polite">
             {t("stepOf", { current: step + 1, total: STEPS.length })}
           </p>

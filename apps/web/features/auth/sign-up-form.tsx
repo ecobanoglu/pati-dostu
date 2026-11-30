@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button"
 import { Link, useRouter } from "@/i18n/navigation"
 import { authClient } from "@/lib/auth-client"
 import { authErrorCode, useErrorMessage } from "@/lib/errors"
+import { useResolved } from "@/lib/use-resolved"
 
 import { GoogleButton } from "./google-button"
 import { useAbsoluteUrl } from "./use-absolute-url"
@@ -25,7 +26,8 @@ export type CityOption = { id: string; name: string }
  * Kayıt formu (tasarım: 10-kayit-ol). Alanlar ve kurallar @pati-dostu/validators › signUpSchema ile API'yle aynı.
  * Başarılı kayıtta Better Auth doğrulama e-postası gönderir; kullanıcı "E-postanı doğrula" sayfasına geçer.
  */
-export function SignUpForm({ cities }: { cities: CityOption[] }) {
+export function SignUpForm({ cities: citiesPromise }: { cities: Promise<CityOption[]> }) {
+  const cities = useResolved(citiesPromise, [])
   const t = useTranslations("SignUp")
   const locale = useLocale()
   const errorMessage = useErrorMessage()

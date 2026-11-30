@@ -1,7 +1,6 @@
 import { ArrowRight } from "lucide-react"
 import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
-import { Suspense } from "react"
 
 import { PageBand } from "@/components/layout/page-band"
 import { Link } from "@/i18n/navigation"
@@ -17,10 +16,10 @@ export async function contactMetadata(): Promise<Metadata> {
   return { title: t("title"), description: t("subtitle"), alternates: await pageAlternates("/contact") }
 }
 
-/** Giriş yapmış kullanıcının adı ve e-postasıyla hazır form (oturum okuduğu için Suspense içinde). */
-async function FormWithUser() {
+/** Giriş yapmış kullanıcının adı ve e-postası (yoksa boş); form beklemeden çizilir, bu söz gelince alanları doldurur. */
+async function userDefaults(): Promise<{ name: string; email: string } | undefined> {
   const user = await getCurrentUser()
-  return <ContactForm defaults={user ? { name: user.name, email: user.email } : undefined} />
+  return user ? { name: user.name, email: user.email } : undefined
 }
 
 /**
@@ -35,9 +34,8 @@ export async function ContactView() {
       <PageBand title={t("title")} subtitle={t("subtitle")} />
       <div className="mx-auto grid max-w-site grid-cols-[minmax(0,1fr)] gap-5 px-4 pt-6 pb-14 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-6 lg:px-6 lg:pt-8">
         <section aria-label={t("formTitle")} className="rounded-card border border-border bg-background p-5 lg:p-7">
-          <Suspense fallback={<ContactForm />}>
-            <FormWithUser />
-          </Suspense>
+          {/* Yedek form + gerçek form düzeni yazılanları sildiği için tek form; oturum bilgisi söz olarak gelir. */}
+          <ContactForm defaults={userDefaults()} />
         </section>
 
         <aside className="grid content-start gap-4">

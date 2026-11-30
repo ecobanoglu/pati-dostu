@@ -319,7 +319,7 @@ export class MessagingService {
         title: r.listing.title,
         status: r.listing.status,
         deleted: r.listing.deletedAt !== null,
-        coverUrl: r.cover ? this.storage.publicUrl(r.cover) : null,
+        coverUrl: r.cover ? this.storage.imageUrl(r.cover, "thumb") : null,
       },
       lastMessage: r.last
         ? {

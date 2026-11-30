@@ -313,7 +313,8 @@ export async function ListingDetailView({ params }: { params: Promise<{ slug: st
 /** İlan detayı yüklenirken: galeri ve sütun iskeletleri. */
 export function ListingDetailFallback() {
   return (
-    <div aria-hidden="true" className="mx-auto max-w-site lg:px-6 lg:py-8">
+    // En az bir ekran boyu: içerik gelince footer görünür alanda aşağı itilmesin (düzen kayması — CLS).
+    <div aria-hidden="true" className="mx-auto min-h-dvh max-w-site lg:px-6 lg:py-8">
       <div className="h-15 border-b border-border lg:hidden" />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_280px_300px]">
         <div className="grid gap-4">

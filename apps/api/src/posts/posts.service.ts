@@ -1,5 +1,6 @@
 import { HttpStatus, Injectable } from "@nestjs/common"
 import { type Database, localize, post, postCategory, postTag, tag, user } from "@pati-dostu/db"
+import type { ImageVariant } from "@pati-dostu/db/images"
 import { mapPostImages, type PostNode, POSTS_PAGE_SIZE, type PostsQuery } from "@pati-dostu/validators"
 import { and, asc, count, desc, eq, isNull, ne, or, type SQL, sql } from "drizzle-orm"
 
@@ -127,6 +128,8 @@ export class PostsService {
       content: mapPostImages(row.content as PostNode, (src) =>
         src.startsWith("http") ? src : this.storage.publicUrl(src)
       ) as Record<string, unknown>,
+      // Kartlarda 480 px, yazı sayfasında 1080 px kapak.
+      coverUrl: this.coverUrl(row.coverUrl, "large"),
       sourceUrl: row.sourceUrl,
       tags,
       related: related.map((r) => this.toCard(r, locale)),
@@ -142,6 +145,12 @@ export class PostsService {
       .update(post)
       .set({ viewCount: sql`${post.viewCount} + 1` })
       .where(and(eq(post.id, id), visible, meId ? ne(post.authorId, meId) : undefined))
+  }
+
+  /** Kapak adresi: depo anahtarıysa istenen küçük kopya, tam adresse (eski / dış kaynak) olduğu gibi. */
+  private coverUrl(value: string | null, variant: ImageVariant): string | null {
+    if (!value) return null
+    return value.startsWith("http") ? value : this.storage.imageUrl(value, variant)
   }
 
   /** Kart sorgusunun temeli: yazar ve kategori birleştirilmiş. */
@@ -162,7 +171,7 @@ export class PostsService {
       slug: r.slug,
       title: r.title,
       excerpt: r.excerpt,
-      coverUrl: r.coverUrl ? (r.coverUrl.startsWith("http") ? r.coverUrl : this.storage.publicUrl(r.coverUrl)) : null,
+      coverUrl: this.coverUrl(r.coverUrl, "thumb"),
       category:
         r.categorySlug && r.categoryName ? { slug: r.categorySlug, name: localize(r.categoryName, locale) } : null,
       region: r.type === "news" ? (r.country === "TR" ? "tr" : "world") : null,

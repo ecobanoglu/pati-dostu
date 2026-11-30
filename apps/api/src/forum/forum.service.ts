@@ -217,7 +217,7 @@ export class ForumService {
       ...this.toCard(row, locale),
       categoryId: row.categoryId,
       body: row.body,
-      images: images.map((i) => this.storage.publicUrl(i.url)),
+      images: images.map((i) => this.storage.imageUrl(i.url, "large")),
       replies: replies.map((r) => this.toReply(r)),
     }
   }
@@ -316,7 +316,7 @@ export class ForumService {
     const keys: string[] = []
     for (const { key, ext } of checked) {
       const finalKey = `forum/${id}/${randomUUID()}.${ext}`
-      await this.storage.move(key, finalKey)
+      await this.storage.promoteImage(key, finalKey)
       keys.push(finalKey)
     }
     await this.db.transaction(async (tx) => {
@@ -543,7 +543,7 @@ export class ForumService {
       vetAnswered: r.vetAnswered,
       answerCount: r.answerCount,
       viewCount: r.viewCount,
-      coverUrl: r.cover ? this.storage.publicUrl(r.cover) : null,
+      coverUrl: r.cover ? this.storage.imageUrl(r.cover, "thumb") : null,
       createdAt: r.createdAt.toISOString(),
       lastActivityAt: r.lastActivityAt.toISOString(),
     }

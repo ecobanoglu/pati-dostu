@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button"
 import { Link } from "@/i18n/navigation"
 import { apiFetch } from "@/lib/api-browser"
 import { useErrorMessage } from "@/lib/errors"
+import { useResolved } from "@/lib/use-resolved"
 
 /**
  * İletişim formu (tasarım 06-genel-sayfalar/04, 10): konu, ad soyad, e-posta ("Yanıtı bu adrese göndeririz"),
@@ -29,17 +30,18 @@ import { useErrorMessage } from "@/lib/errors"
  * üstünde gösterilir. Gönderilince teşekkür kutusu ("Yeni mesaj gönder" formu sıfırlar). Giriş yapmış kullanıcının
  * adı ve e-postası hazır gelir (değiştirilebilir).
  */
-export function ContactForm({ defaults }: { defaults?: { name: string; email: string } }) {
+export function ContactForm({ defaults }: { defaults?: Promise<{ name: string; email: string } | undefined> }) {
   const t = useTranslations("Contact")
   const errorMessage = useErrorMessage()
   const [sent, setSent] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const successRef = useRef<HTMLDivElement>(null)
 
+  const user = useResolved(defaults, undefined)
   const initial = {
     topic: "general" as const,
-    name: defaults?.name ?? "",
-    email: defaults?.email ?? "",
+    name: user?.name ?? "",
+    email: user?.email ?? "",
     listing: "",
     message: "",
   }
@@ -47,6 +49,14 @@ export function ContactForm({ defaults }: { defaults?: { name: string; email: st
     resolver: zodResolver(contactFormSchema),
     defaultValues: { ...initial, kvkk: false as unknown as true },
   })
+
+  // Üyenin adı / e-postası sonradan gelir: yalnız kullanıcının henüz dokunmadığı boş alanları doldur.
+  useEffect(() => {
+    if (!user) return
+    for (const key of ["name", "email"] as const) {
+      if (!form.getFieldState(key).isDirty && !form.getValues(key)) form.setValue(key, user[key])
+    }
+  }, [user, form])
   const { errors, isSubmitting } = form.formState
   const message = useWatch({ control: form.control, name: "message" }) ?? ""
   /** Alan hatasının çevirisi. */

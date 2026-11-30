@@ -107,7 +107,11 @@ export function TrendChart({ series }: { series: AdminDashboard["series"] }) {
         <figure className="grid gap-2">
           <div aria-hidden="true" className="h-60 w-full sm:h-64">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={series.points} margin={{ top: 12, right: 8, bottom: 0, left: -16 }}>
+              <LineChart
+                accessibilityLayer={false}
+                data={series.points}
+                margin={{ top: 12, right: 8, bottom: 0, left: -16 }}
+              >
                 <CartesianGrid vertical={false} stroke="var(--color-border)" />
                 <XAxis
                   dataKey="at"

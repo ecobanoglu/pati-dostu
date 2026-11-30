@@ -356,7 +356,8 @@ export function Inbox({
   const list = (
     <div className={cn("flex min-h-0 flex-col lg:border-r lg:border-border", panelOpen && !isDesktop && "hidden")}>
       <div className="grid gap-3 p-4 lg:p-4">
-        <h1 className="text-2xl font-extrabold text-heading max-lg:hidden">{t("title")}</h1>
+        {/* Mobilde görsel başlık yok (tasarım) ama sayfa başlığı ekran okuyucuya kalır. */}
+        <h1 className="text-2xl font-extrabold text-heading max-lg:sr-only">{t("title")}</h1>
         {notice && (
           <p role="status" className="rounded-xl bg-smoke-2 px-3 py-2 text-sm font-bold text-heading lg:hidden">
             {t(notice === "missing" ? "notFound" : "listingUnavailable")}
@@ -485,6 +486,8 @@ export function Inbox({
   if (items.length === 0 && !draftOpen && !searching && !notice) {
     return (
       <div className="flex flex-col items-center gap-3 rounded-card border border-border bg-background px-6 py-14 text-center">
+        {/* Liste (ve içindeki h1) çizilmediği için sayfa başlığı burada; görsel başlık boş durum metni. */}
+        <h1 className="sr-only">{t("title")}</h1>
         <PdMark className="size-16 opacity-30 grayscale" />
         <h2 className="text-xl font-extrabold text-heading">{t("emptyTitle")}</h2>
         <p className="max-w-sm text-body">{t("emptyText")}</p>

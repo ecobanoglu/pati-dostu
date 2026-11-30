@@ -33,7 +33,7 @@
     "tabBarLabel": "Quick menu"
   },
   "UserMenu": {
-    "open": "Account menu",
+    "menuSuffix": ", account menu",
     "goToAccount": "Go to my account",
     "dashboard": "Overview",
     "myListings": "My listings",
@@ -339,6 +339,7 @@
     "unsavedChanges": "You have unsaved changes. Are you sure you want to leave?"
   },
   "ListingsPage": {
+    "resultsHeading": "Matching listings",
     "breadcrumbHome": "Home",
     "breadcrumbListings": "Listings",
     "titleAll": "All listings",
@@ -1844,7 +1845,7 @@
     "closesAt": "{day}, range {n} closes",
     "removeRange": "Remove {day} range {n}",
     "addRange": "+ Add break",
-    "addRangeFor": "Add a range for {day}",
+    "addRangeFor": "(for {day})",
     "copyAll": "Copy to all days",
     "hoursNote": "Use \"+ Add break\" to enter a second range for a lunch break. Holiday closures can be added after approval. For shelters these hours are shown as \"Visiting hours\".",
     "declaration": "I declare that the information is correct and that I am authorized to represent the organization.",

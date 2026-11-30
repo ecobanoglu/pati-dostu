@@ -33,12 +33,11 @@ export function UserMenu({ user }: { user: Me }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={t("open")}
-        className="inline-flex min-h-tap items-center gap-2 rounded-full border border-border py-1 pr-3 pl-1 text-[15px] font-bold text-heading transition-colors hover:border-primary data-popup-open:border-primary data-popup-open:bg-smoke focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      >
+      <DropdownMenuTrigger className="inline-flex min-h-tap items-center gap-2 rounded-full border border-border py-1 pr-3 pl-1 text-[15px] font-bold text-heading transition-colors hover:border-primary data-popup-open:border-primary data-popup-open:bg-smoke focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
         <UserAvatar user={user} className="size-8 text-xs" />
+        {/* Erişilebilir ad içerikten gelir: görünen ad + yalnız ekran okuyucunun duyduğu ek (WCAG 2.5.3 — ad, etiketle aynı başlar). */}
         <span className="max-w-32 truncate">{firstName}</span>
+        <span className="sr-only">{t("menuSuffix")}</span>
         <ChevronDown aria-hidden="true" className="size-4" />
       </DropdownMenuTrigger>
 

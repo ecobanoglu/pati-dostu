@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
-import { Suspense } from "react"
 
 import { AuthShell } from "@/features/auth/auth-shell"
 import { SignUpForm } from "@/features/auth/sign-up-form"
@@ -14,12 +13,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Şehir listesiyle birlikte form. Liste önbellekteyse sayfa önceden üretilir; API'ye ulaşılamamışsa (kısa önbellek)
- * istek anında gelir. Bu yüzden Suspense içinde: o sırada şehir seçeneği boş form gösterilir.
+ * Şehir seçenekleri (yalnız kimlik + ad). Form bunu beklemeden çizilir ve söz gelince seçenekleri doldurur: yedek form
+ * + gerçek form düzeninde, liste istek anında gelirse (önbellek boşken) kullanıcının o arada yazdıkları silinirdi.
  */
-async function SignUpFormWithCities() {
+async function cityOptions() {
   const cities = await getCities()
-  return <SignUpForm cities={cities.map(({ id, name }) => ({ id, name }))} />
+  return cities.map(({ id, name }) => ({ id, name }))
 }
 
 /** Kayıt sayfası (tasarım: 10-kayit-ol, 27-mobil-kayit-ol). */
@@ -39,9 +38,7 @@ export default async function SignUpPage() {
         </>
       }
     >
-      <Suspense fallback={<SignUpForm cities={[]} />}>
-        <SignUpFormWithCities />
-      </Suspense>
+      <SignUpForm cities={cityOptions()} />
     </AuthShell>
   )
 }

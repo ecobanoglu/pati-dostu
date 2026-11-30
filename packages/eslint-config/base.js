@@ -13,7 +13,16 @@ import tseslint from "typescript-eslint"
  *   export default [...base]
  */
 export default defineConfig(
-  globalIgnores(["**/node_modules/", "**/dist/", "**/.next/", "**/.turbo/", "**/coverage/"]),
+  globalIgnores([
+    "**/node_modules/",
+    "**/dist/",
+    "**/.next/",
+    "**/.next-e2e/",
+    "**/playwright-report/",
+    "**/test-results/",
+    "**/.turbo/",
+    "**/coverage/",
+  ]),
   js.configs.recommended,
   tseslint.configs.recommended,
   {

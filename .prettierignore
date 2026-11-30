@@ -1,8 +1,13 @@
 pnpm-lock.yaml
 node_modules
 .next
+.next-e2e
+playwright-report
+test-results
 .turbo
 dist
+# drizzle-kit üretir (migration anlık görüntüleri); elle biçimlendirilmez
+packages/db/drizzle/meta
 coverage
 docs/tasarim
 *.svg

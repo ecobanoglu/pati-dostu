@@ -1,0 +1,133 @@
+import { expect, test } from "@playwright/test"
+
+import { Api, createUser, hasNoHorizontalOverflow, signIn, type TestUser, uid } from "./support"
+
+/** Herkese açık sayfalar ve beklenen h1 (adres → başlık). */
+const PUBLIC_PAGES: Array<[string, RegExp]> = [
+  ["/", /.+/],
+  ["/ilanlar", /ilan/i],
+  ["/topluluk", /Topluluk/],
+  ["/blog", /Blog/],
+  ["/haberler", /Haberler/],
+  ["/hakkimizda", /Hakkımızda/],
+  ["/sosyal-sorumluluk", /Sosyal sorumluluk/],
+  ["/iletisim", /İletişim/],
+  ["/sss", /Sık sorulan sorular/],
+  ["/yasal/kvkk", /KVKK Aydınlatma Metni/],
+  ["/veterinerler", /Veterinerler/],
+]
+
+test.describe("genel sayfalar", () => {
+  for (const [path, h1] of PUBLIC_PAGES) {
+    test(`${path} masaüstü ve mobilde açılır`, async ({ page }) => {
+      const errors: string[] = []
+      page.on("pageerror", (e) => errors.push(e.message))
+      const res = await page.goto(path)
+      expect(res?.status()).toBe(200)
+      await expect(page.getByRole("heading", { level: 1 }).first()).toHaveText(h1)
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.reload()
+      await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible()
+      expect(await hasNoHorizontalOverflow(page), "mobilde yatay taşma").toBe(true)
+      expect(errors).toEqual([])
+    })
+  }
+
+  test("olmayan adres gerçek 404", async ({ page }) => {
+    const res = await page.goto(`/olmayan-sayfa-${uid()}`)
+    expect(res?.status()).toBe(404)
+    await expect(page.getByRole("heading", { level: 1, name: "Bu sayfa yuvasını bulamadı" })).toBeVisible()
+  })
+
+  test("robots.txt yayın dışında siteyi kapatır, sitemap çalışır", async ({ request }) => {
+    const robots = await request.get("/robots.txt")
+    expect(await robots.text()).toMatch(/Disallow: \/\s*$/m)
+    const sitemap = await request.get("/sitemap.xml")
+    expect(sitemap.status()).toBe(200)
+    expect(await sitemap.text()).toContain("<loc>https://pati-dostu.com/hakkimizda</loc>")
+  })
+})
+
+test.describe.serial("iletişim ve admin", () => {
+  let admin: TestUser
+  let applicant: TestUser
+
+  test.beforeAll(async () => {
+    admin = await createUser({ name: "Admin Kutusu", admin: true })
+    applicant = await createUser({ name: "Ayşe Barınakçı" })
+  })
+
+  test("iletişim formu → admin kutusu", async ({ page, browser }) => {
+    const name = `İletişim Deneme ${uid()}`
+    await page.goto("/iletisim", { waitUntil: "networkidle" })
+    await page.getByLabel(/Ad soyad/).fill(name)
+    await page.getByLabel(/E-posta/).fill("ziyaretci-e2e@example.com")
+    await page.getByLabel(/Mesajınız/).fill("Merhaba, kurumsal üyelik için gereken bilgileri öğrenmek istiyorum.")
+    await page.getByLabel(/KVKK Aydınlatma Metni/).check()
+    await page.getByRole("button", { name: "Gönder" }).click()
+    await expect(page.getByText("Mesajınız bize ulaştı")).toBeVisible()
+
+    const adminCtx = await browser.newContext()
+    await signIn(adminCtx, admin)
+    const a = await adminCtx.newPage()
+    await a.goto("/admin/iletisim")
+    await a.getByRole("link", { name: new RegExp(name) }).click()
+    await expect(a.getByRole("heading", { level: 2, name })).toBeVisible()
+    await expect(a.locator("article")).toContainText("Okundu")
+    await adminCtx.close()
+  })
+
+  test("kurum başvurusu → admin onayı → kurum hesabı", async ({ page, browser }) => {
+    const orgName = `Patiler Barınağı ${uid()}`
+    await signIn(page.context(), applicant)
+    await page.goto("/hesabim/kurumsal-basvuru?tur=barinak", { waitUntil: "networkidle" })
+    await expect(page.getByRole("heading", { level: 1, name: "Kurumsal başvuru" })).toBeVisible()
+    await page.getByRole("button", { name: "Sahiplendirme" }).click()
+    await page.getByLabel("Kurum adı").fill(orgName)
+    await page.getByLabel("Vergi numarası").fill("35-999-002")
+    await page.getByLabel("Kurum telefonu").fill("0232 555 12 34")
+    await page.getByLabel("Kurum e-postası").fill("barinak-e2e@example.com")
+    await page.getByLabel("Şehir").selectOption({ label: "İzmir" })
+    await expect(page.getByLabel("İlçe").locator("option", { hasText: "Bornova" })).toHaveCount(1)
+    await page.getByLabel("İlçe").selectOption({ label: "Bornova" })
+    await page.getByLabel("Açık adres").fill("Kazımdirik Mah. 100. Sok. No: 1")
+    await page.getByRole("checkbox", { name: /Bilgilerin doğru olduğunu/ }).check({ force: true })
+    await page.getByRole("checkbox", { name: /Kurumsal Üyelik Şartları/ }).check({ force: true })
+    await page.getByRole("button", { name: "Başvuruyu gönder" }).click()
+    await expect(page.getByRole("heading", { name: "Başvurunuz inceleniyor" })).toBeVisible()
+
+    const adminCtx = await browser.newContext()
+    await signIn(adminCtx, admin)
+    const a = await adminCtx.newPage()
+    await a.goto("/admin/kurum-basvurulari")
+    await a.locator("section[aria-labelledby=apps-title]").getByRole("link", { name: orgName }).click()
+    await a.getByRole("button", { name: "Onayla" }).click()
+    await a.getByRole("dialog", { name: "Başvuru onaylansın mı?" }).getByRole("button", { name: "Onayla" }).click()
+    // Karar kalıcı olarak ayrıntıda görünür (kısa bildirim sayfa yenilenince kaybolabilir).
+    await expect(a.locator("section[aria-labelledby=app-result]")).toContainText("onaylandı")
+    await adminCtx.close()
+
+    const me = await (await Api.signIn(applicant.email)).ok<{ role: string }>("GET", "/me")
+    expect(me.role).toBe("shelter")
+  })
+
+  test("admin dashboard ve raporlar", async ({ page }) => {
+    await signIn(page.context(), admin)
+    await page.goto("/admin")
+    await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible()
+    await expect(page.locator("section[aria-labelledby=trend-title] .recharts-line")).toHaveCount(2)
+    await page.goto("/admin/raporlar")
+    await expect(page.getByRole("heading", { level: 1, name: "Raporlar" })).toBeVisible()
+    await expect(page.getByRole("heading", { name: "İlan türüne göre" })).toBeVisible()
+    const csv = await page.getByRole("link", { name: "İlan listesi (CSV)" }).getAttribute("href")
+    const res = await page.request.get(csv ?? "")
+    expect(res.status()).toBe(200)
+    expect(await res.text()).toContain("İlan no;Başlık")
+  })
+
+  test("admin olmayan admin paneline giremez", async ({ page }) => {
+    await signIn(page.context(), applicant)
+    await page.goto("/admin")
+    await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toHaveCount(0)
+  })
+})

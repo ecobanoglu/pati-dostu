@@ -7,6 +7,8 @@ import createNextIntlPlugin from "next-intl/plugin"
 if (existsSync("../../.env")) process.loadEnvFile("../../.env")
 
 const nextConfig: NextConfig = {
+  // Uçtan uca testler ayrı klasöre derlenir (NEXT_DIST_DIR=.next-e2e): normal derleme ve pnpm dev etkilenmez.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   cacheComponents: true,
   partialPrefetching: true,
   typedRoutes: true,

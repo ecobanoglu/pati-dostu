@@ -35,10 +35,24 @@ async function load() {
   if (state.status === "loading") return
   if (state.status !== "idle" && Date.now() - state.loadedAt < STALE_MS) return
   setState({ status: "loading" })
+  // Yükleme sürerken yapılan eklemeler/çıkarmalar kaydedilir ve gelen listenin üzerine uygulanır; yoksa geç gelen
+  // yanıt, sayfa açılır açılmaz basılan kalbi geri alırdı.
+  pendingChanges = new Map()
   const { data, error } = await apiFetch<{ listingNos: number[] }>("/me/favorites/ids")
-  if (data) setState({ status: "ready", nos: new Set(data.listingNos), loadedAt: Date.now() })
-  else setState({ status: error.status === 401 ? "guest" : "idle", nos: new Set(), loadedAt: Date.now() })
+  const changes = pendingChanges
+  pendingChanges = null
+  if (data) {
+    const nos = new Set(data.listingNos)
+    for (const [no, on] of changes) {
+      if (on) nos.add(no)
+      else nos.delete(no)
+    }
+    setState({ status: "ready", nos, loadedAt: Date.now() })
+  } else setState({ status: error.status === 401 ? "guest" : "idle", nos: new Set(), loadedAt: Date.now() })
 }
+
+/** İlk yükleme sürerken yapılan değişiklikler (ilan no → favoride mi); yükleme yokken null. */
+let pendingChanges: Map<number, boolean> | null = null
 
 /**
  * İlanı favoriye ekler/çıkarır. Arayüz hemen güncellenir (iyimser), istek başarısız olursa geri alınır.
@@ -50,9 +64,11 @@ export async function toggleFavorite(listingNo: number, on: boolean): Promise<"o
   if (on) next.add(listingNo)
   else next.delete(listingNo)
   setState({ nos: next })
+  pendingChanges?.set(listingNo, on)
   const { error } = await apiFetch(`/listings/${listingNo}/favorite`, { method: on ? "PUT" : "DELETE" })
   if (!error) return "ok"
   const guest = error.status === 401
+  pendingChanges?.set(listingNo, !on)
   setState({ nos: previous, status: guest ? "guest" : state.status })
   return guest ? "guest" : "failed"
 }

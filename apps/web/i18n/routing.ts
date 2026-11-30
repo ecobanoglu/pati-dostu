@@ -49,6 +49,7 @@ export const routing = defineRouting({
     "/admin/reports": { tr: "/admin/sikayetler", en: "/admin/reports" },
     "/admin/users": { tr: "/admin/kullanicilar", en: "/admin/users" },
     "/admin/community": { tr: "/admin/topluluk", en: "/admin/community" },
+    "/admin/dictionary": { tr: "/admin/sozluk", en: "/admin/dictionary" },
     "/admin/organization-applications": {
       tr: "/admin/kurum-basvurulari",
       en: "/admin/organization-applications",

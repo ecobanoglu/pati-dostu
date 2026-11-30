@@ -49,6 +49,10 @@ export const breed = pgTable(
     size: sizeEnum(),
     /** "Melez / Bilinmiyor" seçeneği; listede en üstte gösterilir. */
     isMixed: boolean().notNull().default(false),
+    /** İlan formundaki sıra (admin › Sözlük'te sürükleyerek); eşitlerde ada göre. */
+    sortOrder: smallint().notNull().default(0),
+    /** Pasif ırk yeni ilan formunda görünmez (ilanı olan ırk silinemez, pasife alınır). */
+    active: boolean().notNull().default(true),
     ...timestamps,
   },
   (t) => [unique().on(t.speciesId, t.slug), index().on(t.speciesId)]

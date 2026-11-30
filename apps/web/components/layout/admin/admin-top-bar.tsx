@@ -10,7 +10,7 @@ import { AdminMobileMenu } from "./admin-mobile-menu"
 import { AdminSearch } from "./admin-search"
 
 /** Yol izindeki bağlantı verilebilen admin sayfaları. */
-type CrumbHref = "/admin/posts" | "/admin/users"
+type CrumbHref = "/admin/posts" | "/admin/users" | "/admin/dictionary"
 
 /** Oturumdaki admin'in profil menüsü (cookie okuduğu için Suspense içinde). */
 async function AdminUser() {

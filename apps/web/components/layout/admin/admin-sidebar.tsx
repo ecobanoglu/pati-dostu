@@ -3,6 +3,7 @@
 import {
   ArrowLeft,
   BookOpen,
+  BookText,
   Building2,
   Flag,
   LayoutGrid,
@@ -22,7 +23,8 @@ import { type AdminCounts, useAdminCounts } from "@/lib/use-admin-counts"
 import { cn } from "@/lib/utils"
 
 type NavItem = {
-  key: "listingReview" | "listings" | "users" | "applications" | "community" | "reports" | "blog" | "news"
+  key:
+    "listingReview" | "listings" | "users" | "applications" | "community" | "reports" | "blog" | "news" | "dictionary"
   href: {
     pathname:
       | "/admin/listing-review"
@@ -30,6 +32,7 @@ type NavItem = {
       | "/admin/users"
       | "/admin/organization-applications"
       | "/admin/community"
+      | "/admin/dictionary"
       | "/admin/reports"
       | "/admin/posts"
     query?: Record<string, string>
@@ -100,6 +103,12 @@ const NAV: NavItem[] = [
     href: { pathname: "/admin/posts", query: { tur: "haber" } },
     icon: Newspaper,
     isActive: (p, q) => isPosts(p) && q.get("tur") === "haber",
+  },
+  {
+    key: "dictionary",
+    href: { pathname: "/admin/dictionary" },
+    icon: BookText,
+    isActive: (p) => p === "/admin/dictionary",
   },
 ]
 

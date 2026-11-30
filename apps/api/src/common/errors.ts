@@ -85,6 +85,10 @@ export const ErrorCode = {
   // Blog / haber (admin)
   /** Elle girilen adres parçası (slug) başka bir yazıda kullanılıyor. */
   SLUG_TAKEN: "SLUG_TAKEN",
+  /** Sözlük kaydı kullanımda (ilan, konu, yazı); silinemez — ırk ve gerekçe pasife alınabilir. */
+  DICTIONARY_IN_USE: "DICTIONARY_IN_USE",
+  /** "Melez / Bilinmiyor" ırkı sabittir; düzenlenemez, silinemez, sırası değişmez. */
+  MIXED_BREED_FIXED: "MIXED_BREED_FIXED",
   /** Planlı yayın saati geçmişte. */
   SCHEDULE_IN_PAST: "SCHEDULE_IN_PAST",
   /** İçerikte izin verilmeyen düğüm ya da bozuk belge. */

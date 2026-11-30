@@ -23,3 +23,16 @@ export async function refreshForumCaches(): Promise<void> {
   if (user?.role !== "admin") return
   updateTag("forum")
 }
+
+/**
+ * Sözlük değişikliğinden sonra herkese açık önbellekleri geçersiz kılar: sözlük (tür, ırk, il, ilçe), topluluk ve
+ * blog kategorileri, ilan kartlarındaki tür / ırk adları. Yalnız admin çağırabilir.
+ */
+export async function refreshDictionaryCaches(): Promise<void> {
+  const user = await getCurrentUser()
+  if (user?.role !== "admin") return
+  updateTag("dictionary")
+  updateTag("forum")
+  updateTag("posts")
+  updateTag("listings")
+}

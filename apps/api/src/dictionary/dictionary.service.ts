@@ -43,16 +43,28 @@ export class DictionaryService {
     return rows.map((r) => ({ ...r, name: localize(r.name, locale) }))
   }
 
-  /** Bir türün ırkları: "Melez / Bilinmiyor" ilk sırada, diğerleri istenen dilde alfabetik. Tür yoksa 404. */
+  /**
+   * Bir türün aktif ırkları: "Melez / Bilinmiyor" ilk sırada, diğerleri admin'in belirlediği sırayla (Sözlük), eşitlerde
+   * istenen dilde alfabetik. Pasif ırklar yeni ilan formunda görünmez. Tür yoksa 404.
+   */
   async breeds(speciesId: string, locale: Locale) {
     await this.ensureExists(species, speciesId)
     const rows = await this.db
-      .select({ id: breed.id, name: breed.name, slug: breed.slug, size: breed.size, isMixed: breed.isMixed })
+      .select({
+        id: breed.id,
+        name: breed.name,
+        slug: breed.slug,
+        size: breed.size,
+        isMixed: breed.isMixed,
+        sortOrder: breed.sortOrder,
+      })
       .from(breed)
-      .where(and(eq(breed.speciesId, speciesId), isNull(breed.deletedAt)))
-    const localized = rows.map((r) => ({ ...r, name: localize(r.name, locale) }))
-    const sorted = localized.filter((r) => !r.isMixed).sort(byName(locale))
-    return [...localized.filter((r) => r.isMixed), ...sorted]
+      .where(and(eq(breed.speciesId, speciesId), eq(breed.active, true), isNull(breed.deletedAt)))
+    const compare = byName(locale)
+    return rows
+      .map((r) => ({ ...r, name: localize(r.name, locale) }))
+      .sort((a, b) => Number(b.isMixed) - Number(a.isMixed) || a.sortOrder - b.sortOrder || compare(a, b))
+      .map(({ sortOrder: _, ...r }) => r)
   }
 
   /** Üst kayıt (il, tür) yoksa veya silinmişse 404 fırlatır. */

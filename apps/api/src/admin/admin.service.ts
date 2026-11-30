@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import { type Database, listing, organization, report } from "@pati-dostu/db"
+import { contactMessage, type Database, listing, organization, report } from "@pati-dostu/db"
 import { and, count, eq, isNull, sql } from "drizzle-orm"
 
 import { InjectDb } from "../database/database.module.js"
@@ -10,9 +10,9 @@ import type { AdminCounts } from "./admin.dto.js"
 export class AdminService {
   constructor(@InjectDb() private readonly db: Database) {}
 
-  /** Bekleyen işler: onay bekleyen ilan, değerlendirilmemiş kurum başvurusu, açık şikâyet dosyası. */
+  /** Bekleyen işler: onay bekleyen ilan, değerlendirilmemiş kurum başvurusu, açık şikâyet dosyası, yeni iletişim mesajı. */
   async counts(): Promise<AdminCounts> {
-    const [[listings], [applications], [reports]] = await Promise.all([
+    const [[listings], [applications], [reports], [contacts]] = await Promise.all([
       this.db
         .select({ value: count() })
         .from(listing)
@@ -26,11 +26,16 @@ export class AdminService {
         .select({ value: sql<number>`count(distinct (${report.targetType}, ${report.targetId}))::int` })
         .from(report)
         .where(eq(report.status, "open")),
+      this.db
+        .select({ value: count() })
+        .from(contactMessage)
+        .where(and(eq(contactMessage.status, "new"), isNull(contactMessage.deletedAt))),
     ])
     return {
       pendingListings: listings?.value ?? 0,
       pendingApplications: applications?.value ?? 0,
       openReports: reports?.value ?? 0,
+      newContactMessages: contacts?.value ?? 0,
     }
   }
 }

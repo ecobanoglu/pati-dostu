@@ -9,6 +9,7 @@ import {
   Flag,
   LayoutDashboard,
   LayoutGrid,
+  Mail,
   type LucideIcon,
   MessagesSquare,
   Newspaper,
@@ -33,6 +34,7 @@ type NavItem = {
     | "applications"
     | "community"
     | "reports"
+    | "contact"
     | "blog"
     | "news"
     | "dictionary"
@@ -48,6 +50,7 @@ type NavItem = {
       | "/admin/community"
       | "/admin/dictionary"
       | "/admin/reports"
+      | "/admin/contact"
       | "/admin/posts"
     query?: Record<string, string>
   }
@@ -63,7 +66,7 @@ const isPosts = (p: string) => p === "/admin/posts" || p.startsWith("/admin/post
 
 /**
  * Admin menüsü (tasarım 07-admin/*). Karar: yalnız yapılmış sayfalar görünür; 5. aşamanın her adımında yeni öğe
- * eklendi: Dashboard, İlan onayı, İlanlar, Kullanıcılar, Kurum başvuruları, Topluluk, Şikayetler, Blog, Haberler,
+ * eklendi: Dashboard, İlan onayı, İlanlar, Kullanıcılar, Kurum başvuruları, Topluluk, Şikayetler, İletişim, Blog, Haberler,
  * Sözlük, Raporlar (Denetim kaydı ve Ayarlar yok — karar).
  */
 const NAV: NavItem[] = [
@@ -112,6 +115,13 @@ const NAV: NavItem[] = [
     icon: Flag,
     count: "openReports",
     isActive: (p) => p === "/admin/reports",
+  },
+  {
+    key: "contact",
+    href: { pathname: "/admin/contact" },
+    icon: Mail,
+    count: "newContactMessages",
+    isActive: (p) => p === "/admin/contact",
   },
   {
     key: "blog",

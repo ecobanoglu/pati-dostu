@@ -31,6 +31,8 @@ const envSchema = z.object({
 
   RESEND_API_KEY: optional,
   EMAIL_FROM: z.string().default("Pati Dostu <iletisim@pati-dostu.com>"),
+  /** İletişim formu mesajlarının iletildiği adres (yanıt adresi gönderenin e-postası). */
+  CONTACT_INBOX_EMAIL: z.preprocess((v) => (v === "" ? undefined : v), z.email().default("iletisim@pati-dostu.com")),
   SMTP_HOST: optional,
   SMTP_PORT: z.coerce.number().int().default(1025),
 

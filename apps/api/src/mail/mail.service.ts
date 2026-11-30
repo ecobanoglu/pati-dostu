@@ -9,6 +9,8 @@ export type MailMessage = {
   subject: string
   html: string
   text: string
+  /** "Yanıtla" denince gidilecek adres (iletişim formu: gönderenin e-postası). */
+  replyTo?: string
 }
 
 /**

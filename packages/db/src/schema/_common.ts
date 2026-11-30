@@ -137,3 +137,17 @@ export const moderationAreaEnum = pgEnum("moderation_area", [
 export const bannedTermCategoryEnum = pgEnum("banned_term_category", ["insult", "sale", "other"])
 
 export const termMatchEnum = pgEnum("term_match", ["exact", "contains"])
+
+/** İletişim formu konuları (6. aşama 1b). */
+export const contactTopicEnum = pgEnum("contact_topic", [
+  "general",
+  "listing",
+  "account",
+  "organization",
+  "feedback",
+  "abuse",
+  "other",
+])
+
+/** İletişim mesajının admin kutusundaki durumu: yeni → okundu → yanıtlandı. */
+export const contactStatusEnum = pgEnum("contact_status", ["new", "read", "replied"])

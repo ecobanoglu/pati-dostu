@@ -1,6 +1,6 @@
-import { index, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core"
+import { index, integer, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core"
 
-import { createdAt, id, timestamps } from "./_common.js"
+import { contactStatusEnum, contactTopicEnum, createdAt, id, timestamps } from "./_common.js"
 import { user } from "./auth.js"
 
 export const notification = pgTable(
@@ -31,4 +31,26 @@ export const auditLog = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index().on(t.entity, t.entityId), index().on(t.actorId), index().on(t.createdAt)]
+)
+
+/**
+ * İletişim formu mesajları (6. aşama 1b): iletisim@ adresine e-postayla da iletilir; admin panelinde "İletişim"
+ * kutusunda okunur ve yanıtlandı olarak işaretlenir. Misafir de gönderebilir (`userId` boş). İlgili ilan bağlantısı
+ * verildiyse ilan numarası saklanır. Silme yumuşaktır.
+ */
+export const contactMessage = pgTable(
+  "contact_message",
+  {
+    id: id(),
+    topic: contactTopicEnum().notNull(),
+    name: text().notNull(),
+    email: text().notNull(),
+    message: text().notNull(),
+    /** İlgili ilanın numarası (bağlantıdan çözülür); yoksa null. */
+    listingNo: integer(),
+    userId: text().references(() => user.id, { onDelete: "set null" }),
+    status: contactStatusEnum().notNull().default("new"),
+    ...timestamps,
+  },
+  (t) => [index().on(t.status, t.createdAt.desc())]
 )

@@ -1190,7 +1190,10 @@
     "TERM_TOO_SHORT": "Kelime en az 2 karakter olmalı.",
     "TERM_TOO_LONG": "Kelime en fazla 60 karakter olabilir.",
     "TERM_EXISTS": "Bu kelime zaten listede (Türkçe karakter farkı yok sayılır).",
-    "RANGE_INVALID": "Tarih aralığı geçersiz."
+    "RANGE_INVALID": "Tarih aralığı geçersiz.",
+    "CONTACT_MESSAGE_TOO_SHORT": "Mesajınız en az 20 karakter olmalı.",
+    "LISTING_LINK_INVALID": "Geçerli bir ilan bağlantısı ya da ilan numarası girin (ör. PD-101193).",
+    "KVKK_NOT_ACCEPTED": "Devam etmek için KVKK Aydınlatma Metni'ni okuduğunuzu onaylayın."
   },
   "Posts": {
     "blogTitle": "Blog",
@@ -1261,7 +1264,8 @@
       "community": "Topluluk",
       "dictionary": "Sözlük",
       "dashboard": "Dashboard",
-      "analytics": "Raporlar"
+      "analytics": "Raporlar",
+      "contact": "İletişim"
     },
     "pending": "bekliyor",
     "searchLabel": "Admin panelinde ara",
@@ -2583,6 +2587,97 @@
           "a": "Hesabım › Profil ve ayarlar sayfasındaki \"Hesabı sil\" bölümünden. Hesabınız hemen kapatılır; ilanlarınız yayından kalkar, kişisel bilgileriniz silinir."
         }
       }
+    }
+  },
+  "Contact": {
+    "title": "İletişim",
+    "subtitle": "Soru, öneri ve bildirimleriniz için bize yazın.",
+    "formTitle": "Bize yazın",
+    "topic": "Konu",
+    "topics": {
+      "general": "Genel soru",
+      "listing": "İlan hakkında",
+      "account": "Hesap / giriş sorunu",
+      "organization": "Kurumsal üyelik",
+      "feedback": "Öneri / geri bildirim",
+      "abuse": "Kötüye kullanım bildirimi",
+      "other": "Diğer"
+    },
+    "name": "Ad soyad",
+    "email": "E-posta",
+    "emailHint": "Yanıtı bu adrese göndeririz",
+    "listing": "İlgili ilan bağlantısı",
+    "listingHint": "Bir ilanla ilgiliyse; bağlantı ya da ilan numarası (PD-…)",
+    "listingPlaceholder": "https://pati-dostu.com/ilan/…",
+    "message": "Mesajınız",
+    "messageHint": "En az {min} karakter · {count}/{max}",
+    "kvkk": "<link>KVKK Aydınlatma Metni</link>'ni okudum.",
+    "submit": "Gönder",
+    "sending": "Gönderiliyor…",
+    "sentTitle": "Mesajınız bize ulaştı",
+    "sentText": "Teşekkürler! Genellikle 2 iş günü içinde e-posta adresinize yanıt veriyoruz.",
+    "sendAnother": "Yeni mesaj gönder",
+    "channelsTitle": "Diğer kanallar",
+    "social": "Instagram, X, Facebook, YouTube:",
+    "responseTime": "Gönüllü bir ekip olduğumuz için telefon hattımız yok. Genellikle 2 iş günü içinde yanıtlıyoruz.",
+    "urgentTitle": "Acil bir durum mu?",
+    "urgentText": "Yaralı veya tehlikedeki bir hayvan için <link>en yakın veterinere</link> ya da belediyenizin veteriner işleri müdürlüğüne başvurun.",
+    "faq": "Sık sorulan sorular"
+  },
+  "AdminContact": {
+    "title": "İletişim",
+    "listTitle": "İletişim mesajları",
+    "statusFilter": "Mesaj durumu",
+    "status": {
+      "new": "Yeni",
+      "read": "Okundu",
+      "replied": "Yanıtlandı"
+    },
+    "empty": {
+      "new": "Yeni mesaj yok.",
+      "read": "Okunmuş, yanıt bekleyen mesaj yok.",
+      "replied": "Yanıtlanmış mesaj yok."
+    },
+    "topics": {
+      "general": "Genel soru",
+      "listing": "İlan hakkında",
+      "account": "Hesap / giriş",
+      "organization": "Kurumsal üyelik",
+      "feedback": "Öneri / geri bildirim",
+      "abuse": "Kötüye kullanım",
+      "other": "Diğer"
+    },
+    "member": "Üye",
+    "guest": "Misafir",
+    "pagination": "Mesaj sayfaları",
+    "pageOf": "Sayfa {page} / {pages}",
+    "prev": "Önceki sayfa",
+    "next": "Sonraki sayfa",
+    "backToList": "Mesajlara dön",
+    "selectMessage": "Okumak için bir mesaj seçin.",
+    "notFound": "Mesaj bulunamadı ya da silinmiş.",
+    "sender": "Gönderen",
+    "openUser": "{name} (Kullanıcılar'da aç)",
+    "deletedMember": "Üye (hesap kapatılmış)",
+    "listing": "İlgili ilan",
+    "untitled": "Başlıksız ilan",
+    "openListing": "İlanı aç",
+    "newTab": "(yeni sekmede açılır)",
+    "openInAdmin": "İlanlar'da aç",
+    "listingMissing": "ilan bulunamadı",
+    "messageLabel": "Mesaj",
+    "reply": "E-postayla yanıtla",
+    "replyHint": "Yanıt e-posta programınızdan gönderilir; gönderdikten sonra \"Yanıtlandı olarak işaretle\"ye basın.",
+    "markReplied": "Yanıtlandı olarak işaretle",
+    "markUnread": "Okunmadı yap",
+    "delete": "Sil",
+    "cancel": "Vazgeç",
+    "deleteTitle": "Mesaj silinsin mi?",
+    "deleteText": "Mesaj kutudan kaldırılır. Gelen kutusuna giden e-posta silinmez.",
+    "statusChanged": {
+      "new": "Mesaj yeniden okunmadı olarak işaretlendi.",
+      "read": "Mesaj okundu olarak işaretlendi.",
+      "replied": "Mesaj yanıtlandı olarak işaretlendi."
     }
   }
 }

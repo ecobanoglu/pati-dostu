@@ -441,7 +441,8 @@ MVP için yaklaşık 60 uç nokta gerekiyor; hepsi NestJS API'de (api.pati-dostu
 | Admin | GET | `/admin/audit-logs` | Admin | Denetim kayıtları — MVP'de sayfası yok (karar), kayıtlar yazılmaya devam eder |
 | Hesap | POST | `/api/auth/forget-password`, `/api/auth/reset-password`, `/api/auth/send-verification-email` | Herkes | Şifre sıfırlama ve e-posta doğrulama (Better Auth uçları; NestJS'te ayrıca yazılmaz) |
 | Kurumlar | GET / PUT | `/organizations/me/hours`, `/organizations/me/closures` | Kurum | Haftalık çalışma saatleri (`is24h` dahil) ve özel günler |
-| İletişim | POST | `/contact` | Herkes | İletişim formu (rate limit + içerik filtresi), iletisim@pati-dostu.com'a iletilir |
+| İletişim | POST | `/contact` | Herkes | İletişim formu (saatte 5 — üye / misafir IP özeti; içerik filtresi `contact` alanı); kaydedilir ve iletisim@pati-dostu.com'a iletilir (yanıt adresi gönderen) |
+| Admin | GET / PATCH / DELETE | `/admin/contact?status=&page=`, `/admin/contact/{id}` | Admin | İletişim kutusu: Yeni / Okundu / Yanıtlandı; açılan mesaj okundu olur; durum değiştir, yumuşak sil |
 | Admin | GET / POST / PATCH / DELETE | `/admin/moderation/rules`, `/admin/moderation/terms` | Admin | İçerik filtresi kuralları ve yasaklı kelimeler (CSV içe aktarma dahil) |
 | Admin | POST | `/admin/moderation/test` | Admin | Bir metni filtrelerden geçirip sonucu gösterir |
 

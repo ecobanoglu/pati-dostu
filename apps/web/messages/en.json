@@ -1190,7 +1190,10 @@
     "TERM_TOO_SHORT": "The word must be at least 2 characters.",
     "TERM_TOO_LONG": "The word can be at most 60 characters.",
     "TERM_EXISTS": "This word is already listed (Turkish character differences are ignored).",
-    "RANGE_INVALID": "The date range is invalid."
+    "RANGE_INVALID": "The date range is invalid.",
+    "CONTACT_MESSAGE_TOO_SHORT": "Your message must be at least 20 characters.",
+    "LISTING_LINK_INVALID": "Enter a valid listing link or listing number (e.g. PD-101193).",
+    "KVKK_NOT_ACCEPTED": "To continue, confirm that you have read the privacy notice (KVKK)."
   },
   "Posts": {
     "blogTitle": "Blog",
@@ -1261,7 +1264,8 @@
       "community": "Community",
       "dictionary": "Dictionary",
       "dashboard": "Dashboard",
-      "analytics": "Reports"
+      "analytics": "Reports",
+      "contact": "Contact"
     },
     "pending": "pending",
     "searchLabel": "Search the admin panel",
@@ -2583,6 +2587,97 @@
           "a": "From the \"Delete account\" section on My account › Profile and settings. Your account is closed immediately; your listings go offline and your personal details are deleted."
         }
       }
+    }
+  },
+  "Contact": {
+    "title": "Contact",
+    "subtitle": "Write to us with your questions, suggestions and reports.",
+    "formTitle": "Write to us",
+    "topic": "Topic",
+    "topics": {
+      "general": "General question",
+      "listing": "About a listing",
+      "account": "Account / sign-in problem",
+      "organization": "Organization membership",
+      "feedback": "Suggestion / feedback",
+      "abuse": "Report abuse",
+      "other": "Other"
+    },
+    "name": "Full name",
+    "email": "Email",
+    "emailHint": "We'll reply to this address",
+    "listing": "Related listing link",
+    "listingHint": "If it's about a listing; a link or listing number (PD-…)",
+    "listingPlaceholder": "https://pati-dostu.com/ilan/…",
+    "message": "Your message",
+    "messageHint": "At least {min} characters · {count}/{max}",
+    "kvkk": "I have read the <link>privacy notice (KVKK)</link>.",
+    "submit": "Send",
+    "sending": "Sending…",
+    "sentTitle": "We received your message",
+    "sentText": "Thank you! We usually reply to your email within 2 business days.",
+    "sendAnother": "Send another message",
+    "channelsTitle": "Other channels",
+    "social": "Instagram, X, Facebook, YouTube:",
+    "responseTime": "We're a volunteer team, so we don't have a phone line. We usually reply within 2 business days.",
+    "urgentTitle": "Is it an emergency?",
+    "urgentText": "For an injured or endangered animal, contact <link>the nearest vet</link> or your municipality's veterinary services.",
+    "faq": "Frequently asked questions"
+  },
+  "AdminContact": {
+    "title": "Contact",
+    "listTitle": "Contact messages",
+    "statusFilter": "Message status",
+    "status": {
+      "new": "New",
+      "read": "Read",
+      "replied": "Replied"
+    },
+    "empty": {
+      "new": "No new messages.",
+      "read": "No read messages awaiting a reply.",
+      "replied": "No replied messages."
+    },
+    "topics": {
+      "general": "General question",
+      "listing": "About a listing",
+      "account": "Account / sign-in",
+      "organization": "Organization membership",
+      "feedback": "Suggestion / feedback",
+      "abuse": "Abuse",
+      "other": "Other"
+    },
+    "member": "Member",
+    "guest": "Guest",
+    "pagination": "Message pages",
+    "pageOf": "Page {page} of {pages}",
+    "prev": "Previous page",
+    "next": "Next page",
+    "backToList": "Back to messages",
+    "selectMessage": "Select a message to read.",
+    "notFound": "Message not found or deleted.",
+    "sender": "Sender",
+    "openUser": "{name} (open in Users)",
+    "deletedMember": "Member (account closed)",
+    "listing": "Related listing",
+    "untitled": "Untitled listing",
+    "openListing": "Open listing",
+    "newTab": "(opens in a new tab)",
+    "openInAdmin": "Open in Listings",
+    "listingMissing": "listing not found",
+    "messageLabel": "Message",
+    "reply": "Reply by email",
+    "replyHint": "The reply is sent from your email app; after sending, press \"Mark as replied\".",
+    "markReplied": "Mark as replied",
+    "markUnread": "Mark as unread",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "deleteTitle": "Delete the message?",
+    "deleteText": "The message is removed from the inbox. The email sent to the inbox is not deleted.",
+    "statusChanged": {
+      "new": "Message marked as unread again.",
+      "read": "Message marked as read.",
+      "replied": "Message marked as replied."
     }
   }
 }

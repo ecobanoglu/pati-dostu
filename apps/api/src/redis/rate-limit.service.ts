@@ -21,6 +21,8 @@ const LIMITS = {
   topic: { tokens: 5, windowSeconds: 60 * 60 },
   /** Topluluk cevabı: 10 dakikada 20. */
   reply: { tokens: 20, windowSeconds: 10 * 60 },
+  /** İletişim formu (üye ya da misafir IP'si başına): saatte 5. */
+  contact: { tokens: 5, windowSeconds: 60 * 60 },
 } as const satisfies Record<string, { tokens: number; windowSeconds: number }>
 
 export type RateLimitAction = keyof typeof LIMITS

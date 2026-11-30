@@ -4,6 +4,7 @@ import { ZodSerializerInterceptor, ZodValidationPipe } from "nestjs-zod"
 
 import { AdminModule } from "./admin/admin.module.js"
 import { SiteModule } from "./site/site.module.js"
+import { ContactModule } from "./contact/contact.module.js"
 import { AuthModule } from "./auth/auth.module.js"
 import { CommentsModule } from "./comments/comments.module.js"
 import { HttpExceptionFilter } from "./common/http-exception.filter.js"
@@ -48,6 +49,7 @@ import { UsersModule } from "./users/users.module.js"
     OrganizationsModule,
     AdminModule,
     SiteModule,
+    ContactModule,
   ],
   providers: [
     // Tüm girişler Zod şemalarıyla (createZodDto) doğrulanır.

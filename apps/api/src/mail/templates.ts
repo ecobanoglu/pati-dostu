@@ -480,3 +480,72 @@ export function notificationMail(
     text: `${s.hello(name)}\n\n${text}\n${detail ? `\n${detail.label}: ${detail.value}\n` : ""}\n${data.url}\n\n${n.footer}`,
   }
 }
+
+/** İletişim formu konularının e-postadaki adları (web: messages › Contact.topics). */
+const CONTACT_TOPIC_LABELS: Record<string, string> = {
+  general: "Genel soru",
+  listing: "İlan hakkında",
+  account: "Hesap / giriş",
+  organization: "Kurumsal üyelik",
+  feedback: "Öneri / geri bildirim",
+  abuse: "Kötüye kullanım bildirimi",
+  other: "Diğer",
+}
+
+/**
+ * İletişim formu mesajı → Pati Dostu gelen kutusu (ekip için, Türkçe). Yanıt adresi gönderenin e-postasıdır;
+ * "Yanıtla" doğrudan ona gider. Admin panelindeki kayda ve ilgili ilana bağlantı içerir.
+ */
+export function contactInboxMail(input: {
+  to: string
+  id: string
+  topic: string
+  name: string
+  email: string
+  message: string
+  listingNo: number | null
+  member: boolean
+  webUrl: string
+}): MailMessage {
+  const topic = CONTACT_TOPIC_LABELS[input.topic] ?? input.topic
+  const adminUrl = `${input.webUrl}/admin/iletisim?mesaj=${input.id}`
+  const listingUrl = input.listingNo ? `${input.webUrl}/admin/ilanlar?ara=PD-${input.listingNo}` : null
+  const rows: Array<[string, string]> = [
+    ["Konu", topic],
+    ["Gönderen", `${input.name} <${input.email}>`],
+    ["Üyelik", input.member ? "Üye" : "Misafir"],
+    ...(input.listingNo ? ([["İlgili ilan", `PD-${input.listingNo}`]] as Array<[string, string]>) : []),
+  ]
+  const table = rows
+    .map(
+      ([k, v]) =>
+        `<tr><td style="padding:4px 12px 4px 0;font-weight:800;color:#25283d;white-space:nowrap">${k}</td><td style="padding:4px 0">${escapeHtml(v)}</td></tr>`
+    )
+    .join("")
+  const body = `<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:14px;margin:0 0 16px">${table}</table>
+<div style="white-space:pre-wrap;background:#f9f9fb;border-radius:8px;padding:16px;color:#25283d">${escapeHtml(input.message)}</div>
+${button("tr", adminUrl, "Admin panelinde aç")}${
+    listingUrl
+      ? `<p style="font-size:13px;margin:8px 0 0">İlan: <a href="${escapeHtml(listingUrl)}" style="color:#6839cc">PD-${input.listingNo}</a></p>`
+      : ""
+  }`
+  return {
+    to: input.to,
+    replyTo: input.email,
+    subject: `[İletişim] ${topic} — ${input.name}`,
+    html: layout(
+      "tr",
+      `Yeni iletişim mesajı: ${escapeHtml(topic)}`,
+      body,
+      "Bu e-posta iletişim formundan otomatik gönderildi; yanıtla dediğinizde gönderene gider."
+    ),
+    text: [
+      ...rows.map(([k, v]) => `${k}: ${v}`),
+      "",
+      input.message,
+      "",
+      `Admin panelinde aç: ${adminUrl}`,
+      ...(listingUrl ? [`İlan: ${listingUrl}`] : []),
+    ].join("\n"),
+  }
+}

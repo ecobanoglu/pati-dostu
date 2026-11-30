@@ -5,9 +5,14 @@ import { useEffect, useSyncExternalStore } from "react"
 import { apiFetch } from "./api-browser"
 
 /** Admin kenar çubuğu rozetleri (GET /admin/counts). */
-export type AdminCounts = { pendingListings: number; pendingApplications: number; openReports: number }
+export type AdminCounts = {
+  pendingListings: number
+  pendingApplications: number
+  openReports: number
+  newContactMessages: number
+}
 
-const EMPTY: AdminCounts = { pendingListings: 0, pendingApplications: 0, openReports: 0 }
+const EMPTY: AdminCounts = { pendingListings: 0, pendingApplications: 0, openReports: 0, newContactMessages: 0 }
 /** Yoklama aralığı: dakikada bir (sekme görünürken). */
 const POLL_MS = 60_000
 

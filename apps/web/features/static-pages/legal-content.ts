@@ -61,6 +61,7 @@ export const legalDocs: Record<LegalSlug, LegalDoc> = {
               "Konum: il ve ilçe; kayıp / bulunan ilanlarında hayvanın son görüldüğü ya da bulunduğu yerin adresi.",
               "Paylaştığınız içerikler: ilan metinleri ve fotoğrafları, mesajlar, yorumlar, topluluk soru ve cevapları, şikayet açıklamaları.",
               "Kurum başvurusu (klinik / barınak): kurum adı, vergi veya kütük numarası, adres, yetkili kişinin adı ve telefonu, çalışma saatleri ve hizmetler.",
+              "İletişim formu: adınız, e-posta adresiniz, konu, mesajınız ve varsa ilgili ilan numarası.",
               "İşlem güvenliği: oturum bilgileri, IP adresi, tarayıcı ve cihaz bilgisi, yönetim işlemlerinin denetim kayıtları.",
               "Pazarlama: bülten almayı seçtiyseniz bu tercihiniz.",
             ],

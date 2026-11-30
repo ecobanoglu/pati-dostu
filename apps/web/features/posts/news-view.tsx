@@ -8,7 +8,7 @@ import { Link } from "@/i18n/navigation"
 import { getPosts } from "@/lib/posts"
 
 import { NewsletterBox, SuggestNewsBox } from "./newsletter"
-import { NewsRow } from "./post-cards"
+import { BlogCard } from "./post-cards"
 import { Chips, PostsBand, PostsPagination } from "./posts-shared"
 import { parsePostsQuery, postsHref, toPostsApiQuery } from "./query"
 
@@ -22,7 +22,8 @@ export async function newsMetadata(): Promise<Metadata> {
 
 /**
  * Haber listesi (tasarım 03-icerik/03, 12): mor şerit, bölge çipleri (Tümü / Türkiye / Dünya — `?bolge=`), tür
- * çipleri (Hepsi / Haber / Duyuru / Etkinlik — `?tur=`), haber satırları, sayfa numaraları; masaüstünde sağda
+ * çipleri (Hepsi / Haber / Duyuru / Etkinlik — `?tur=`), blogdaki kartlar (kaynak listede yok — karar), sayfa
+ * numaraları; masaüstünde sağda
  * "Haftalık bülten" ve "Haber önerin" (mobilde liste sonunda). Adres okuduğu için <Suspense> içinde.
  */
 export async function NewsView({ searchParams }: { searchParams: Promise<SearchParams> }) {
@@ -71,10 +72,11 @@ export async function NewsView({ searchParams }: { searchParams: Promise<SearchP
             </div>
           ) : (
             <section aria-label={t("newsLabel")}>
-              <ul className="divide-y divide-border border-b border-border">
+              {/* Blog listesiyle aynı kartlar (kaynak listede gösterilmez — karar); sağ sütun yüzünden en fazla 2 sütun. */}
+              <ul className="grid gap-5 sm:grid-cols-2 lg:gap-6">
                 {data.items.map((post) => (
-                  <li key={post.id}>
-                    <NewsRow post={post} />
+                  <li key={post.id} className="grid">
+                    <BlogCard post={post} />
                   </li>
                 ))}
               </ul>

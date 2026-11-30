@@ -108,33 +108,3 @@ export function FeaturedCard({ post }: { post: PostCardData }) {
     </article>
   )
 }
-
-/**
- * Haber satırı (tasarım 03-icerik/03, 12): masaüstünde solda görsel, sağda bölge + tür + tarih · kaynak, başlık, özet;
- * mobilde görsel üstte. Başlık bağlantısı satırın tamamını kaplar.
- */
-export function NewsRow({ post }: { post: PostCardData }) {
-  const t = useTranslations("Posts")
-  const format = useFormatter()
-  return (
-    <article className="relative grid gap-4 py-5 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring sm:grid-cols-[260px_minmax(0,1fr)] sm:gap-5">
-      <PostCover post={post} className="aspect-[16/9] w-full rounded-card sm:aspect-[26/17]" />
-      <div className="grid content-start gap-2">
-        <p className="flex flex-wrap items-center gap-2">
-          {post.region && <RegionLabel region={post.region} />}
-          {post.category && <CategoryBadge name={post.category.name} className="px-2 py-0.5 text-xs" />}
-          <span className="text-[13px] text-primary">
-            {format.dateTime(new Date(post.publishedAt), { dateStyle: "long" })}
-            {post.sourceName && ` · ${t("source", { name: post.sourceName })}`}
-          </span>
-        </p>
-        <h2 className="text-xl leading-snug font-extrabold text-title lg:text-[22px]">
-          <Link href={postHref(post)} className="text-title outline-none after:absolute after:inset-0">
-            {post.title}
-          </Link>
-        </h2>
-        {post.excerpt && <p className="text-[15px] text-primary">{post.excerpt}</p>}
-      </div>
-    </article>
-  )
-}

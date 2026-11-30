@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, Plus, Search } from "lucide-react"
 import type { Metadata } from "next"
 import { getLocale, getTranslations } from "next-intl/server"
+import { connection } from "next/server"
 
 import { buttonVariants } from "@/components/ui/button"
 import { notFound } from "next/navigation"
@@ -51,6 +52,8 @@ export async function CommunityView({
   // Olmayan kategori: sahte kategori sayfası olmasın (ilan listesindeki gibi yumuşak 404).
   if (category && categories.length > 0 && !current) notFound()
   const totalPages = Math.max(1, Math.ceil(page.total / page.pageSize))
+  // "Şu an" istek anında hesaplanır (Cache Components ön işlemede new Date() kullanılamaz).
+  await connection()
   const now = new Date()
   const go = (changes: Partial<CommunityQuery>) => communityHref({ ...state, page: 1, ...changes })
   const searchAction = getPathname({ href: go({ q: null }), locale })

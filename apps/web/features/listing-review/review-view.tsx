@@ -2,6 +2,7 @@ import type { ListingStatus } from "@pati-dostu/validators"
 import { AlertTriangle, Check, Clock, ExternalLink, Info } from "lucide-react"
 import type { Metadata } from "next"
 import { getFormatter, getLocale, getTranslations } from "next-intl/server"
+import { connection } from "next/server"
 
 import { elapsed, FLAG_BADGE, shortName } from "@/components/admin/review-format"
 import { PdMark } from "@/components/brand/logo"
@@ -50,6 +51,8 @@ export async function ReviewView({ searchParams }: { searchParams: Promise<Searc
   const index = items.findIndex((i) => i.listingNo === selectedNo)
   const detail = selectedNo ? await apiServer<ListingDetailData>(`/listings/${selectedNo}?locale=${locale}`) : null
   const info = detail ? await apiServer<ReviewInfo>(`/admin/listings/${detail.id}/review`) : null
+  // "Şu an" istek anında hesaplanır (Cache Components ön işlemede new Date() kullanılamaz).
+  await connection()
   const now = new Date().getTime()
   const counter = index >= 0 ? t("counter", { n: index + 1, total: items.length }) : null
 

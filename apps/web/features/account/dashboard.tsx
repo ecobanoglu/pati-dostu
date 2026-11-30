@@ -1,6 +1,7 @@
 import { AlertTriangle, ArrowRight, FilePen, MailWarning, Phone, Plus, type LucideIcon } from "lucide-react"
 import { getFormatter, getLocale, getTranslations } from "next-intl/server"
 import type { ComponentProps } from "react"
+import { connection } from "next/server"
 
 import { buttonVariants } from "@/components/ui/button"
 import { getPathname, Link, redirect } from "@/i18n/navigation"
@@ -89,6 +90,8 @@ export async function Dashboard() {
     apiServer<ConversationPage>("/conversations?limit=3"),
     apiServer<{ count: number }>("/conversations/unread-count"),
   ])
+  // "Şu an" istek anında hesaplanır (Cache Components ön işlemede new Date() kullanılamaz).
+  await connection()
   const now = new Date()
   const s = summary ?? {
     listings: { draft: 0, pending: 0, changes_requested: 0, active: 0, adopted: 0, closed: 0, rejected: 0 },

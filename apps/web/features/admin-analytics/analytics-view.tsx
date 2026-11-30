@@ -1,6 +1,7 @@
 import { Download } from "lucide-react"
 import type { Metadata } from "next"
 import { getFormatter, getLocale, getTranslations } from "next-intl/server"
+import { connection } from "next/server"
 
 import { RangePicker } from "@/components/admin/range-picker"
 import { parseStatsRange, rangeApiQuery } from "@/components/admin/stats-range"
@@ -32,6 +33,8 @@ export async function analyticsMetadata(): Promise<Metadata> {
  */
 export async function AnalyticsView({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireAdmin()
+  // "Şu an" istek anında hesaplanır (Cache Components ön işlemede new Date() kullanılamaz).
+  await connection()
   const state = parseStatsRange(await searchParams, "30d")
   const locale = await getLocale()
   const [t, tl, trp, format, report] = await Promise.all([

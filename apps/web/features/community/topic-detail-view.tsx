@@ -2,6 +2,7 @@ import { Eye, Plus } from "lucide-react"
 import type { Metadata } from "next"
 import { getFormatter, getLocale, getTranslations } from "next-intl/server"
 import { notFound } from "next/navigation"
+import { connection } from "next/server"
 
 import { ViewTracker } from "@/components/tracking/view-tracker"
 import { buttonVariants } from "@/components/ui/button"
@@ -95,6 +96,8 @@ export async function TopicDetailView({ params }: { params: Params }) {
   ])
   const viewer: TopicViewer | null =
     user && state ? { id: user.id, role: user.role as TopicViewer["role"], ...state } : null
+  // "Şu an" istek anında hesaplanır (Cache Components ön işlemede new Date() kullanılamaz).
+  await connection()
   const now = new Date()
   const self = {
     pathname: "/community/[category]/[slug]" as const,

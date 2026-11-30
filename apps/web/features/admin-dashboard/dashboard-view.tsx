@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react"
 import type { Metadata } from "next"
 import { getFormatter, getTranslations } from "next-intl/server"
 import type { ReactNode } from "react"
+import { connection } from "next/server"
 
 import { RangePicker } from "@/components/admin/range-picker"
 import { elapsed, FLAG_BADGE, shortName } from "@/components/admin/review-format"
@@ -45,6 +46,8 @@ async function rangeSuffix(state: StatsRangeState) {
  */
 export async function DashboardView({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireAdmin()
+  // "Şu an" istek anında hesaplanır (Cache Components ön işlemede new Date() kullanılamaz).
+  await connection()
   const state = parseStatsRange(await searchParams)
   const [t, tr, format, stats, queue, suffix] = await Promise.all([
     getTranslations("AdminStats"),
@@ -113,11 +116,7 @@ export async function DashboardView({ searchParams }: { searchParams: Promise<Se
             )}
             {stats.adopted.reunited > 0 && <p className="text-body">{t("reunited", { n: stats.adopted.reunited })}</p>}
           </StatCard>
-          <StatCard
-            label={t("cardReports")}
-            value={format.number(stats.reports.open)}
-            className="max-lg:col-span-2"
-          >
+          <StatCard label={t("cardReports")} value={format.number(stats.reports.open)} className="max-lg:col-span-2">
             {stats.reports.overdue > 0 ? (
               <p className="font-bold text-danger">{t("overdue", { n: stats.reports.overdue })}</p>
             ) : (

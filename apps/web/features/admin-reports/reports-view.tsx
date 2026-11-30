@@ -2,6 +2,7 @@ import type { ReportTarget } from "@pati-dostu/validators"
 import { ArrowLeft, ExternalLink } from "lucide-react"
 import type { Metadata } from "next"
 import { getFormatter, getLocale, getTranslations } from "next-intl/server"
+import { connection } from "next/server"
 
 import { PdMark } from "@/components/brand/logo"
 import { AdminTopBar } from "@/components/layout/admin/admin-top-bar"
@@ -80,6 +81,8 @@ export async function ReportsView({ searchParams }: { searchParams: Promise<Sear
     ? page.items.findIndex((i) => i.targetType === selected.type && i.targetId === selected.id)
     : -1
   const next = page.items[index + 1] ?? page.items[index - 1] ?? null
+  // "Şu an" istek anında hesaplanır (Cache Components ön işlemede new Date() kullanılamaz).
+  await connection()
   const now = new Date().getTime()
   const targets: Array<ReportTarget | null> = [null, "listing", "comment", "user", "topic", "reply"]
 

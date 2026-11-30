@@ -1,5 +1,6 @@
 import { Check, ThumbsUp } from "lucide-react"
 import { getFormatter, getLocale, getTranslations } from "next-intl/server"
+import { connection } from "next/server"
 
 import { buttonVariants } from "@/components/ui/button"
 import { getPathname, Link, redirect } from "@/i18n/navigation"
@@ -88,6 +89,8 @@ export async function MyQuestions({
     apiServer<Page<MyTopic | MyReply>>(`/me/forum/${ENDPOINT[tab]}?page=${page}&locale=${locale}`),
   ])
   const result = data ?? { items: [], total: 0, page: 1, pageSize: 20, counts: { topics: 0, replies: 0, following: 0 } }
+  // "Şu an" istek anında hesaplanır (Cache Components ön işlemede new Date() kullanılamaz).
+  await connection()
   const now = new Date()
   const labels = { solved: t("solved"), open: t("open"), waiting: t("waiting") }
   const totalPages = Math.max(1, Math.ceil(result.total / result.pageSize))

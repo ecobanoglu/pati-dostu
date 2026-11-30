@@ -53,12 +53,17 @@ export function createAuth(db: Database, mail: MailService) {
       schema: { user, session, account, verification },
     }),
 
+    session: {
+      expiresIn: 60 * 60 * 24 * 1, // 1 gün
+      updateAge: 60 * 60, // saatte en fazla bir kez uzat
+    },
+
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: true,
       minPasswordLength: 8,
       maxPasswordLength: 128,
-      resetPasswordTokenExpiresIn: 60 * 60,
+      resetPasswordTokenExpiresIn: 60 * 60, // 1 saat
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
         await mail.send(resetPasswordMail(mailLocale(user), user.email, user.name, url))
@@ -69,7 +74,7 @@ export function createAuth(db: Database, mail: MailService) {
       sendOnSignUp: true,
       sendOnSignIn: true,
       autoSignInAfterVerification: true,
-      expiresIn: 60 * 60 * 24,
+      expiresIn: 60 * 60 * 24, // 1 gün
       sendVerificationEmail: async ({ user, url }) => {
         const locale = mailLocale(user)
         await mail.send(verifyEmailMail(locale, user.email, user.name, withWebCallback(url, locale)))

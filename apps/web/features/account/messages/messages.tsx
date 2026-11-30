@@ -1,4 +1,5 @@
 import { getLocale } from "next-intl/server"
+import { connection } from "next/server"
 
 import { getPathname, redirect } from "@/i18n/navigation"
 import type { Locale } from "@/i18n/routing"
@@ -65,6 +66,9 @@ export async function Messages({ c, ilan }: { c?: string; ilan?: string }) {
     valid ? apiServer<MessagePage>(`/conversations/${valid}/messages?limit=30`) : null,
   ])
 
+  // "Şu an" istek anında hesaplanır (Cache Components ön işlemede new Date() kullanılamaz).
+  await connection()
+  const now = new Date().toISOString()
   return (
     <Inbox
       initial={page ?? { items: [], nextCursor: null }}
@@ -72,7 +76,7 @@ export async function Messages({ c, ilan }: { c?: string; ilan?: string }) {
       initialThread={thread}
       draft={draft}
       notice={c && !selected ? "missing" : notice}
-      now={new Date().toISOString()}
+      now={now}
     />
   )
 }

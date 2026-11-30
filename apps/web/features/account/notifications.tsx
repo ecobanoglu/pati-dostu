@@ -1,4 +1,5 @@
 import { getLocale } from "next-intl/server"
+import { connection } from "next/server"
 
 import { getPathname, redirect } from "@/i18n/navigation"
 import type { Locale } from "@/i18n/routing"
@@ -22,12 +23,10 @@ export async function Notifications() {
     })
   }
   const page = await apiServer<NotificationPage>("/me/notifications")
-  return (
-    <NotificationsList
-      initial={page ?? { items: [], unreadCount: 0, nextCursor: null }}
-      now={new Date().toISOString()}
-    />
-  )
+  // "Şu an" istek anında hesaplanır (Cache Components ön işlemede new Date() kullanılamaz).
+  await connection()
+  const now = new Date().toISOString()
+  return <NotificationsList initial={page ?? { items: [], unreadCount: 0, nextCursor: null }} now={now} />
 }
 
 /** Yüklenirken: sekme şeridi ve satır iskeletleri. */

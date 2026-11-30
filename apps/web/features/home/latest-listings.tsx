@@ -7,11 +7,11 @@ import { getListings } from "@/lib/listings"
 
 import { SectionHeader } from "./section-header"
 
-/** Anasayfada gösterilen ilan sayısı (masaüstünde 4×3, mobilde 2×6). */
-const COUNT = 12
+/** Anasayfada gösterilen ilan sayısı (masaüstünde 4×4, mobilde 2×8). */
+const COUNT = 16
 
 /**
- * "En yeni ilanlar" (tasarım 01, 16): yayındaki en yeni 12 ilan, gerçek veriyle (1 dakika önbellekli, `listings`
+ * "En yeni ilanlar" (tasarım 01, 16): yayındaki en yeni 16 ilan, gerçek veriyle (1 dakika önbellekli, `listings`
  * etiketi). İlan yoksa "İlk ilanı siz verin" bağlantısı.
  */
 export async function LatestListings() {

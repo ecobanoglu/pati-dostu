@@ -1,4 +1,4 @@
-import { type LucideIcon, Mars, Scissors, Syringe, Venus } from "lucide-react"
+import { type LucideIcon, Mars, Microchip, Scissors, Smile, Syringe, Venus } from "lucide-react"
 import { useTranslations } from "next-intl"
 
 import type { ListingCardData } from "@/lib/listings"
@@ -10,14 +10,21 @@ export const TRAIT_ICONS = {
   male: Mars,
   vaccinated: Syringe,
   neutered: Scissors,
+  microchipped: Microchip,
+  childFriendly: Smile,
 } satisfies Record<string, LucideIcon>
 
-/** Kart rozetlerinin dolgu rengi (globals.css › --color-trait-*): kısır mor, aşılı yeşil, erkek mavi, dişi pembe. */
+/**
+ * Rozet dairelerinin dolgu rengi (globals.css): kısır mor, aşılı yeşil, erkek mavi, dişi pembe, mikroçip turuncu,
+ * çocuk dostu zeytin. Hepsi beyaz ikonla ≥ 3:1 (çoğu ≥ 4.5:1).
+ */
 const TRAIT_BG: Record<keyof typeof TRAIT_ICONS, string> = {
   female: "bg-trait-female",
   male: "bg-trait-male",
   vaccinated: "bg-trait-vaccinated",
   neutered: "bg-trait-neutered",
+  microchipped: "bg-orange-text",
+  childFriendly: "bg-warning-text",
 }
 
 type Traits = Pick<ListingCardData, "gender" | "vaccinated" | "neutered">

@@ -52,12 +52,12 @@ function SimilarCard({ listing, layout }: { listing: ListingCardData; layout: "r
   )
 }
 
-/** Masaüstü sağ sütundaki "Benzer ilanlar" kutusu (tasarım 03). */
+/** Masaüstü sağ sütundaki "Benzer ilanlar" (tasarım 03): dış çerçevesiz başlık + ilan kartları. */
 export function SimilarListingsAside({ items }: { items: ListingCardData[] }) {
   const t = useTranslations("ListingDetail")
   if (items.length === 0) return null
   return (
-    <section aria-labelledby="similar-title" className="rounded-card border border-border p-5">
+    <section aria-labelledby="similar-title">
       <h2 id="similar-title" className="text-xl font-extrabold text-heading">
         {t("similar")}
       </h2>

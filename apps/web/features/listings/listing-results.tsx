@@ -1,8 +1,8 @@
 "use client"
 
-import { ArrowLeft, ArrowRight, LayoutGrid, List, SearchX, SlidersHorizontal, X } from "lucide-react"
+import { LayoutGrid, List, SearchX, SlidersHorizontal, X } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
-import { useState, useSyncExternalStore } from "react"
+import { type MouseEvent, useState, useSyncExternalStore } from "react"
 
 import { Select } from "@/components/form/input"
 import { ListingCard } from "@/components/listing/listing-card"
@@ -38,8 +38,10 @@ function readStoredView(): View {
 }
 
 /**
- * Sonuç alanı: araç çubuğu (mobil filtre paneli, etkin filtre etiketleri, sıralama, ızgara/liste), kartlar,
- * masaüstünde sayfa numaraları, mobilde "Daha fazla ilan yükle" (sonraki sayfalar tarayıcıda eklenir).
+ * Sonuç alanı: araç çubuğu (mobil filtre paneli, etkin filtre etiketleri, sıralama, ızgara/liste), kartlar ve
+ * "Daha fazla ilan yükle" (masaüstü + mobil; sayfa numaraları yok — karar). Düğme sonraki sayfanın adresine giden bir
+ * bağlantıdır: JavaScript varken sonraki sayfa tarayıcıda listeye eklenir, yoksa (ve arama motorları için) `?sayfa=`
+ * adresi açılır.
  */
 export function ListingResults({
   filters,
@@ -54,7 +56,7 @@ export function ListingResults({
   page: ListingPage
   pageSize: number
   chips: FilterChip[]
-  species: Named[]
+  species: Array<Named & { icon: string | null }>
   cities: Named[]
   districts: Named[]
 }) {
@@ -71,6 +73,7 @@ export function ListingResults({
     page: page.page,
   })
   const [loadingMore, setLoadingMore] = useState(false)
+  const [announce, setAnnounce] = useState("")
 
   /** Görünümü değiştirir ve bu tarayıcıda hatırlar. */
   function changeView(next: View) {
@@ -82,22 +85,34 @@ export function ListingResults({
     }
   }
 
-  // Filtre/sayfa değişince mobilde eklenen sonraki sayfalar sıfırlanır.
+  // Filtre/sayfa değişince eklenen sonraki sayfalar sıfırlanır.
   const resultKey = JSON.stringify(filters)
   const appended = extra.key === resultKey ? extra : { key: resultKey, items: [], page: page.page }
   const items = [...page.items, ...appended.items]
   const totalPages = Math.max(1, Math.ceil(page.total / pageSize))
   const hasMore = appended.page < totalPages
 
-  /** Mobil: sonraki sayfayı API'den alıp listeye ekler. */
-  async function loadMore() {
+  /**
+   * Sonraki sayfayı API'den alıp listeye ekler (bağlantının varsayılan gezinmesi yerine). Yeni ilanların sayısı ekran
+   * okuyucuya duyurulur ve odak ilk yeni karta taşınır ki klavyeyle devam edilebilsin.
+   */
+  async function loadMore(e: MouseEvent<HTMLAnchorElement>) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return // yeni sekmede açma serbest
+    e.preventDefault()
+    if (loadingMore) return
     setLoadingMore(true)
     const nextPage = appended.page + 1
+    const firstNew = items.length
     const { data } = await apiFetch<ListingPage>(
       `/listings?${toApiQuery({ ...filters, page: nextPage }, locale, pageSize)}`
     )
     setLoadingMore(false)
-    if (data) setExtra({ key: resultKey, items: [...appended.items, ...data.items], page: nextPage })
+    if (!data) return
+    setExtra({ key: resultKey, items: [...appended.items, ...data.items], page: nextPage })
+    setAnnounce(t("loadedMore", { count: data.items.length }))
+    requestAnimationFrame(() => {
+      document.querySelectorAll<HTMLElement>("[data-listing-results] > li")[firstNew]?.querySelector("a")?.focus()
+    })
   }
 
   const count = activeFilterCount(filters)
@@ -143,17 +158,17 @@ export function ListingResults({
                 <Link
                   href={filtersHref({ ...chip.without, page: 1 })}
                   aria-label={t("removeFilter", { label: chip.label })}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-full bg-smoke px-3.5 text-sm font-extrabold text-primary hover:bg-smoke/70"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-smoke px-3.5 text-sm font-extrabold text-primary hover:bg-smoke/70 lg:min-h-8 lg:px-3 lg:text-xs"
                 >
                   {chip.label}
-                  <X aria-hidden="true" className="size-4" />
+                  <X aria-hidden="true" className="size-4 lg:size-3.5" />
                 </Link>
               </li>
             ))}
           </ul>
         )}
 
-        <div className="hidden shrink-0 items-center gap-3 lg:ml-auto lg:flex">
+        <div className="hidden shrink-0 items-center gap-2 lg:ml-auto lg:flex">
           <SortSelect filters={filters} withLabel />
           <div
             role="group"
@@ -168,14 +183,14 @@ export function ListingResults({
                 aria-label={v === "grid" ? t("viewGrid") : t("viewList")}
                 onClick={() => changeView(v)}
                 className={cn(
-                  "flex size-11 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring",
+                  "flex size-10 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring",
                   view === v ? "bg-smoke text-primary" : "bg-background text-body hover:text-heading"
                 )}
               >
                 {v === "grid" ? (
-                  <LayoutGrid aria-hidden="true" className="size-5" />
+                  <LayoutGrid aria-hidden="true" className="size-4" />
                 ) : (
-                  <List aria-hidden="true" className="size-5" />
+                  <List aria-hidden="true" className="size-4" />
                 )}
               </button>
             ))}
@@ -195,7 +210,10 @@ export function ListingResults({
           )}
         </div>
       ) : (
-        <ul className={cn("grid gap-3 sm:gap-5", view === "grid" ? "grid-cols-2 xl:grid-cols-3" : "grid-cols-1")}>
+        <ul
+          data-listing-results
+          className={cn("grid gap-3 sm:gap-5", view === "grid" ? "grid-cols-2 xl:grid-cols-3" : "grid-cols-1")}
+        >
           {items.map((listing, i) => (
             <li key={listing.id}>
               <ListingCard listing={listing} layout={view} priority={i < 3} />
@@ -204,23 +222,28 @@ export function ListingResults({
         </ul>
       )}
 
-      {/* Mobil: daha fazla yükle */}
+      {/* Daha fazla yükle (masaüstü + mobil) */}
       {hasMore && (
-        <button
-          type="button"
-          onClick={loadMore}
-          disabled={loadingMore}
-          className={cn(buttonVariants({ variant: "outline-primary", size: "lg" }), "w-full lg:hidden")}
-        >
-          {loadingMore ? t("loading") : t("loadMore")}
-        </button>
+        <div className="grid justify-items-center gap-2">
+          <Link
+            href={filtersHref({ ...filters, page: appended.page + 1 })}
+            onClick={loadMore}
+            aria-disabled={loadingMore || undefined}
+            scroll={false}
+            className={cn(
+              buttonVariants({ variant: "outline-primary", size: "lg" }),
+              "w-full lg:w-auto lg:min-w-72",
+              loadingMore && "pointer-events-none opacity-60"
+            )}
+          >
+            {loadingMore ? t("loading") : t("loadMore")}
+          </Link>
+          <p className="text-sm text-body">{t("shownOf", { shown: items.length, total: page.total })}</p>
+        </div>
       )}
 
-      {/* Masaüstü: sayfa numaraları */}
-      {totalPages > 1 && <Pagination filters={filters} current={page.page} total={totalPages} />}
-
       <p className="sr-only" aria-live="polite">
-        {loadingMore ? t("loading") : ""}
+        {loadingMore ? t("loading") : announce}
       </p>
     </div>
   )
@@ -232,80 +255,17 @@ function SortSelect({ filters, withLabel }: { filters: ListingFilters; withLabel
   const router = useRouter()
   return (
     <label className="flex items-center gap-2">
-      <span className={cn("text-sm font-extrabold text-heading", !withLabel && "sr-only")}>{t("sortLabel")}</span>
+      <span className={cn("text-xs font-extrabold text-heading", !withLabel && "sr-only")}>{t("sortLabel")}</span>
       <Select
         value={filters.sort}
         onChange={(e) =>
           router.push(filtersHref({ ...filters, sort: e.target.value as ListingFilters["sort"], page: 1 }))
         }
-        className="w-full lg:w-36"
+        className="w-full lg:h-10 lg:w-32 lg:px-3 lg:text-sm"
       >
         <option value="newest">{t("sortNewest")}</option>
         <option value="oldest">{t("sortOldest")}</option>
       </Select>
     </label>
-  )
-}
-
-/** Sayfa numaraları (masaüstü): önceki/sonraki ve en fazla 7 numara (uçlar + bulunulan sayfa çevresi). */
-function Pagination({ filters, current, total }: { filters: ListingFilters; current: number; total: number }) {
-  const t = useTranslations("ListingsPage")
-  const pages = [...new Set([1, current - 1, current, current + 1, total])]
-    .filter((p) => p >= 1 && p <= total)
-    .sort((a, b) => a - b)
-  const cell = "flex size-11 items-center justify-center rounded-lg border border-border font-extrabold"
-  return (
-    <nav aria-label={t("pagination")} className="hidden justify-center lg:flex">
-      <ul className="flex items-center gap-2">
-        <li>
-          {current > 1 ? (
-            <Link
-              href={filtersHref({ ...filters, page: current - 1 })}
-              aria-label={t("previous")}
-              className={cn(cell, "hover:border-primary")}
-            >
-              <ArrowLeft aria-hidden="true" className="size-4" />
-            </Link>
-          ) : (
-            <span aria-hidden="true" className={cn(cell, "opacity-40")}>
-              <ArrowLeft className="size-4" />
-            </span>
-          )}
-        </li>
-        {pages.map((p, i) => (
-          <li key={p} className="flex items-center gap-2">
-            {i > 0 && p - (pages[i - 1] ?? p) > 1 && <span aria-hidden="true">…</span>}
-            <Link
-              href={filtersHref({ ...filters, page: p })}
-              aria-label={t("pageLabel", { page: p })}
-              aria-current={p === current ? "page" : undefined}
-              className={cn(
-                cell,
-                p === current
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "text-heading hover:border-primary"
-              )}
-            >
-              {p}
-            </Link>
-          </li>
-        ))}
-        <li>
-          {current < total ? (
-            <Link
-              href={filtersHref({ ...filters, page: current + 1 })}
-              aria-label={t("next")}
-              className={cn(cell, "hover:border-primary")}
-            >
-              <ArrowRight aria-hidden="true" className="size-4" />
-            </Link>
-          ) : (
-            <span aria-hidden="true" className={cn(cell, "opacity-40")}>
-              <ArrowRight className="size-4" />
-            </span>
-          )}
-        </li>
-      </ul>
-    </nav>
   )
 }

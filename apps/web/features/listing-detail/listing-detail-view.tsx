@@ -2,6 +2,7 @@ import { Calendar, Eye, MapPin, Pencil } from "lucide-react"
 import type { Metadata } from "next"
 import { getFormatter, getLocale, getTranslations } from "next-intl/server"
 import { notFound } from "next/navigation"
+import { connection } from "next/server"
 
 import { ReportButton } from "@/components/dialog/report-dialog"
 import { ViewTracker } from "@/components/tracking/view-tracker"
@@ -107,6 +108,10 @@ export async function ListingDetailView({ params }: { params: Promise<{ slug: st
     preview ? Promise.resolve(null) : loadComments(no),
   ])
 
+  // Yorumların "3 gün önce" yazısı için şu an: istek anında hesaplanır (Cache Components ön işlemede new Date()
+  // kullanılamaz; connection() bu bölümün isteğe bağlı olduğunu bildirir).
+  await connection()
+  const now = new Date().toISOString()
   const title = listing.title ?? tp("untitled")
   const place = [listing.city?.name, listing.district].filter(Boolean).join(", ")
   const date = new Date(listing.publishedAt ?? listing.createdAt)
@@ -184,8 +189,8 @@ export async function ListingDetailView({ params }: { params: Promise<{ slug: st
           <div className="flex flex-col gap-6">
             <div className="order-2 flex flex-col items-start gap-3 px-4 lg:order-1 lg:px-0">
               <ListingTypeBadge type={listing.type} className="justify-self-start" />
-              <h1 className="text-h2 text-heading lg:text-h1">{title}</h1>
-              <ul className="flex flex-wrap items-center gap-x-5 gap-y-1.5 self-stretch text-[15px] text-body">
+              <h1 className="text-h3 text-heading lg:text-h2">{title}</h1>
+              <ul className="flex flex-wrap items-center gap-x-5 gap-y-1.5 self-stretch text-sm text-body">
                 {place && (
                   <li className="flex items-center gap-1.5">
                     <MapPin aria-hidden="true" className="size-4" />
@@ -243,7 +248,7 @@ export async function ListingDetailView({ params }: { params: Promise<{ slug: st
                       : null
                   }
                   next={`${contact.next}#comments`}
-                  now={new Date().toISOString()}
+                  now={now}
                 />
               )}
               <div className="lg:hidden">

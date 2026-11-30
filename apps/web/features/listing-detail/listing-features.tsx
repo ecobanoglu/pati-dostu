@@ -1,4 +1,4 @@
-import { Check, type LucideIcon, ShieldCheck, X } from "lucide-react"
+import { type LucideIcon, ShieldCheck } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
 
 import { TRAIT_ICONS } from "@/components/listing/trait-icons"
@@ -37,42 +37,60 @@ function useFeatureRows(listing: ListingDetailData, short: boolean): Row[] {
   return rows.filter((row): row is Row => row !== null)
 }
 
+type PillKey = "vaccinated" | "neutered" | "microchipped" | "childFriendly"
+
+/** Rozet zemini + yazı/ikon rengi (globals.css'teki ≥ 4.5:1 zemin/metin çiftleri). */
+const PILL_STYLE: Record<PillKey, string> = {
+  vaccinated: "bg-success-soft text-success-text",
+  neutered: "bg-accent text-primary",
+  microchipped: "bg-notice-soft text-notice-text",
+  childFriendly: "bg-warning-soft text-warning-text",
+}
+
 /**
- * Sağlık/uyum rozetleri: aşı ve kısırlık her zaman (aşılı → şırınga, kısır → makas; değilse ×), mikroçip ve çocuk
- * dostu yalnızca varsa (✓).
+ * Sağlık/uyum rozetleri: aşı ve kısırlık her zaman (aşılı / aşısız, kısır / kısır değil), mikroçip ve çocuk dostu
+ * yalnızca varsa. Her özelliğin kendi ikonu (aşılı şırınga, kısır makas, mikroçip, çocuk dostu gülen yüz) ve kendi
+ * zemini var; ikon yazıyla aynı renkte (aşılı yeşil, kısır mor, mikroçip turuncu, çocuk dostu zeytin). Olumsuz olanda
+ * gri zemin ve üstü çizili ikon — anlam metinde de yazdığı için renk tek başına anlam taşımaz.
  */
 export function FeaturePills({ listing }: { listing: ListingDetailData }) {
   const t = useTranslations("ListingDetail")
   const tl = useTranslations("Listing")
-  const pills = [
+  const pills: Array<{ key: PillKey; on: boolean; label: string }> = [
     {
+      key: "vaccinated" as const,
       on: listing.vaccinated,
       label: listing.vaccinated ? tl("feature.vaccinated") : t("notVaccinated"),
-      icon: TRAIT_ICONS.vaccinated,
     },
     {
+      key: "neutered" as const,
       on: listing.neutered,
       label: listing.neutered ? tl("feature.neutered") : t("notNeutered"),
-      icon: TRAIT_ICONS.neutered,
     },
-    listing.microchipped ? { on: true, label: tl("feature.microchipped"), icon: Check } : null,
-    listing.childFriendly ? { on: true, label: tl("feature.childFriendly"), icon: Check } : null,
+    listing.microchipped ? { key: "microchipped" as const, on: true, label: tl("feature.microchipped") } : null,
+    listing.childFriendly ? { key: "childFriendly" as const, on: true, label: tl("feature.childFriendly") } : null,
   ].filter((pill) => pill !== null)
 
   return (
     <ul className="flex flex-wrap gap-2">
-      {pills.map(({ on, label, icon: Icon }) => (
-        <li
-          key={label}
-          className={cn(
-            "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold",
-            on ? "bg-success-soft text-success-text" : "bg-smoke-2 text-body"
-          )}
-        >
-          {on ? <Icon aria-hidden="true" className="size-4" /> : <X aria-hidden="true" className="size-4" />}
-          {label}
-        </li>
-      ))}
+      {pills.map(({ key, on, label }) => {
+        const Icon = TRAIT_ICONS[key]
+        return (
+          <li
+            key={key}
+            className={cn(
+              "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold",
+              on ? PILL_STYLE[key] : "bg-smoke-2 text-body"
+            )}
+          >
+            <span aria-hidden="true" className="relative flex size-3.5 shrink-0 items-center justify-center">
+              <Icon className="size-3.5" strokeWidth={2.25} />
+              {!on && <span className="absolute h-0.5 w-4.5 rotate-45 rounded-full bg-current" />}
+            </span>
+            {label}
+          </li>
+        )
+      })}
     </ul>
   )
 }
@@ -93,7 +111,7 @@ export function FeaturesTable({ listing }: { listing: ListingDetailData }) {
       </h2>
       <dl className="mt-1">
         {rows.map((row) => (
-          <div key={row.label} className="flex justify-between gap-4 border-b border-border py-3 text-[15px]">
+          <div key={row.label} className="flex justify-between gap-4 border-b border-border py-3 text-sm">
             <dt className="text-body">{row.label}</dt>
             <dd className="flex items-center justify-end gap-1.5 text-right font-bold break-words text-heading">
               <RowIcon icon={row.icon} />

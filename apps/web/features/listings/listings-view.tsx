@@ -152,12 +152,6 @@ export async function ListingsView({
             </ol>
           </nav>
           <h1 className="mt-2 text-h1 text-heading">{title}</h1>
-          <p className="mt-1 text-body max-lg:hidden">
-            {t("summary", {
-              count: page.total,
-              sort: filters.sort === "oldest" ? t("sortSummaryOldest") : t("sortSummaryNewest"),
-            })}
-          </p>
         </div>
       </div>
 
@@ -168,7 +162,7 @@ export async function ListingsView({
             key={JSON.stringify(filters)}
             variant="sidebar"
             filters={filters}
-            species={named(species)}
+            species={species.map(({ id, name, slug, icon }) => ({ id, name, slug, icon }))}
             cities={named(cities)}
             initialDistricts={named(districts)}
           />
@@ -178,7 +172,7 @@ export async function ListingsView({
           page={page}
           pageSize={PAGE_SIZE}
           chips={chips}
-          species={named(species)}
+          species={species.map(({ id, name, slug, icon }) => ({ id, name, slug, icon }))}
           cities={named(cities)}
           districts={named(districts)}
         />

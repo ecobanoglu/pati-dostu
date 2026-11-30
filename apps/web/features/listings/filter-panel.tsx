@@ -1,11 +1,12 @@
 "use client"
 
-import { ArrowRight, ChevronDown, Search } from "lucide-react"
+import { ChevronDown, LayoutGrid, type LucideIcon, Search } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { type ReactNode, useId, useState } from "react"
 
 import { ToggleChips } from "@/components/form/choices"
 import { Input, Select } from "@/components/form/input"
+import { speciesIcon } from "@/components/listing/species-icon"
 import { Button } from "@/components/ui/button"
 import { Link, useRouter } from "@/i18n/navigation"
 import { emptyFilters, filtersHref, type ListFilter, type ListingFilters } from "@/lib/listing-filters"
@@ -13,6 +14,8 @@ import { useDictionary } from "@/lib/use-dictionary"
 import { cn } from "@/lib/utils"
 
 type Named = { id: string; name: string; slug: string }
+/** Tür: ad + sözlükteki ikon adı (`cat`, `dog`…). */
+type SpeciesItem = Named & { icon: string | null }
 
 /** Çok seçimli filtrelerin seçenekleri (API değerleri) ve Listing çeviri anahtarları. */
 const OPTIONS = {
@@ -48,7 +51,7 @@ export function FilterPanel({
   onApplied,
 }: {
   filters: ListingFilters
-  species: Named[]
+  species: SpeciesItem[]
   cities: Named[]
   /** Seçili şehrin ilçeleri (sunucudan); şehir değişirse tarayıcıda yüklenir. */
   initialDistricts: Named[]
@@ -92,46 +95,65 @@ export function FilterPanel({
   }
 
   return (
-    <div className={cn("flex flex-col", !sheet && "rounded-card border border-border bg-background p-5")}>
+    <div className={cn("flex flex-col", !sheet && "rounded-card border border-border bg-background px-4 py-3")}>
       {/* Kategoriler (hayvan türü) */}
       <Disclosure title={t("categories")} count={draft.species ? 1 : 0} defaultOpen>
-        {sheet ? (
-          <ToggleChips
-            legend={<span className="sr-only">{t("categories")}</span>}
-            options={[
-              { value: "", label: t("allCategories") },
-              ...species.map((s) => ({ value: s.slug, label: s.name })),
-            ]}
-            value={new Set([draft.species ?? ""])}
-            onToggle={(slug) => setDraft((d) => ({ ...d, species: slug || null, breed: null }))}
-          />
-        ) : (
-          <ul className="grid gap-0.5">
-            {[{ slug: null as string | null, name: t("allCategories") }, ...species].map((s) => {
+        <ul className="grid grid-cols-2 gap-2">
+          {[{ slug: null as string | null, name: t("allCategories"), icon: null as string | null }, ...species].map(
+            (s) => {
+              const Icon: LucideIcon = s.slug ? speciesIcon(s.icon) : LayoutGrid
+              const tile = (active: boolean) =>
+                cn(
+                  "flex min-h-tap w-full items-center gap-2 rounded-lg border px-2.5 text-left text-sm font-bold transition-colors",
+                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  active
+                    ? "border-primary bg-smoke text-primary"
+                    : "border-border text-heading hover:border-primary hover:bg-smoke/60"
+                )
+              const content = (
+                <>
+                  <Icon aria-hidden="true" className="size-4 shrink-0" />
+                  <span className="min-w-0 leading-tight">{s.name}</span>
+                </>
+              )
+              // "Tüm kategoriler" tam genişlikte tek satır, türler ikişer ikişer.
+              const cell = s.slug ? undefined : "col-span-2"
+              // Mobil panelde seçim taslakta ("Sonuçları göster" ile uygulanır); masaüstünde doğrudan bağlantı.
+              if (sheet) {
+                const active = (draft.species ?? null) === s.slug
+                return (
+                  <li key={s.slug ?? "all"} className={cell}>
+                    <button
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setDraft((d) => ({ ...d, species: s.slug, breed: null }))}
+                      className={tile(active)}
+                    >
+                      {content}
+                    </button>
+                  </li>
+                )
+              }
               const active = filters.species === s.slug
               return (
-                <li key={s.slug ?? "all"}>
+                <li key={s.slug ?? "all"} className={cell}>
                   <Link
                     href={filtersHref({ ...filters, species: s.slug, breed: null, page: 1 })}
                     aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "flex min-h-10 items-center justify-between rounded-lg px-3 font-bold",
-                      active ? "bg-smoke text-primary" : "text-heading hover:bg-smoke/60"
-                    )}
+                    className={tile(active)}
                   >
-                    {s.name}
-                    {active && <ArrowRight aria-hidden="true" className="size-4" />}
+                    {content}
                   </Link>
                 </li>
               )
-            })}
-          </ul>
-        )}
+            }
+          )}
+        </ul>
       </Disclosure>
 
-      <div className="mt-2 flex items-center justify-between border-t border-border pt-4">
+      <div className="mt-1 flex items-center justify-between pt-2">
         {/* Mobil panelde başlık panelin kendi başlığında; burada yalnızca ekran okuyucu için */}
-        <h2 className={cn("text-h5 text-heading", sheet && "sr-only")}>{t("filters")}</h2>
+        <h2 className={cn("text-base font-extrabold text-heading", sheet && "sr-only")}>{t("filters")}</h2>
         <button
           type="button"
           onClick={clear}
@@ -141,7 +163,7 @@ export function FilterPanel({
         </button>
       </div>
 
-      <label className="mt-2 grid gap-1.5">
+      <label className="mt-1 grid gap-1">
         <span className="text-sm font-extrabold text-heading">{t("search")}</span>
         <span className="relative">
           <Search
@@ -154,7 +176,7 @@ export function FilterPanel({
             onChange={(e) => set("q", e.target.value || null)}
             onKeyDown={(e) => e.key === "Enter" && apply()}
             placeholder={t("searchPlaceholder")}
-            className="pl-10"
+            className="h-11 pl-10 lg:text-sm"
             maxLength={100}
           />
         </span>
@@ -163,10 +185,11 @@ export function FilterPanel({
       <MultiSection filter="type" draft={draft} toggle={toggle} sheet={sheet} defaultOpen />
 
       <Disclosure title={t("location")} count={(draft.city ? 1 : 0) + (draft.district ? 1 : 0)} defaultOpen>
-        <div className="grid gap-3">
-          <label className="grid gap-1.5">
+        <div className="grid gap-2">
+          <label className="grid gap-1">
             <span className="text-sm font-extrabold text-heading">{t("city")}</span>
             <Select
+              className="h-11 lg:text-sm"
               value={draft.city ?? ""}
               onChange={(e) => setDraft((d) => ({ ...d, city: e.target.value || null, district: null }))}
             >
@@ -178,9 +201,10 @@ export function FilterPanel({
               ))}
             </Select>
           </label>
-          <label className="grid gap-1.5">
+          <label className="grid gap-1">
             <span className="text-sm font-extrabold text-heading">{t("district")}</span>
             <Select
+              className="h-11 lg:text-sm"
               value={draft.district ?? ""}
               disabled={!draft.city}
               onChange={(e) => set("district", e.target.value || null)}
@@ -199,6 +223,7 @@ export function FilterPanel({
       <Disclosure title={t("breed")} count={draft.breed ? 1 : 0}>
         {speciesId ? (
           <Select
+            className="h-11 lg:text-sm"
             value={draft.breed ?? ""}
             aria-label={t("breed")}
             onChange={(e) => set("breed", e.target.value || null)}
@@ -220,8 +245,8 @@ export function FilterPanel({
       ))}
 
       {/* Masaüstünde panelin altında; mobilde panelin altına sabit */}
-      <div className={cn(sheet ? "sticky bottom-0 -mx-4 mt-4 border-t border-border bg-background p-4" : "mt-5")}>
-        <Button type="button" size="lg" className="w-full" onClick={apply}>
+      <div className={cn(sheet ? "sticky bottom-0 -mx-4 mt-4 border-t border-border bg-background p-4" : "mt-3")}>
+        <Button type="button" size={sheet ? "lg" : "default"} className="w-full" onClick={apply}>
           {sheet ? t("showResults") : t("apply")}
         </Button>
       </div>
@@ -258,15 +283,15 @@ function MultiSection({
           onToggle={(v) => toggle(filter, v)}
         />
       ) : (
-        <fieldset className="grid gap-0.5">
+        <fieldset className="grid">
           <legend className="sr-only">{t(TITLES[filter])}</legend>
           {values.map((v) => (
-            <label key={v} className="flex min-h-10 cursor-pointer items-center gap-3 text-[15px] text-heading">
+            <label key={v} className="flex min-h-9 cursor-pointer items-center gap-2.5 text-sm text-heading">
               <input
                 type="checkbox"
                 checked={selected.includes(v)}
                 onChange={() => toggle(filter, v)}
-                className="size-5 cursor-pointer accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="size-4.5 cursor-pointer accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               />
               {label(v)}
             </label>
@@ -293,14 +318,14 @@ function Disclosure({
   const [open, setOpen] = useState(defaultOpen)
   const id = useId()
   return (
-    <section className="border-b border-border py-3 last-of-type:border-b-0">
+    <section className="border-b border-border py-1 last-of-type:border-b-0">
       <h3>
         <button
           type="button"
           aria-expanded={open}
           aria-controls={id}
           onClick={() => setOpen((o) => !o)}
-          className="flex min-h-tap w-full items-center gap-2 text-left text-base font-extrabold text-heading"
+          className="flex min-h-tap w-full items-center gap-2 text-left text-sm font-extrabold text-heading"
         >
           {title}
           {count > 0 && (
@@ -309,10 +334,10 @@ function Disclosure({
               <span className="sr-only"> ({t("selectedCount", { count })})</span>
             </span>
           )}
-          <ChevronDown aria-hidden="true" className={cn("ml-auto size-5 transition-transform", open && "rotate-180")} />
+          <ChevronDown aria-hidden="true" className={cn("ml-auto size-4 transition-transform", open && "rotate-180")} />
         </button>
       </h3>
-      <div id={id} hidden={!open} className="pt-2 pb-1">
+      <div id={id} hidden={!open} className="pb-2">
         {children}
       </div>
     </section>

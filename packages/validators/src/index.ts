@@ -1,6 +1,7 @@
 export * from "./admin-dictionary.js"
 export * from "./admin-forum.js"
 export * from "./admin-moderation.js"
+export * from "./admin-stats.js"
 export * from "./admin-users.js"
 export * from "./auth.js"
 export * from "./codes.js"

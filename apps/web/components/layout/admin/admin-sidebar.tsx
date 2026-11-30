@@ -5,7 +5,9 @@ import {
   BookOpen,
   BookText,
   Building2,
+  ChartLine,
   Flag,
+  LayoutDashboard,
   LayoutGrid,
   type LucideIcon,
   MessagesSquare,
@@ -24,9 +26,21 @@ import { cn } from "@/lib/utils"
 
 type NavItem = {
   key:
-    "listingReview" | "listings" | "users" | "applications" | "community" | "reports" | "blog" | "news" | "dictionary"
+    | "dashboard"
+    | "listingReview"
+    | "listings"
+    | "users"
+    | "applications"
+    | "community"
+    | "reports"
+    | "blog"
+    | "news"
+    | "dictionary"
+    | "analytics"
   href: {
     pathname:
+      | "/admin"
+      | "/admin/analytics"
       | "/admin/listing-review"
       | "/admin/listings"
       | "/admin/users"
@@ -49,9 +63,16 @@ const isPosts = (p: string) => p === "/admin/posts" || p.startsWith("/admin/post
 
 /**
  * Admin menüsü (tasarım 07-admin/*). Karar: yalnız yapılmış sayfalar görünür; 5. aşamanın her adımında yeni öğe
- * eklenir (Dashboard, İlan onayı, İlanlar, Kullanıcılar, Kurum başvuruları, Topluluk, Şikayetler, Sözlük, Raporlar).
+ * eklendi: Dashboard, İlan onayı, İlanlar, Kullanıcılar, Kurum başvuruları, Topluluk, Şikayetler, Blog, Haberler,
+ * Sözlük, Raporlar (Denetim kaydı ve Ayarlar yok — karar).
  */
 const NAV: NavItem[] = [
+  {
+    key: "dashboard",
+    href: { pathname: "/admin" },
+    icon: LayoutDashboard,
+    isActive: (p) => p === "/admin",
+  },
   {
     key: "listingReview",
     href: { pathname: "/admin/listing-review" },
@@ -109,6 +130,12 @@ const NAV: NavItem[] = [
     href: { pathname: "/admin/dictionary" },
     icon: BookText,
     isActive: (p) => p === "/admin/dictionary",
+  },
+  {
+    key: "analytics",
+    href: { pathname: "/admin/analytics" },
+    icon: ChartLine,
+    isActive: (p) => p === "/admin/analytics",
   },
 ]
 

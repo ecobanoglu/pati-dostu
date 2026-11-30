@@ -45,6 +45,8 @@ export const routing = defineRouting({
     "/news": { tr: "/haberler", en: "/news" },
     "/news/[slug]": { tr: "/haberler/[slug]", en: "/news/[slug]" },
     // Admin (4. aşama: yalnız blog/haber; 5. aşamada panelin diğer sayfaları)
+    "/admin": "/admin",
+    "/admin/analytics": { tr: "/admin/raporlar", en: "/admin/analytics" },
     "/admin/listings": { tr: "/admin/ilanlar", en: "/admin/listings" },
     "/admin/reports": { tr: "/admin/sikayetler", en: "/admin/reports" },
     "/admin/users": { tr: "/admin/kullanicilar", en: "/admin/users" },

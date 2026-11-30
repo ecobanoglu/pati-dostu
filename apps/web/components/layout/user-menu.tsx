@@ -23,7 +23,7 @@ const itemClass = "min-h-11 gap-3 rounded-md px-3 text-[15px] font-bold text-hea
 /**
  * Masaüstü profil menüsü (avatar + ilk ad). Esc veya dışarı tıklayınca kapanır; klavyeyle gezilebilir (Base UI Menu).
  * Bireysel hesap: panel bağlantıları + kurumsal başvuru; kurum hesabı: aynı bağlantılar + "Doğrulanmış" rozeti; admin: ayrıca
- * "Blog ve haberler (yönetim)" (admin paneli 5. aşamada).
+ * "Admin paneli" (Dashboard).
  */
 export function UserMenu({ user }: { user: Me }) {
   const t = useTranslations("UserMenu")
@@ -66,9 +66,9 @@ export function UserMenu({ user }: { user: Me }) {
         {user.role === "admin" && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className={itemClass} render={<Link href="/admin/posts" />}>
+            <DropdownMenuItem className={itemClass} render={<Link href="/admin" />}>
               <ShieldCheck aria-hidden="true" />
-              {t("adminPosts")}
+              {t("adminPanel")}
             </DropdownMenuItem>
           </>
         )}

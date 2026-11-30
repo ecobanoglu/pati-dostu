@@ -117,9 +117,9 @@ export function MobileMenu({ user }: { user: Me | null }) {
               </li>
               {user.role === "admin" && (
                 <li>
-                  <Link href="/admin/posts" onClick={close} className={rowClass}>
+                  <Link href="/admin" onClick={close} className={rowClass}>
                     <ShieldCheck aria-hidden="true" />
-                    {t("UserMenu.adminPosts")}
+                    {t("UserMenu.adminPanel")}
                   </Link>
                 </li>
               )}

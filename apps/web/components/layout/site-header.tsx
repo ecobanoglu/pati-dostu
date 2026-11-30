@@ -15,7 +15,7 @@ export function SiteHeader({ className }: { className?: string }) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/85",
+        "sticky top-0 z-40 border-b border-border print:hidden bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/85",
         className
       )}
     >

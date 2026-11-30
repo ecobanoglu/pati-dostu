@@ -48,7 +48,7 @@ function TabBar({ pathname }: { pathname: string | null }) {
   return (
     <nav
       aria-label={t("tabBarLabel")}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 print:hidden border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="grid h-16 grid-cols-5">
         {tabs.map(({ href, key, icon: Icon }) => {

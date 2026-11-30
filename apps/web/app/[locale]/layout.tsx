@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server"
 import { Nunito } from "next/font/google"
 import { notFound } from "next/navigation"
 
+import { MaintenanceBanner } from "@/components/layout/maintenance-banner"
 import { routing } from "@/i18n/routing"
 
 import "../globals.css"
@@ -49,6 +50,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
         >
           {t("skipToContent")}
         </a>
+        <MaintenanceBanner />
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>

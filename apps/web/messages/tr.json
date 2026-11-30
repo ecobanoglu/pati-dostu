@@ -11,7 +11,9 @@
     "skipToContent": "İçeriğe geç",
     "close": "Kapat",
     "openMenu": "Menüyü aç",
-    "loading": "Yükleniyor…"
+    "loading": "Yükleniyor…",
+    "home": "Anasayfa",
+    "breadcrumb": "Konum"
   },
   "Nav": {
     "label": "Ana menü",
@@ -2356,6 +2358,231 @@
       "casesResolved": "Sonuçlanan dosya",
       "casesDismissed": "Asılsız sayılan dosya",
       "blocked": "Filtrenin engellediği içerik"
+    }
+  },
+  "StaticPages": {
+    "maintenance": "Pati Dostu kısa bir bakımda: {window} arası ilan verme ve mesajlaşma kapalı; ilanlara göz atabilirsiniz.",
+    "notFound": {
+      "metaTitle": "Sayfa bulunamadı",
+      "code": "404",
+      "title": "Bu sayfa yuvasını bulamadı",
+      "text": "Aradığınız sayfa taşınmış ya da ilan sahiplendirilmiş olabilir. Belki bu dostlardan biri ilginizi çeker:",
+      "searchLabel": "İlan ara",
+      "searchPlaceholder": "Örn. tekir yavru, golden",
+      "search": "Ara",
+      "shortcuts": "Kısayollar",
+      "home": "Anasayfa",
+      "listings": "Tüm ilanlar",
+      "community": "Topluluk",
+      "waiting": "Yuva bekleyenler"
+    },
+    "error": {
+      "code": "500",
+      "title": "Bir şeyler ters gitti",
+      "text": "Sayfayı hazırlarken bir sorun oluştu. Birkaç saniye sonra tekrar deneyin.",
+      "retry": "Tekrar dene",
+      "home": "Anasayfaya dön",
+      "contact": "Sorun sürerse <link>{email}</link> adresine yazın",
+      "codeLabel": "Hata kodu:"
+    },
+    "about": {
+      "title": "Hakkımızda",
+      "subtitle": "Ücretsiz, güvenli ve topluluk destekli sahiplendirme platformu.",
+      "heroTitle": "Her dostun bir yuvayı hak ettiğine inanıyoruz",
+      "heroText": "Pati Dostu; sahiplendirme, geçici yuva, kayıp ve bulunan hayvan ilanlarını tek bir güvenli yerde toplayan, gelir amacı gütmeyen bir sosyal sorumluluk projesidir.",
+      "story": "Sokakta, barınakta ya da geçici bir evde yuva bekleyen her hayvanın doğru aileyle buluşması için ilan verenleri, sahiplenmek isteyenleri, veteriner kliniklerini ve barınakları aynı yerde bir araya getiriyoruz.",
+      "imageCaption": "Gönüllüler ve dostlar",
+      "statsLabel": "Pati Dostu'nda bugün",
+      "statAdopted": "yuvaya kavuşan dost",
+      "statActive": "aktif ilan",
+      "statOrgs": "doğrulanmış klinik ve barınak",
+      "howTitle": "Nasıl çalışır?",
+      "steps": {
+        "post": {
+          "title": "İlan ver",
+          "text": "Sahiplendirme, geçici yuva, kayıp veya bulunan dostunuz için ücretsiz ilan açın."
+        },
+        "review": {
+          "title": "Onay",
+          "text": "Her ilan yayından önce ekibimiz tarafından incelenir; satış ve ücret talebi yasaktır."
+        },
+        "message": {
+          "title": "Mesajlaş",
+          "text": "Telefonunuz gizli kalır; sahiplenmek isteyenlerle site içinden konuşursunuz."
+        },
+        "home": {
+          "title": "Yuva",
+          "text": "Dostunuz yuvasına kavuşunca ilanınızı \"Sahiplendirildi\" olarak işaretleyin."
+        }
+      },
+      "valuesTitle": "Değerlerimiz",
+      "values": {
+        "free": {
+          "title": "Tamamen ücretsiz",
+          "text": "İlan, mesajlaşma ve kurum profilleri ücretsizdir; reklam ve ücretli öne çıkarma yoktur."
+        },
+        "welfare": {
+          "title": "Önce hayvan refahı",
+          "text": "Satış, kapora ve ücret talebi içeren ilanlar yayınlanmaz."
+        },
+        "privacy": {
+          "title": "Gizlilik",
+          "text": "Telefon numaranız varsayılan olarak gizlidir; verileriniz satılmaz."
+        },
+        "together": {
+          "title": "Birlikte güçlü",
+          "text": "Veteriner klinikleri, barınaklar ve gönüllüler aynı toplulukta."
+        }
+      },
+      "ctaTitle": "Klinik veya barınak mısınız?",
+      "ctaText": "Doğrulanmış profil açın; ilanlarınızı yayınlayın, toplulukta uzman olarak sorulara cevap verin.",
+      "ctaApply": "Kurumsal başvuru",
+      "ctaContact": "Bize yazın"
+    },
+    "social": {
+      "title": "Sosyal sorumluluk",
+      "subtitle": "Neden ücretsiziz ve neyi destekliyoruz.",
+      "introTitle": "Gelir amacı gütmeyen bir platform",
+      "intro": "Pati Dostu'nda ücretli ilan, premium üyelik, reklam ya da bağış aracılığı yok. Tek amacımız, yuva bekleyen hayvanların güvenle doğru ailelerle buluşması.",
+      "principlesTitle": "İlkelerimiz",
+      "principles": {
+        "noSale": {
+          "title": "Satışa karşıyız",
+          "text": "Hayvanlar ürün değildir. Ücret, kapora veya \"masraf karşılığı\" isteyen ilanlar yayınlanmaz; otomatik filtre ve ekip incelemesiyle engellenir."
+        },
+        "responsible": {
+          "title": "Sorumlu sahiplendirme",
+          "text": "Aşı, kısırlaştırma ve mikroçip bilgisini ilanda görünür kılıyor; sahiplenmenin ömür boyu süren bir sorumluluk olduğunu hatırlatıyoruz."
+        },
+        "lost": {
+          "title": "Kayıplar için hızlı yardım",
+          "text": "Kayıp ve bulunan ilanları için son görülme yeri, sosyal medyada paylaşılabilen afiş görselleri ve bildirimlerle hayvanların evlerine dönmesine yardım ediyoruz."
+        },
+        "safe": {
+          "title": "Güvenli iletişim",
+          "text": "Telefon numaraları varsayılan olarak gizli, iletişim site içinden; şikayetler ekibimizce incelenir."
+        }
+      },
+      "helpTitle": "Siz de destek olabilirsiniz",
+      "help": {
+        "foster": "Geçici yuva olun: sahiplenilene kadar bir hayvana evinizi açın.",
+        "share": "İlanları paylaşın: paylaşım görselleriyle bir ilan daha fazla kişiye ulaşır.",
+        "community": "Deneyiminizi paylaşın: toplulukta soruları cevaplayın.",
+        "organization": "Kurumunuzla katılın: klinik ve barınaklar ücretsiz doğrulanmış profil açabilir."
+      },
+      "browse": "İlanlara göz at",
+      "post": "İlan ver"
+    },
+    "comingSoon": {
+      "badge": "Çok yakında",
+      "veterinarians": {
+        "title": "Veterinerler",
+        "subtitle": "Doğrulanmış veteriner klinikleri.",
+        "heading": "Veteriner dizini hazırlanıyor",
+        "text": "Yakında doğrulanmış veteriner kliniklerini şehre, hizmete ve çalışma saatlerine göre bulabileceksiniz.",
+        "cta": "Kliniğinizi ekleyin"
+      },
+      "shelters": {
+        "title": "Barınaklar",
+        "subtitle": "Barınaklar ve hayvan koruma kuruluşları.",
+        "heading": "Barınak dizini hazırlanıyor",
+        "text": "Yakında barınakları ve hayvan koruma kuruluşlarını şehre göre bulabilecek, ilanlarına tek yerden ulaşabileceksiniz.",
+        "cta": "Barınağınızı ekleyin"
+      },
+      "meanwhile": "Bu sırada ilanlara göz atabilir ya da toplulukta soru sorabilirsiniz.",
+      "browse": "İlanlara göz at",
+      "community": "Topluluğa git"
+    },
+    "legal": {
+      "breadcrumb": "Yasal",
+      "tabsLabel": "Yasal metinler",
+      "updated": "Son güncelleme: {date}",
+      "draft": "Yayın öncesi taslak",
+      "version": "Sürüm {version}",
+      "print": "PDF olarak indir",
+      "printHint": "Yazdırma penceresinde \"PDF olarak kaydet\"i seçin.",
+      "toc": "İçindekiler",
+      "draftNote": "Bu metin taslaktır; yayından önce hukuki inceleme yapılacaktır.",
+      "turkishOnly": "Bu metin şimdilik yalnızca Türkçe olarak sunulmaktadır."
+    },
+    "faq": {
+      "title": "Sık sorulan sorular",
+      "subtitle": "Pati Dostu'yu kullanırken en çok merak edilenler.",
+      "searchLabel": "Ara",
+      "searchPlaceholder": "Soru ara",
+      "categoriesLabel": "Konu",
+      "all": "Tümü",
+      "categories": {
+        "general": "Genel",
+        "listings": "İlanlar",
+        "safety": "Güvenlik",
+        "organization": "Kurumsal",
+        "account": "Hesap"
+      },
+      "results": "{count, plural, =0 {Soru bulunamadı} other {# soru}}",
+      "empty": "Aramanıza uyan soru bulunamadı.",
+      "ctaTitle": "Cevabını bulamadın mı?",
+      "ctaText": "Topluluğa sor ya da bize yaz.",
+      "askCommunity": "Topluluğa sor",
+      "contact": "İletişim",
+      "items": {
+        "free": {
+          "q": "Pati Dostu ücretli mi?",
+          "a": "Hayır. İlan vermek, mesajlaşmak ve kurum profili açmak tamamen ücretsizdir. Reklam veya ücretli öne çıkarma yoktur."
+        },
+        "who": {
+          "q": "Pati Dostu'yu kim yürütüyor?",
+          "a": "Pati Dostu, gelir amacı gütmeyen bir sosyal sorumluluk projesidir. Ayrıntıları Hakkımızda sayfasında bulabilirsiniz."
+        },
+        "notPublished": {
+          "q": "İlanım neden hemen yayınlanmadı?",
+          "a": "Her ilan yayından önce ekibimiz tarafından incelenir. Düzeltme istenirse ya da ilan reddedilirse nedeni İlanlarım sayfasında ve bildirimlerinizde görünür. Yayındaki bir ilanı düzenlediğinizde ilan yeniden incelemeye girer."
+        },
+        "sale": {
+          "q": "Hayvan satışı yapabilir miyim?",
+          "a": "Hayır. Ücret, kapora veya masraf karşılığı isteyen ilanlar yayınlanmaz. Böyle bir talep görürseniz ilanı ya da mesajı şikayet edin."
+        },
+        "adopted": {
+          "q": "Dostum yuvasını bulunca ne yapmalıyım?",
+          "a": "İlanlarım sayfasından ilanı \"Sahiplendirildi\" (kayıp ve bulunan ilanlarında \"Kavuştu\") olarak işaretleyin. İlan yayından kalkar ve ilanı favorilerine ekleyenlere haber verilir."
+        },
+        "lost": {
+          "q": "Kayıp hayvanım için ne yapabilirim?",
+          "a": "Kayıp ilanı verin ve son görüldüğü yeri yazın. İlan sayfasındaki \"Paylaş\" ile afiş görselini sosyal medyada paylaşabilirsiniz. Bulunan ilanlarını da düzenli olarak kontrol edin."
+        },
+        "phone": {
+          "q": "Telefon numaram görünür mü?",
+          "a": "Varsayılan olarak hayır; iletişim site içi mesajlaşmayla olur. İlanda \"Telefonumu göster\"i açarsanız numaranız yalnızca giriş yapmış kullanıcılara gösterilir. Paylaşım görsellerinde telefon numarası hiçbir zaman yer almaz."
+        },
+        "report": {
+          "q": "Şüpheli bir ilan veya mesajı nasıl bildiririm?",
+          "a": "İlan sayfasındaki, yorumdaki ya da konuşma başlığındaki \"Şikayet et\" bağlantısını kullanın. Şikayetinizi yalnızca Pati Dostu ekibi görür; şikayet edilen kişiye kim olduğunuz söylenmez."
+        },
+        "safeAdoption": {
+          "q": "Sahiplenirken nelere dikkat etmeliyim?",
+          "a": "Hayvanı görmeden ve sağlık bilgilerini öğrenmeden karar vermeyin; ilk görüşmeyi kalabalık bir yerde yapın. Ücret, kapora veya kargo masrafı isteyenlere ödeme yapmayın ve ilanı şikayet edin."
+        },
+        "join": {
+          "q": "Klinik veya barınak olarak nasıl katılırım?",
+          "a": "Üye olduktan sonra kurumsal başvuru formunu doldurun; belge yüklemeniz gerekmez. Başvurunuz incelenip onaylanınca hesabınız \"Doğrulanmış\" rozetini alır."
+        },
+        "orgListings": {
+          "q": "Kurum hesapları da ilan verebilir mi?",
+          "a": "Evet. Kurum ilanları da aynı kurallara tabidir ve yayından önce incelenir."
+        },
+        "verify": {
+          "q": "Doğrulama e-postası gelmedi, ne yapmalıyım?",
+          "a": "Önce gereksiz / spam klasörünüzü kontrol edin. Gelmediyse doğrulama sayfasındaki \"Tekrar gönder\" ile yeni bir bağlantı isteyebilirsiniz. Bağlantı 24 saat geçerlidir."
+        },
+        "password": {
+          "q": "Şifremi unuttum, ne yapmalıyım?",
+          "a": "Giriş sayfasındaki \"Şifremi unuttum\" bağlantısıyla e-posta adresinize şifre sıfırlama bağlantısı gönderebilirsiniz."
+        },
+        "delete": {
+          "q": "Hesabımı nasıl silerim?",
+          "a": "Hesabım › Profil ve ayarlar sayfasındaki \"Hesabı sil\" bölümünden. Hesabınız hemen kapatılır; ilanlarınız yayından kalkar, kişisel bilgileriniz silinir."
+        }
+      }
     }
   }
 }

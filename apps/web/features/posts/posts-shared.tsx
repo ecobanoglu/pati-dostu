@@ -2,35 +2,15 @@ import { ArrowLeft, ArrowRight } from "lucide-react"
 import { getTranslations } from "next-intl/server"
 import type { ComponentProps, ReactNode } from "react"
 
+import { PageBand } from "@/components/layout/page-band"
 import { Link } from "@/i18n/navigation"
 import { cn } from "@/lib/utils"
 
 type Href = ComponentProps<typeof Link>["href"]
 
 /** Mor şerit: masaüstünde yol izi + başlık + açıklama, mobilde yalnız başlık (tasarım 03-icerik/01, 10). */
-export async function PostsBand({ title, subtitle }: { title: string; subtitle: string }) {
-  const t = await getTranslations("Posts")
-  return (
-    <div className="bg-smoke">
-      <div className="mx-auto max-w-site px-4 py-5 lg:px-6 lg:py-8">
-        <nav aria-label="breadcrumb" className="text-sm max-lg:hidden">
-          <ol className="flex flex-wrap items-center gap-2">
-            <li>
-              <Link href="/" className="font-bold text-primary">
-                {t("breadcrumbHome")}
-              </Link>
-            </li>
-            <li aria-hidden="true">/</li>
-            <li aria-current="page" className="text-heading">
-              {title}
-            </li>
-          </ol>
-        </nav>
-        <h1 className="text-h2 font-extrabold text-heading lg:mt-2 lg:text-h1">{title}</h1>
-        <p className="mt-1 text-body max-lg:hidden">{subtitle}</p>
-      </div>
-    </div>
-  )
+export function PostsBand({ title, subtitle }: { title: string; subtitle: string }) {
+  return <PageBand title={title} subtitle={subtitle} />
 }
 
 /** Süzgeç çipleri (seçili olan dolu mor); mobilde yatay kaydırılır. */

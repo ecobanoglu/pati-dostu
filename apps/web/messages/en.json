@@ -11,7 +11,9 @@
     "skipToContent": "Skip to content",
     "close": "Close",
     "openMenu": "Open menu",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "home": "Home",
+    "breadcrumb": "Breadcrumb"
   },
   "Nav": {
     "label": "Main menu",
@@ -2356,6 +2358,231 @@
       "casesResolved": "Cases resolved",
       "casesDismissed": "Cases dismissed",
       "blocked": "Content blocked by filters"
+    }
+  },
+  "StaticPages": {
+    "maintenance": "Pati Dostu is under short maintenance: posting listings and messaging are unavailable {window}; you can still browse listings.",
+    "notFound": {
+      "metaTitle": "Page not found",
+      "code": "404",
+      "title": "This page couldn't find its home",
+      "text": "The page you're looking for may have moved, or the pet may already have been adopted. Maybe one of these friends will catch your eye:",
+      "searchLabel": "Search listings",
+      "searchPlaceholder": "E.g. tabby kitten, golden",
+      "search": "Search",
+      "shortcuts": "Shortcuts",
+      "home": "Home",
+      "listings": "All listings",
+      "community": "Community",
+      "waiting": "Waiting for a home"
+    },
+    "error": {
+      "code": "500",
+      "title": "Something went wrong",
+      "text": "There was a problem preparing this page. Please try again in a few seconds.",
+      "retry": "Try again",
+      "home": "Back to home",
+      "contact": "If the problem continues, write to <link>{email}</link>",
+      "codeLabel": "Error code:"
+    },
+    "about": {
+      "title": "About us",
+      "subtitle": "A free, safe and community-supported adoption platform.",
+      "heroTitle": "We believe every friend deserves a home",
+      "heroText": "Pati Dostu is a non-profit social responsibility project that brings adoption, foster, lost and found pet listings together in one safe place.",
+      "story": "We bring together people posting listings, people who want to adopt, veterinary clinics and shelters so that every animal waiting on the street, in a shelter or in a foster home can meet the right family.",
+      "imageCaption": "Volunteers and friends",
+      "statsLabel": "Pati Dostu today",
+      "statAdopted": "friends found a home",
+      "statActive": "active listings",
+      "statOrgs": "verified clinics and shelters",
+      "howTitle": "How does it work?",
+      "steps": {
+        "post": {
+          "title": "Post a listing",
+          "text": "Create a free listing for adoption, foster care, or a lost or found pet."
+        },
+        "review": {
+          "title": "Review",
+          "text": "Every listing is reviewed by our team before it goes live; selling and asking for fees is forbidden."
+        },
+        "message": {
+          "title": "Message",
+          "text": "Your phone number stays hidden; you talk with adopters on the site."
+        },
+        "home": {
+          "title": "Home",
+          "text": "When your friend finds a home, mark your listing as \"Adopted\"."
+        }
+      },
+      "valuesTitle": "Our values",
+      "values": {
+        "free": {
+          "title": "Completely free",
+          "text": "Listings, messaging and organization profiles are free; there are no ads or paid boosts."
+        },
+        "welfare": {
+          "title": "Animal welfare first",
+          "text": "Listings that involve selling, deposits or fees are not published."
+        },
+        "privacy": {
+          "title": "Privacy",
+          "text": "Your phone number is hidden by default; your data is never sold."
+        },
+        "together": {
+          "title": "Stronger together",
+          "text": "Veterinary clinics, shelters and volunteers in one community."
+        }
+      },
+      "ctaTitle": "Are you a clinic or a shelter?",
+      "ctaText": "Open a verified profile; publish your listings and answer questions in the community as an expert.",
+      "ctaApply": "Organization application",
+      "ctaContact": "Write to us"
+    },
+    "social": {
+      "title": "Social responsibility",
+      "subtitle": "Why we are free and what we stand for.",
+      "introTitle": "A non-profit platform",
+      "intro": "Pati Dostu has no paid listings, premium memberships, ads or donation brokering. Our only goal is for animals waiting for a home to safely meet the right families.",
+      "principlesTitle": "Our principles",
+      "principles": {
+        "noSale": {
+          "title": "Against selling",
+          "text": "Animals are not products. Listings that ask for a fee, deposit or \"costs\" are not published; they are blocked by automatic filters and team review."
+        },
+        "responsible": {
+          "title": "Responsible adoption",
+          "text": "We make vaccination, neutering and microchip information visible and remind everyone that adoption is a lifelong responsibility."
+        },
+        "lost": {
+          "title": "Quick help for lost pets",
+          "text": "With last-seen locations, shareable poster images and notifications, we help lost and found animals get back home."
+        },
+        "safe": {
+          "title": "Safe communication",
+          "text": "Phone numbers are hidden by default, communication happens on the site, and reports are reviewed by our team."
+        }
+      },
+      "helpTitle": "You can help too",
+      "help": {
+        "foster": "Become a foster: open your home to an animal until it is adopted.",
+        "share": "Share listings: with share images, a listing reaches more people.",
+        "community": "Share your experience: answer questions in the community.",
+        "organization": "Join with your organization: clinics and shelters can open a verified profile for free."
+      },
+      "browse": "Browse listings",
+      "post": "Post a listing"
+    },
+    "comingSoon": {
+      "badge": "Coming soon",
+      "veterinarians": {
+        "title": "Veterinarians",
+        "subtitle": "Verified veterinary clinics.",
+        "heading": "The vet directory is on its way",
+        "text": "Soon you'll be able to find verified veterinary clinics by city, service and opening hours.",
+        "cta": "Add your clinic"
+      },
+      "shelters": {
+        "title": "Shelters",
+        "subtitle": "Shelters and animal welfare organizations.",
+        "heading": "The shelter directory is on its way",
+        "text": "Soon you'll be able to find shelters and animal welfare organizations by city and reach their listings in one place.",
+        "cta": "Add your shelter"
+      },
+      "meanwhile": "In the meantime, you can browse listings or ask a question in the community.",
+      "browse": "Browse listings",
+      "community": "Go to community"
+    },
+    "legal": {
+      "breadcrumb": "Legal",
+      "tabsLabel": "Legal documents",
+      "updated": "Last updated: {date}",
+      "draft": "Pre-launch draft",
+      "version": "Version {version}",
+      "print": "Download as PDF",
+      "printHint": "Choose \"Save as PDF\" in the print dialog.",
+      "toc": "Contents",
+      "draftNote": "This text is a draft; it will be legally reviewed before launch.",
+      "turkishOnly": "This document is currently available in Turkish only."
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "subtitle": "What people ask most when using Pati Dostu.",
+      "searchLabel": "Search",
+      "searchPlaceholder": "Search questions",
+      "categoriesLabel": "Topic",
+      "all": "All",
+      "categories": {
+        "general": "General",
+        "listings": "Listings",
+        "safety": "Safety",
+        "organization": "Organizations",
+        "account": "Account"
+      },
+      "results": "{count, plural, =0 {No questions found} one {# question} other {# questions}}",
+      "empty": "No question matches your search.",
+      "ctaTitle": "Didn't find your answer?",
+      "ctaText": "Ask the community or write to us.",
+      "askCommunity": "Ask the community",
+      "contact": "Contact",
+      "items": {
+        "free": {
+          "q": "Is Pati Dostu paid?",
+          "a": "No. Posting listings, messaging and opening an organization profile are completely free. There are no ads or paid boosts."
+        },
+        "who": {
+          "q": "Who runs Pati Dostu?",
+          "a": "Pati Dostu is a non-profit social responsibility project. You can find the details on the About us page."
+        },
+        "notPublished": {
+          "q": "Why wasn't my listing published right away?",
+          "a": "Every listing is reviewed by our team before it goes live. If changes are requested or the listing is rejected, the reason appears on My listings and in your notifications. Editing a live listing sends it back to review."
+        },
+        "sale": {
+          "q": "Can I sell an animal?",
+          "a": "No. Listings that ask for a fee, deposit or costs are not published. If you see such a request, report the listing or the message."
+        },
+        "adopted": {
+          "q": "What should I do when my friend finds a home?",
+          "a": "Mark the listing as \"Adopted\" (\"Reunited\" for lost and found listings) on My listings. The listing goes offline and people who favorited it are notified."
+        },
+        "lost": {
+          "q": "What can I do for my lost pet?",
+          "a": "Post a lost listing and add the last-seen location. With \"Share\" on the listing page you can post a poster image on social media. Also check the found listings regularly."
+        },
+        "phone": {
+          "q": "Is my phone number visible?",
+          "a": "Not by default; communication happens through on-site messaging. If you turn on \"Show my phone\" on a listing, only signed-in users can see your number. Phone numbers never appear on share images."
+        },
+        "report": {
+          "q": "How do I report a suspicious listing or message?",
+          "a": "Use the \"Report\" link on the listing page, a comment or the conversation header. Only the Pati Dostu team sees your report; the reported person isn't told who you are."
+        },
+        "safeAdoption": {
+          "q": "What should I watch out for when adopting?",
+          "a": "Don't decide without seeing the animal and learning about its health; hold the first meeting in a public place. Never pay anyone asking for a fee, deposit or shipping costs, and report the listing."
+        },
+        "join": {
+          "q": "How can I join as a clinic or shelter?",
+          "a": "After signing up, fill in the organization application form; no documents are needed. Once your application is reviewed and approved, your account gets the \"Verified\" badge."
+        },
+        "orgListings": {
+          "q": "Can organization accounts post listings?",
+          "a": "Yes. Organization listings follow the same rules and are reviewed before going live."
+        },
+        "verify": {
+          "q": "I didn't get the verification email. What should I do?",
+          "a": "First check your junk / spam folder. If it isn't there, request a new link with \"Resend\" on the verification page. The link is valid for 24 hours."
+        },
+        "password": {
+          "q": "I forgot my password. What should I do?",
+          "a": "Use the \"Forgot password\" link on the sign-in page to get a reset link by email."
+        },
+        "delete": {
+          "q": "How do I delete my account?",
+          "a": "From the \"Delete account\" section on My account › Profile and settings. Your account is closed immediately; your listings go offline and your personal details are deleted."
+        }
+      }
     }
   }
 }

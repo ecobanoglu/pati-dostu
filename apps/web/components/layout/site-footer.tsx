@@ -26,7 +26,7 @@ export async function SiteFooter() {
   const [t, year] = await Promise.all([getTranslations("Footer"), currentYear()])
 
   return (
-    <footer className="bg-heading text-white">
+    <footer className="bg-heading text-white print:hidden">
       <div className="mx-auto max-w-site px-4 pt-12 pb-8 lg:px-6 lg:pt-16">
         <div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr] lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div className="max-w-sm">

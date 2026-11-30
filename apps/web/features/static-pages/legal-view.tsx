@@ -6,6 +6,7 @@ import { notFound } from "next/navigation"
 import { PageBand } from "@/components/layout/page-band"
 import { Link } from "@/i18n/navigation"
 import { cn } from "@/lib/utils"
+import { pageAlternates } from "@/lib/seo"
 
 import { type LegalDoc, legalDocs, type LegalSlug, legalSlugs } from "./legal-content"
 import { PrintButton } from "./print-button"
@@ -19,7 +20,11 @@ function isLegalSlug(slug: string): slug is LegalSlug {
 export async function legalMetadata(slug: string): Promise<Metadata> {
   if (!isLegalSlug(slug)) return {}
   const doc = legalDocs[slug]
-  return { title: doc.title, description: doc.subtitle }
+  return {
+    title: doc.title,
+    description: doc.subtitle,
+    alternates: await pageAlternates({ pathname: "/legal/[slug]", params: { slug } }),
+  }
 }
 
 /** İçindekiler bağlantıları (masaüstünde sol sütun, mobilde açılır kutu). */

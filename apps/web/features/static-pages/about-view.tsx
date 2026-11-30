@@ -8,6 +8,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { Link } from "@/i18n/navigation"
 import { getSiteStats } from "@/lib/site-stats"
 import { cn } from "@/lib/utils"
+import { pageAlternates } from "@/lib/seo"
 
 const STEPS = ["post", "review", "message", "home"] as const
 const VALUES = ["free", "welfare", "privacy", "together"] as const
@@ -15,7 +16,7 @@ const VALUES = ["free", "welfare", "privacy", "together"] as const
 /** Sekme başlığı ve açıklaması: "Hakkımızda". */
 export async function aboutMetadata(): Promise<Metadata> {
   const t = await getTranslations("StaticPages.about")
-  return { title: t("title"), description: t("subtitle") }
+  return { title: t("title"), description: t("subtitle"), alternates: await pageAlternates("/about") }
 }
 
 /**

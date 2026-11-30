@@ -8,10 +8,13 @@ import { ViewTracker } from "@/components/tracking/view-tracker"
 import { buttonVariants } from "@/components/ui/button"
 import { getPathname, Link, permanentRedirect } from "@/i18n/navigation"
 import type { Locale } from "@/i18n/routing"
-import { getSimilarTopics, getTopic, type SimilarTopicData } from "@/lib/forum"
+import { getSimilarTopics, getTopic, type SimilarTopicData, type TopicDetailData } from "@/lib/forum"
 import { apiServer } from "@/lib/server-api"
 import { getCurrentUser } from "@/lib/session"
 import { cn } from "@/lib/utils"
+import { defaultOgImage, localizedUrl, pageAlternates } from "@/lib/seo"
+import { JsonLd } from "@/components/seo/json-ld"
+import { breadcrumbLd, plainText } from "@/lib/structured-data"
 
 import { Markdown } from "./markdown"
 import { displayName } from "./query"
@@ -31,7 +34,17 @@ export async function topicMetadata(params: Params): Promise<Metadata> {
   return {
     title: t("metaTitleTopic", { title: topic.title }),
     description: topic.excerpt,
-    openGraph: { title: topic.title, description: topic.excerpt, type: "article", images: topic.images.slice(0, 1) },
+    openGraph: {
+      title: topic.title,
+      description: topic.excerpt,
+      type: "article",
+      // Fotoğrafsız konuda sitenin varsayılan görseli.
+      images: topic.images.length ? topic.images.slice(0, 1) : [defaultOgImage(locale)],
+    },
+    alternates: await pageAlternates({
+      pathname: "/community/[category]/[slug]",
+      params: { category: topic.category.slug, slug: topic.slug },
+    }),
   }
 }
 
@@ -105,9 +118,22 @@ export async function TopicDetailView({ params }: { params: Params }) {
   }
   const next = `${getPathname({ href: self, locale })}#reply`
   const author = displayName(topic.author.name, topic.author.role, locale)
+  const pageUrl = localizedUrl(self, locale)
 
   return (
     <>
+      <JsonLd data={qaPageLd(topic, pageUrl, locale)} />
+      <JsonLd
+        data={breadcrumbLd([
+          { name: t("breadcrumbHome"), url: localizedUrl("/", locale) },
+          { name: t("title"), url: localizedUrl("/community", locale) },
+          {
+            name: topic.category.name,
+            url: localizedUrl({ pathname: "/community/[category]", params: { category: topic.category.slug } }, locale),
+          },
+          { name: topic.title, url: pageUrl },
+        ])}
+      />
       <TopicTopBar title={topic.title} category={topic.category.slug} />
       <ViewTracker storageKey={`topic:${topic.id}`} path={`/forum/topics/${topic.id}/views`} />
 
@@ -224,4 +250,42 @@ export function TopicDetailFallback() {
       <div className="h-72 rounded-card bg-smoke-2 max-lg:hidden" />
     </div>
   )
+}
+
+/** Yazar (yapılandırılmış veri): kurum hesabı Organization, üye Person; ad sayfadaki gibi kısaltılmış. */
+function ldAuthor(a: TopicDetailData["author"], locale: Locale) {
+  const name = displayName(a.name, a.role, locale)
+  return { "@type": a.role === "clinic" || a.role === "shelter" ? "Organization" : "Person", name }
+}
+
+/**
+ * Soru-cevap sayfası (schema.org QAPage — karar, 6. aşama 2): soru (başlık, düz metin ayrıntı, tarih, yazar, cevap
+ * sayısı), en iyi cevap `acceptedAnswer`, diğerleri `suggestedAnswer` (metin, tarih, "Faydalı" sayısı, yazar, adres).
+ */
+function qaPageLd(topic: TopicDetailData, pageUrl: string, locale: Locale) {
+  const answer = (r: TopicDetailData["replies"][number]) => ({
+    "@type": "Answer",
+    text: plainText(r.body),
+    dateCreated: r.createdAt,
+    upvoteCount: r.likeCount,
+    url: `${pageUrl}#reply-${r.id}`,
+    author: ldAuthor(r.author, locale),
+  })
+  const best = topic.replies.find((r) => r.isBestAnswer)
+  const others = topic.replies.filter((r) => !r.isBestAnswer)
+  return {
+    "@context": "https://schema.org",
+    "@type": "QAPage",
+    mainEntity: {
+      "@type": "Question",
+      name: topic.title,
+      text: plainText(topic.body),
+      answerCount: topic.replies.length,
+      dateCreated: topic.createdAt,
+      author: ldAuthor(topic.author, locale),
+      url: pageUrl,
+      ...(best ? { acceptedAnswer: answer(best) } : {}),
+      ...(others.length ? { suggestedAnswer: others.map(answer) } : {}),
+    },
+  }
 }

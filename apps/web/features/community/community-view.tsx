@@ -10,6 +10,9 @@ import { getPathname, Link } from "@/i18n/navigation"
 import type { Locale } from "@/i18n/routing"
 import { getForumCategories, getTopics } from "@/lib/forum"
 import { cn } from "@/lib/utils"
+import { localizedUrl, pageAlternates } from "@/lib/seo"
+import { JsonLd } from "@/components/seo/json-ld"
+import { breadcrumbLd } from "@/lib/structured-data"
 
 import { MoreTopics } from "./more-topics"
 import { type CommunityQuery, communityHref, parseCommunityQuery, toTopicsApiQuery } from "./query"
@@ -25,6 +28,9 @@ export async function communityMetadata(category: string | null): Promise<Metada
   return {
     title: c ? t("metaTitleCategory", { category: c.name }) : t("metaTitle"),
     description: c?.description ?? t("metaDescription"),
+    alternates: await pageAlternates(
+      c ? { pathname: "/community/[category]", params: { category: c.slug } } : "/community"
+    ),
   }
 }
 
@@ -85,8 +91,20 @@ export async function CommunityView({
     active: state.sort === sort,
   }))
 
+  const crumbs = current
+    ? breadcrumbLd([
+        { name: t("breadcrumbHome"), url: localizedUrl("/", locale) },
+        { name: t("title"), url: localizedUrl("/community", locale) },
+        {
+          name: current.name,
+          url: localizedUrl({ pathname: "/community/[category]", params: { category: current.slug } }, locale),
+        },
+      ])
+    : null
+
   return (
     <>
+      {crumbs && <JsonLd data={crumbs} />}
       <div className="bg-smoke">
         <div className="mx-auto max-w-site px-4 py-5 lg:px-6 lg:py-8">
           <nav aria-label="breadcrumb" className="text-sm max-lg:hidden">

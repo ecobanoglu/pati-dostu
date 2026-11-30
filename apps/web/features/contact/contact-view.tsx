@@ -7,13 +7,14 @@ import { PageBand } from "@/components/layout/page-band"
 import { Link } from "@/i18n/navigation"
 import { getCurrentUser } from "@/lib/session"
 import { site } from "@/lib/site"
+import { pageAlternates } from "@/lib/seo"
 
 import { ContactForm } from "./contact-form"
 
 /** Sekme başlığı ve açıklaması: "İletişim". */
 export async function contactMetadata(): Promise<Metadata> {
   const t = await getTranslations("Contact")
-  return { title: t("title"), description: t("subtitle") }
+  return { title: t("title"), description: t("subtitle"), alternates: await pageAlternates("/contact") }
 }
 
 /** Giriş yapmış kullanıcının adı ve e-postasıyla hazır form (oturum okuduğu için Suspense içinde). */

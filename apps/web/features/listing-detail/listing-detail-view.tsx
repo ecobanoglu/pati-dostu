@@ -15,6 +15,9 @@ import { getListing, getSimilarListings, type ListingDetailData } from "@/lib/li
 import { apiServer } from "@/lib/server-api"
 import { defaultTemplate, shareImagePath } from "@/lib/share-image"
 import { getCurrentUser } from "@/lib/session"
+import { localizedUrl, pageAlternates } from "@/lib/seo"
+import { JsonLd } from "@/components/seo/json-ld"
+import { breadcrumbLd } from "@/lib/structured-data"
 
 import { ContactCard, ContactCardCompact, type ContactProps } from "./contact-card"
 import { Gallery } from "./gallery"
@@ -47,6 +50,7 @@ export async function listingDetailMetadata(slug: string): Promise<Metadata> {
     title,
     description,
     openGraph: { title, description, type: "article", images: [{ url: image, width: 1080, height: 1080 }] },
+    alternates: await pageAlternates({ pathname: "/listing/[slug]", params: { slug: listingSlug(listing) } }),
   }
 }
 
@@ -127,8 +131,23 @@ export async function ListingDetailView({ params }: { params: Promise<{ slug: st
     canFavorite: !preview && user?.id !== listing.owner.id,
   }
 
+  const crumbs = [
+    { name: tp("breadcrumbHome"), url: localizedUrl("/", locale) },
+    { name: tp("breadcrumbListings"), url: localizedUrl("/listings", locale) },
+    ...(listing.species
+      ? [
+          {
+            name: listing.species.name,
+            url: localizedUrl({ pathname: "/listings/[species]", params: { species: listing.species.slug } }, locale),
+          },
+        ]
+      : []),
+    { name: title, url: localizedUrl({ pathname: "/listing/[slug]", params: { slug: canonical } }, locale) },
+  ]
+
   return (
     <>
+      {!preview && <JsonLd data={breadcrumbLd(crumbs)} />}
       <MobileTopBar title={title} type={listing.type} listingNo={listing.listingNo} canFavorite={contact.canFavorite} />
       {!preview && <ViewTracker storageKey={String(listing.listingNo)} path={`/listings/${listing.listingNo}/views`} />}
 

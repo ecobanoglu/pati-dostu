@@ -2,7 +2,8 @@
   "Metadata": {
     "title": "Pati Dostu",
     "titleTemplate": "%s · Pati Dostu",
-    "description": "Sahiplendirme, geçici yuva, kayıp ve bulunan hayvan ilanları; topluluk, veteriner ve barınak dizini. Tamamen sosyal sorumluluk amaçlı."
+    "description": "Sahiplendirme, geçici yuva, kayıp ve bulunan hayvan ilanları; topluluk, veteriner ve barınak dizini. Tamamen sosyal sorumluluk amaçlı.",
+    "ogTagline": "Sahiplendirme, geçici yuva, kayıp ve bulunan hayvan ilanları için ücretsiz topluluk platformu."
   },
   "Common": {
     "brandFirst": "Pati",

@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server"
 import { PageBand } from "@/components/layout/page-band"
 import { buttonVariants } from "@/components/ui/button"
 import { Link } from "@/i18n/navigation"
+import { pageAlternates } from "@/lib/seo"
 
 const PRINCIPLES = [
   { key: "noSale", icon: Ban },
@@ -17,7 +18,7 @@ const HELP = ["foster", "share", "community", "organization"] as const
 /** Sekme başlığı ve açıklaması: "Sosyal sorumluluk". */
 export async function socialMetadata(): Promise<Metadata> {
   const t = await getTranslations("StaticPages.social")
-  return { title: t("title"), description: t("subtitle") }
+  return { title: t("title"), description: t("subtitle"), alternates: await pageAlternates("/social-responsibility") }
 }
 
 /**

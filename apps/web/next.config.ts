@@ -11,7 +11,10 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   typedRoutes: true,
   // Paylaşım görseli fontları fs ile okunur; Vercel paketine dahil edilsin.
-  outputFileTracingIncludes: { "/api/og/listing/[no]": ["./assets/fonts/**"] },
+  outputFileTracingIncludes: {
+    "/api/og/listing/[no]": ["./assets/fonts/**"],
+    "/api/og/site": ["./assets/fonts/**"],
+  },
 }
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts")

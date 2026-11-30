@@ -1,0 +1,87 @@
+import type { MetadataRoute } from "next"
+import type { ComponentProps } from "react"
+
+import type { Link } from "@/i18n/navigation"
+import { routing } from "@/i18n/routing"
+import { legalSlugs } from "@/features/static-pages/legal-content"
+import { localizedUrl } from "@/lib/seo"
+import { getSiteMapData } from "@/lib/site-stats"
+
+type Href = ComponentProps<typeof Link>["href"]
+type Entry = MetadataRoute.Sitemap[number]
+
+/** Herkese açık sabit sayfalar (veteriner / barınak "Çok yakında" noindex olduğu için yok). */
+const STATIC: Array<{ href: Href; priority: number; changeFrequency: Entry["changeFrequency"] }> = [
+  { href: "/", priority: 1, changeFrequency: "daily" },
+  { href: "/listings", priority: 0.9, changeFrequency: "hourly" },
+  { href: "/community", priority: 0.8, changeFrequency: "daily" },
+  { href: "/blog", priority: 0.7, changeFrequency: "weekly" },
+  { href: "/news", priority: 0.7, changeFrequency: "daily" },
+  { href: "/about", priority: 0.5, changeFrequency: "monthly" },
+  { href: "/social-responsibility", priority: 0.4, changeFrequency: "monthly" },
+  { href: "/contact", priority: 0.4, changeFrequency: "yearly" },
+  { href: "/faq", priority: 0.5, changeFrequency: "monthly" },
+  ...legalSlugs.map((slug) => ({
+    href: { pathname: "/legal/[slug]" as const, params: { slug } },
+    priority: 0.2,
+    changeFrequency: "yearly" as const,
+  })),
+]
+
+/** Bir sayfanın her açık dildeki kaydı (birden çok dil varsa hreflang alternatifleriyle). */
+function entries(href: Href, extra: Omit<Entry, "url" | "alternates"> = {}): Entry[] {
+  const languages =
+    routing.locales.length > 1 ? Object.fromEntries(routing.locales.map((l) => [l, localizedUrl(href, l)])) : undefined
+  return routing.locales.map((locale) => ({
+    url: localizedUrl(href, locale),
+    ...extra,
+    ...(languages ? { alternates: { languages } } : {}),
+  }))
+}
+
+/**
+ * sitemap.xml (karar, 6. aşama 2: hepsi): sabit sayfalar, yayında ilanı olan tür ve tür × şehir sayfaları, yayındaki
+ * ilanlar, topluluk kategorileri ve konuları, blog yazıları ve haberler. Veri API'den saatlik önbellekle; yumuşak
+ * 404 veren adresler listelenmez.
+ */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const data = await getSiteMapData()
+  const at = (iso: string) => new Date(iso)
+  return [
+    ...STATIC.flatMap((s) => entries(s.href, { priority: s.priority, changeFrequency: s.changeFrequency })),
+    ...(data?.listingCategories ?? []).flatMap((c) =>
+      entries(
+        c.city
+          ? { pathname: "/listings/[species]/[city]", params: { species: c.species, city: c.city } }
+          : { pathname: "/listings/[species]", params: { species: c.species } },
+        { lastModified: at(c.updatedAt), changeFrequency: "daily", priority: c.city ? 0.6 : 0.8 }
+      )
+    ),
+    ...(data?.listings ?? []).flatMap((l) =>
+      entries(
+        { pathname: "/listing/[slug]", params: { slug: `${l.slug}-${l.no}` } },
+        { lastModified: at(l.updatedAt), changeFrequency: "weekly", priority: 0.7 }
+      )
+    ),
+    ...(data?.forumCategories ?? []).flatMap((c) =>
+      entries(
+        { pathname: "/community/[category]", params: { category: c.slug } },
+        { changeFrequency: "daily", priority: 0.5 }
+      )
+    ),
+    ...(data?.topics ?? []).flatMap((t) =>
+      entries(
+        { pathname: "/community/[category]/[slug]", params: { category: t.category, slug: t.slug } },
+        { lastModified: at(t.updatedAt), changeFrequency: "weekly", priority: 0.5 }
+      )
+    ),
+    ...(data?.posts ?? []).flatMap((p) =>
+      entries(
+        p.type === "blog"
+          ? { pathname: "/blog/[slug]", params: { slug: p.slug } }
+          : { pathname: "/news/[slug]", params: { slug: p.slug } },
+        { lastModified: at(p.updatedAt), changeFrequency: "monthly", priority: 0.6 }
+      )
+    ),
+  ]
+}

@@ -6,6 +6,8 @@ import { notFound } from "next/navigation"
 
 import { MaintenanceBanner } from "@/components/layout/maintenance-banner"
 import { routing } from "@/i18n/routing"
+import { defaultOgImage, isProductionSite, SITE_URL } from "@/lib/seo"
+import { site } from "@/lib/site"
 
 import "../globals.css"
 
@@ -20,13 +22,27 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
 }
 
-/** Site başlığı ve açıklaması, sayfanın diline göre. */
+/**
+ * Site geneli metadata, sayfanın diline göre: başlık şablonu, açıklama, kök adres (`NEXT_PUBLIC_SITE_URL`),
+ * varsayılan Open Graph / X kartı (site görseli; kendi görseli olan sayfalar ezer). Yayın dışı ortamlarda tüm
+ * sayfalar noindex (karar, 6. aşama 2). Canonical her sayfanın kendi metadata'sında (`pageAlternates`).
+ */
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("Metadata")
+  const [t, locale] = await Promise.all([getTranslations("Metadata"), getLocale()])
+  const image = defaultOgImage(locale)
   return {
-    metadataBase: new URL("https://pati-dostu.com"),
+    metadataBase: new URL(SITE_URL),
     title: { default: t("title"), template: t("titleTemplate") },
     description: t("description"),
+    applicationName: t("title"),
+    openGraph: {
+      siteName: t("title"),
+      locale: locale === "tr" ? "tr_TR" : "en_US",
+      type: "website",
+      images: [image],
+    },
+    twitter: { card: "summary_large_image", site: site.socialHandle, images: [image.url] },
+    ...(isProductionSite ? {} : { robots: { index: false, follow: false } }),
   }
 }
 

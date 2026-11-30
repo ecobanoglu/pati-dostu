@@ -24,3 +24,30 @@ export async function getSiteStats(): Promise<SiteStats | null> {
     return null
   }
 }
+
+/** GET /site/sitemap yanıtı (apps/api › SiteMapDto). */
+export type SiteMapData = {
+  listings: Array<{ no: number; slug: string; updatedAt: string }>
+  listingCategories: Array<{ species: string; city: string | null; updatedAt: string }>
+  forumCategories: Array<{ slug: string }>
+  topics: Array<{ slug: string; category: string; updatedAt: string }>
+  posts: Array<{ type: "blog" | "news"; slug: string; updatedAt: string }>
+}
+
+/**
+ * Sitemap verisi: saatlik önbellek (`sitemap` etiketi). API'ye ulaşılamazsa null — sitemap yalnız sabit sayfalarla
+ * üretilir ve kısa süre önbellekte kalır.
+ */
+export async function getSiteMapData(): Promise<SiteMapData | null> {
+  "use cache"
+  cacheTag("sitemap")
+  try {
+    const res = await fetch(`${API_URL}/api/v1/site/sitemap`)
+    if (!res.ok) throw new Error(`sitemap: ${res.status}`)
+    cacheLife("hours")
+    return (await res.json()) as SiteMapData
+  } catch {
+    cacheLife("seconds")
+    return null
+  }
+}

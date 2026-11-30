@@ -9,6 +9,9 @@ import { ViewTracker } from "@/components/tracking/view-tracker"
 import { Link, permanentRedirect } from "@/i18n/navigation"
 import type { Locale } from "@/i18n/routing"
 import { getPost, type PostDetailData } from "@/lib/posts"
+import { absoluteUrl, defaultOgImage, localizedUrl, pageAlternates } from "@/lib/seo"
+import { JsonLd } from "@/components/seo/json-ld"
+import { breadcrumbLd } from "@/lib/structured-data"
 
 import { BlogCard, CategoryBadge, PostCover, postHref, RegionLabel } from "./post-cards"
 import { ShareBox } from "./share-box"
@@ -32,8 +35,13 @@ export async function postMetadata(type: PostType, params: Params): Promise<Meta
       description: post.excerpt ?? undefined,
       type: "article",
       publishedTime: post.publishedAt,
-      images: post.coverUrl ? [post.coverUrl] : [],
+      images: post.coverUrl ? [post.coverUrl] : [defaultOgImage(locale)],
     },
+    alternates: await pageAlternates(
+      post.type === "blog"
+        ? { pathname: "/blog/[slug]", params: { slug: post.slug } }
+        : { pathname: "/news/[slug]", params: { slug: post.slug } }
+    ),
   }
 }
 
@@ -82,8 +90,40 @@ export async function PostDetailView({ type, params }: { type: PostType; params:
         href: { pathname: "/news" as const, query: { bolge: post.region === "tr" ? "turkiye" : "dunya" } },
       }
 
+  const pageUrl = localizedUrl(
+    isBlog
+      ? { pathname: "/blog/[slug]", params: { slug: post.slug } }
+      : { pathname: "/news/[slug]", params: { slug: post.slug } },
+    locale
+  )
+
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": isBlog ? "BlogPosting" : "NewsArticle",
+          headline: post.title.slice(0, 110),
+          ...(post.excerpt ? { description: post.excerpt } : {}),
+          image: [post.coverUrl ?? defaultOgImage(locale).url],
+          datePublished: post.publishedAt,
+          inLanguage: locale,
+          author: { "@type": "Person", name: post.author.name },
+          publisher: {
+            "@type": "Organization",
+            name: "Pati Dostu",
+            logo: { "@type": "ImageObject", url: absoluteUrl("/icon.svg") },
+          },
+          mainEntityOfPage: pageUrl,
+        }}
+      />
+      <JsonLd
+        data={breadcrumbLd([
+          { name: t("breadcrumbHome"), url: localizedUrl("/", locale) },
+          { name: isBlog ? t("blogTitle") : t("newsTitle"), url: localizedUrl(isBlog ? "/blog" : "/news", locale) },
+          { name: post.title, url: pageUrl },
+        ])}
+      />
       <ViewTracker storageKey={`post:${post.id}`} path={`/posts/${post.id}/views`} />
       {/* Mobilde site şeridi: "Blog" / "Haberler" (tasarım 11, 13) — bölüme dönüş bağlantısı */}
       <div className="bg-smoke lg:hidden">

@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server"
 import { buttonVariants } from "@/components/ui/button"
 import { Link } from "@/i18n/navigation"
 import { getPosts } from "@/lib/posts"
+import { pageAlternates } from "@/lib/seo"
 
 import { BlogCard, FeaturedCard } from "./post-cards"
 import { Chips, PostsBand, PostsPagination } from "./posts-shared"
@@ -15,7 +16,7 @@ type SearchParams = Record<string, string | string[] | undefined>
 /** Sekme başlığı ve açıklaması: "Blog". */
 export async function blogMetadata(): Promise<Metadata> {
   const t = await getTranslations("Posts")
-  return { title: t("blogTitle"), description: t("blogSubtitle") }
+  return { title: t("blogTitle"), description: t("blogSubtitle"), alternates: await pageAlternates("/blog") }
 }
 
 /**

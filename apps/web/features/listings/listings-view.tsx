@@ -7,6 +7,9 @@ import type { Locale } from "@/i18n/routing"
 import { getBreeds, getCities, getDistricts, getSpecies } from "@/lib/dictionary"
 import { LIST_FILTERS, type ListingFilters, parseFilters, toApiQuery } from "@/lib/listing-filters"
 import { getListings } from "@/lib/listings"
+import { localizedUrl, pageAlternates } from "@/lib/seo"
+import { JsonLd } from "@/components/seo/json-ld"
+import { breadcrumbLd } from "@/lib/structured-data"
 
 import { FilterPanel } from "./filter-panel"
 import { type FilterChip, ListingResults } from "./listing-results"
@@ -60,7 +63,18 @@ export async function listingsMetadata(path: PathParams): Promise<Metadata> {
   const s = species.find((x) => x.slug === path.species)
   const c = cities.find((x) => x.slug === path.city)
   const title = s ? t("titleSpecies", { species: s.name }) : t("titleAll")
-  return { title: c ? t("metaTitleCity", { city: c.name, title }) : title, description: t("metaDescription") }
+  // Canonical: süzgeç / sayfa sorguları olmadan tür / şehir yolu (olmayan tür / şehir yumuşak 404 — noindex).
+  const href =
+    s && c
+      ? { pathname: "/listings/[species]/[city]" as const, params: { species: s.slug, city: c.slug } }
+      : s
+        ? { pathname: "/listings/[species]" as const, params: { species: s.slug } }
+        : ("/listings" as const)
+  return {
+    title: c ? t("metaTitleCity", { city: c.name, title }) : title,
+    description: t("metaDescription"),
+    alternates: await pageAlternates(href),
+  }
 }
 
 /**
@@ -118,8 +132,35 @@ export async function ListingsView({
   const named = (items: Array<{ id: string; name: string; slug: string }>) =>
     items.map(({ id, name, slug }) => ({ id, name, slug }))
 
+  // Yol izi (yapılandırılmış veri): tür sayfasında Anasayfa › İlanlar › Kedi (› İzmir).
+  const crumbs = speciesItem
+    ? breadcrumbLd([
+        { name: t("breadcrumbHome"), url: localizedUrl("/", locale) },
+        { name: t("breadcrumbListings"), url: localizedUrl("/listings", locale) },
+        {
+          name: speciesItem.name,
+          url: localizedUrl({ pathname: "/listings/[species]", params: { species: speciesItem.slug } }, locale),
+        },
+        ...(cityItem
+          ? [
+              {
+                name: cityItem.name,
+                url: localizedUrl(
+                  {
+                    pathname: "/listings/[species]/[city]",
+                    params: { species: speciesItem.slug, city: cityItem.slug },
+                  },
+                  locale
+                ),
+              },
+            ]
+          : []),
+      ])
+    : null
+
   return (
     <>
+      {crumbs && <JsonLd data={crumbs} />}
       <div className="bg-smoke">
         <div className="mx-auto max-w-site px-4 py-5 lg:px-6 lg:py-8">
           <nav aria-label="breadcrumb" className="text-sm">

@@ -6,6 +6,7 @@ import { PageBand } from "@/components/layout/page-band"
 import { buttonVariants } from "@/components/ui/button"
 import { Link } from "@/i18n/navigation"
 import { cn } from "@/lib/utils"
+import { pageAlternates } from "@/lib/seo"
 
 import { type FaqCategory, type FaqItem, FaqList } from "./faq-list"
 
@@ -30,7 +31,7 @@ const ITEMS: Array<{ id: string; category: FaqCategory }> = [
 /** Sekme başlığı ve açıklaması: "Sık sorulan sorular". */
 export async function faqMetadata(): Promise<Metadata> {
   const t = await getTranslations("StaticPages.faq")
-  return { title: t("title"), description: t("subtitle") }
+  return { title: t("title"), description: t("subtitle"), alternates: await pageAlternates("/faq") }
 }
 
 /**

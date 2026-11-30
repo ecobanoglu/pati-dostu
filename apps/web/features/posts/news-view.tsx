@@ -6,6 +6,7 @@ import { Suspense } from "react"
 import { buttonVariants } from "@/components/ui/button"
 import { Link } from "@/i18n/navigation"
 import { getPosts } from "@/lib/posts"
+import { pageAlternates } from "@/lib/seo"
 
 import { NewsletterBox, SuggestNewsBox } from "./newsletter"
 import { BlogCard } from "./post-cards"
@@ -17,7 +18,7 @@ type SearchParams = Record<string, string | string[] | undefined>
 /** Sekme başlığı ve açıklaması: "Haberler". */
 export async function newsMetadata(): Promise<Metadata> {
   const t = await getTranslations("Posts")
-  return { title: t("newsTitle"), description: t("newsSubtitle") }
+  return { title: t("newsTitle"), description: t("newsSubtitle"), alternates: await pageAlternates("/news") }
 }
 
 /**

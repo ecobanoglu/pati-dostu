@@ -2,7 +2,8 @@
   "Metadata": {
     "title": "Pati Dostu",
     "titleTemplate": "%s · Pati Dostu",
-    "description": "Adoption, foster, lost and found pet listings; community, vet and shelter directory. A purely non-profit, social responsibility project."
+    "description": "Adoption, foster, lost and found pet listings; community, vet and shelter directory. A purely non-profit, social responsibility project.",
+    "ogTagline": "A free community platform for adoption, foster, lost and found pet listings."
   },
   "Common": {
     "brandFirst": "Pati",

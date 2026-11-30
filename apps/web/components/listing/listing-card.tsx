@@ -1,7 +1,8 @@
 import { Calendar, MapPin } from "lucide-react"
-import { useFormatter, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
 
 import { PdMark } from "@/components/brand/logo"
+import { RelativeDate } from "@/components/listing/relative-date"
 import { Link } from "@/i18n/navigation"
 import type { ListingCardData } from "@/lib/listings"
 import { cn } from "@/lib/utils"
@@ -17,7 +18,8 @@ export function listingSlug(listing: Pick<ListingCardData, "slug" | "listingNo">
 
 /**
  * İlan kartı (tasarım: 02-ilan-listeleme, 17-mobil-ilan-listeleme): kapak fotoğrafı, tür rozeti, başlık, il/ilçe ve
- * yayın tarihi, sağ üstte favori (kalp) butonu, görselin alt köşesinde cinsiyet / aşılı / kısır ikonları. Kartın tamamı detay sayfasına bağlantıdır (başlık bağlantının adıdır).
+ * yayın tarihi (son 7 gün göreli: "2 saat önce"), sağ üstte favori (kalp) butonu, görselin alt köşesinde cinsiyet /
+ * aşılı / kısır ikonları. Kartın tamamı detay sayfasına bağlantıdır (başlık bağlantının adıdır).
  * `layout="list"`: yatay kart. `inactiveNote`: yayından kalkmış ilan (favoriler) — soluk, bağlantısız, notlu.
  */
 export function ListingCard({
@@ -37,8 +39,6 @@ export function ListingCard({
   onFavoriteChange?: (favorite: boolean) => void
 }) {
   const t = useTranslations("ListingsPage")
-  const format = useFormatter()
-  const date = listing.publishedAt ? new Date(listing.publishedAt) : null
   const place = [listing.city?.name, listing.district].filter(Boolean).join(", ")
   const list = layout === "list"
   const title = listing.title ?? t("untitled")
@@ -110,15 +110,10 @@ export function ListingCard({
             <span className="truncate">{place}</span>
           </p>
         )}
-        {date && (
+        {listing.publishedAt && (
           <p className="flex items-center gap-1.5 text-[13px] text-body sm:text-sm">
             <Calendar aria-hidden="true" className="size-3.5 shrink-0" />
-            <time dateTime={listing.publishedAt ?? undefined}>
-              <span className="sm:hidden">{format.dateTime(date, { day: "numeric", month: "short" })}</span>
-              <span className="max-sm:hidden">
-                {format.dateTime(date, { day: "numeric", month: "long", year: "numeric" })}
-              </span>
-            </time>
+            <RelativeDate iso={listing.publishedAt} />
           </p>
         )}
       </div>

@@ -250,6 +250,12 @@
       "adopted": "Sahiplendirildi",
       "closed": "Kapatıldı",
       "rejected": "Reddedildi"
+    },
+    "ago": {
+      "now": "Az önce",
+      "minutes": "{n} dk önce",
+      "hours": "{n} saat önce",
+      "days": "{n} gün önce"
     }
   },
   "ListingForm": {

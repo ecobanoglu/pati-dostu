@@ -250,6 +250,12 @@
       "adopted": "Adopted",
       "closed": "Closed",
       "rejected": "Rejected"
+    },
+    "ago": {
+      "now": "Just now",
+      "minutes": "{n} min ago",
+      "hours": "{n, plural, one {# hour} other {# hours}} ago",
+      "days": "{n, plural, one {# day} other {# days}} ago"
     }
   },
   "ListingForm": {

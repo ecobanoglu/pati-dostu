@@ -1,0 +1,1 @@
+ALTER TABLE "moderation_hit" DROP CONSTRAINT "moderation_hit_source";

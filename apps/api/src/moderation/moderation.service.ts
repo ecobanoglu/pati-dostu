@@ -115,6 +115,23 @@ export class ModerationService {
     return out
   }
 
+  /**
+   * "Filtreyi dene" (admin › İçerik filtreleri): metni verilen alanın açık kurallarıyla, kaydetmeden ve saymadan
+   * dener. Tekrar kuralı denenmez (kullanıcıya bağlı). İlk eşleşme döner; yasaklı kelimede kelimenin kendisi de.
+   */
+  async evaluate(area: ModerationArea, text: string): Promise<{ reason: BlockReason; termId?: string } | null> {
+    const rules = await this.loadRules()
+    const kinds = new Set<PatternKind>()
+    for (const [kind, rule] of rules.enabled) {
+      if (kind !== "duplicate" && rule.areas.has(ruleArea(area))) kinds.add(kind)
+    }
+    const normalized = normalizeTurkish(text)
+    const pattern = findPattern(normalized, kinds)
+    if (pattern) return { reason: pattern }
+    const term = findBannedTerm(normalized, rules.terms)
+    return term ? { reason: "banned_term", termId: term.id } : null
+  }
+
   /** Admin kuralları değiştirince önbelleği hemen boşaltmak için (5. aşama, admin paneli). */
   invalidate(): void {
     this.rules = null

@@ -1,0 +1,1 @@
+ALTER TABLE "banned_term" ADD COLUMN "label" text;

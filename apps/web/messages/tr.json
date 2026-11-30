@@ -1183,7 +1183,10 @@
     "LABEL_TOO_LONG": "Ad çok uzun.",
     "CATEGORY_DESCRIPTION_TOO_LONG": "Açıklama en fazla 160 karakter olabilir.",
     "DICTIONARY_IN_USE": "Bu kayıt kullanımda olduğu için silinemez.",
-    "MIXED_BREED_FIXED": "\"Melez / Bilinmiyor\" sabittir; değiştirilemez."
+    "MIXED_BREED_FIXED": "\"Melez / Bilinmiyor\" sabittir; değiştirilemez.",
+    "TERM_TOO_SHORT": "Kelime en az 2 karakter olmalı.",
+    "TERM_TOO_LONG": "Kelime en fazla 60 karakter olabilir.",
+    "TERM_EXISTS": "Bu kelime zaten listede (Türkçe karakter farkı yok sayılır)."
   },
   "Posts": {
     "blogTitle": "Blog",
@@ -2021,6 +2024,7 @@
       "forum": "Topluluk kategorileri",
       "posts": "Blog kategorileri",
       "cities": "Şehir / ilçe",
+      "filters": "İçerik filtreleri",
       "reasons": "Red gerekçeleri"
     },
     "speciesTitle": "Türler",
@@ -2126,6 +2130,114 @@
     "reasonsNote": "Gerekçeler silinmez; pasif gerekçe yeni kararlarda seçilemez, önceki kararlar etkilenmez.",
     "editReason": "Gerekçeyi düzenle",
     "reasonText": "Metin",
-    "reasonActiveLabel": "Aktif (ilan onayında seçilebilir)"
+    "reasonActiveLabel": "Aktif (ilan onayında seçilebilir)",
+    "filters": {
+      "howTitle": "Nasıl çalışır?",
+      "howText": "Yorum, topluluk konusu ve cevaplar gönderilirken bu kurallardan geçer. Kurala takılan içerik gönderilmez ve kullanıcıya nedeni gösterilir; geçen içerik hemen yayınlanır. Admin onayı gerekmez. İlanlar ayrıca admin onayından geçer.",
+      "rulesTitle": "Kalıp kuralları",
+      "rulesHint": "Hazır algılayıcılar; eşleşen içerik engellenir. Açıp kapatabilir, hangi alanlarda çalışacağını seçebilirsiniz.",
+      "colOn": "Açık",
+      "colRule": "Kural",
+      "colAreas": "Alanlar",
+      "col7d": "7 gün",
+      "toggleRule": "{name} kuralı açık",
+      "toggleArea": "{rule}: {area} alanında çalışsın",
+      "ruleOn": "{name} kuralı açıldı.",
+      "ruleOff": "{name} kuralı kapatıldı.",
+      "areaOn": "{rule} artık {area} alanında çalışıyor.",
+      "areaOff": "{rule} artık {area} alanında çalışmıyor.",
+      "rules": {
+        "phone": {
+          "name": "Telefon numarası",
+          "hint": "05xx, +90, boşluk/nokta/tire ile yazılmış numaralar"
+        },
+        "email": {
+          "name": "E-posta adresi",
+          "hint": "ad@alan.com, \"at\" ve \"nokta\" ile yazılmış biçimler dahil"
+        },
+        "url": {
+          "name": "Bağlantı / URL",
+          "hint": "http, www ve alan adları; pati-dostu.com hariç"
+        },
+        "iban": {
+          "name": "IBAN / hesap no",
+          "hint": "TR ile başlayan 26 haneli IBAN"
+        },
+        "price": {
+          "name": "Fiyat ifadesi",
+          "hint": "\"500 TL\", \"₺\", \"kapora\", \"ücreti\" gibi"
+        },
+        "duplicate": {
+          "name": "Tekrarlanan metin",
+          "hint": "Aynı kullanıcıdan 10 dakika içinde aynı içerik"
+        }
+      },
+      "areas": {
+        "listing": "İlan",
+        "comment": "Yorum",
+        "topic": "Konu",
+        "message": "Mesaj"
+      },
+      "termsTitle": "Yasaklı kelimeler",
+      "termsHint": "Eşleşen içerik engellenir. Büyük/küçük harf ve Türkçe karakter farkları (ı/i, ş/s) yok sayılır.",
+      "importCsv": "CSV içe aktar",
+      "csvHint": "Her satırda: kelime;kategori;eşleşme (ör. kapora;satış;içerir). Kategori ve eşleşme boşsa Diğer / İçerir. Listede olanlar atlanır.",
+      "addTerm": "Kelime ekle",
+      "searchTerm": "Kelime ara",
+      "categoryFilter": "Kategori",
+      "allCategories": "Tümü",
+      "categories": {
+        "insult": "Hakaret",
+        "sale": "Satış",
+        "other": "Diğer"
+      },
+      "matches": {
+        "exact": "Tam kelime",
+        "contains": "İçerir"
+      },
+      "colTerm": "Kelime / ifade",
+      "colCategory": "Kategori",
+      "colMatch": "Eşleşme",
+      "colActions": "İşlemler",
+      "edit": "Düzenle",
+      "editTermRow": "Düzenle: {term}",
+      "noTerms": "Aramaya uyan kelime yok.",
+      "pagination": "Kelime sayfaları",
+      "pageOf": "Sayfa {page} / {total}",
+      "previous": "Önceki",
+      "next": "Sonraki",
+      "importEmpty": "Dosyada içe aktarılacak kelime bulunamadı.",
+      "importTooMany": "Tek seferde en fazla {max} satır içe aktarılabilir.",
+      "imported": "{added} kelime eklendi, {skipped} satır atlandı (listede olan ya da geçersiz).",
+      "statsTitle": "Son 7 gün",
+      "statBlocked": "Engellenen içerik",
+      "statTerms": "Yasaklı kelimeyle engellenen",
+      "statsNote": "Engellenen içerikler kaydedilmez; yalnızca hangi kuralın tetiklendiği sayılır.",
+      "tryTitle": "Filtreyi dene",
+      "tryArea": "Alan",
+      "tryText": "Metin",
+      "tryPlaceholder": "Örn. Çok ilgiliydiler. Detay için arayın: 0532 000 00 00",
+      "tryButton": "Dene",
+      "tryEmpty": "Denemek için bir metin yazın.",
+      "resultBlocked": "Sonuç: Engellenir",
+      "resultAllowed": "Sonuç: Yayınlanır",
+      "matchedRule": "Eşleşen kural:",
+      "bannedTerm": "Yasaklı kelime",
+      "userMessage": "Kullanıcıya gösterilecek mesaj:",
+      "editTerm": "{term} kelimesini düzenle",
+      "add": "Ekle",
+      "save": "Kaydet",
+      "delete": "Sil",
+      "cancel": "Vazgeç",
+      "termHint": "Kelime ya da kısa ifade (2–60 karakter).",
+      "matchHint": "Tam kelime: yalnız kelimenin kendisi (\"satılık\" → \"satılıktır\" geçer). İçerir: metnin herhangi bir yerinde geçmesi yeter.",
+      "termTooShort": "Kelime en az 2 karakter olmalı.",
+      "termAdded": "“{term}” eklendi.",
+      "termSaved": "“{term}” kaydedildi.",
+      "deleteTerm": "Kelimeyi sil",
+      "deleteTermTitle": "Kelime silinsin mi?",
+      "deleteTermText": "“{term}” listeden kaldırılacak; bu kelimeyle engellenen içerikler artık yayınlanabilir.",
+      "termDeleted": "“{term}” silindi."
+    }
   }
 }

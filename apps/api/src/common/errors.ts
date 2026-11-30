@@ -89,6 +89,8 @@ export const ErrorCode = {
   DICTIONARY_IN_USE: "DICTIONARY_IN_USE",
   /** "Melez / Bilinmiyor" ırkı sabittir; düzenlenemez, silinemez, sırası değişmez. */
   MIXED_BREED_FIXED: "MIXED_BREED_FIXED",
+  /** Yasaklı kelime zaten listede (Türkçe karakter farkı yok sayılarak). */
+  TERM_EXISTS: "TERM_EXISTS",
   /** Planlı yayın saati geçmişte. */
   SCHEDULE_IN_PAST: "SCHEDULE_IN_PAST",
   /** İçerikte izin verilmeyen düğüm ya da bozuk belge. */

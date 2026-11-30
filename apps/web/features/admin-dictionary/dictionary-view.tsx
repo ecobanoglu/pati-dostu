@@ -9,10 +9,20 @@ import { cn } from "@/lib/utils"
 
 import { CategoriesTab } from "./categories-tab"
 import { CitiesTab } from "./cities-tab"
+import { FiltersTab } from "./filters-tab"
 import { DICTIONARY_TABS, type DictionaryTab, dictionaryHref, parseDictionaryQuery } from "./query"
 import { ReasonsTab } from "./reasons-tab"
 import { SpeciesTab } from "./species-tab"
-import type { AdminBreed, AdminCategory, AdminCity, AdminDistrict, AdminReason, AdminSpecies } from "./types"
+import type {
+  AdminBreed,
+  AdminCategory,
+  AdminCity,
+  AdminDistrict,
+  AdminReason,
+  AdminSpecies,
+  BannedTermPage,
+  ModerationOverview,
+} from "./types"
 
 type SearchParams = Record<string, string | string[] | undefined>
 
@@ -24,8 +34,8 @@ export async function dictionaryMetadata(): Promise<Metadata> {
 
 /**
  * Admin › Sözlük (tasarım 07-admin/07): üst çubukta "Admin / Sözlük / {sekme}", kartın üstünde sekmeler (Türler ve
- * ırklar, Topluluk kategorileri, Blog kategorileri, Şehir / ilçe, Red gerekçeleri — İçerik filtreleri 8b'de), altta
- * seçili sekmenin içeriği. Veri sunucuda okunur (önbelleksiz), düzenleme istemci bileşenlerinde. <Suspense> içinde.
+ * ırklar, Topluluk kategorileri, Blog kategorileri, Şehir / ilçe, İçerik filtreleri, Red gerekçeleri), altta seçili
+ * sekmenin içeriği; İçerik filtrelerinde başlık sekmenin adıdır (tasarım 07-admin/09). Veri sunucuda okunur (önbelleksiz), düzenleme istemci bileşenlerinde. <Suspense> içinde.
  */
 export async function DictionaryView({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireAdmin()
@@ -54,6 +64,16 @@ export async function DictionaryView({ searchParams }: { searchParams: Promise<S
       ? ((await apiServer<AdminDistrict[]>(`/admin/dictionary/cities/${selected.id}/districts`)) ?? [])
       : []
     content = <CitiesTab key={selected?.id ?? "none"} cities={cities} selected={selected} districts={districts} />
+  } else if (state.tab === "filters") {
+    const params = new URLSearchParams({ page: String(state.termPage) })
+    if (state.termQuery) params.set("q", state.termQuery)
+    if (state.termCategory) params.set("category", state.termCategory)
+    const [overview, terms] = await Promise.all([
+      apiServer<ModerationOverview>("/admin/moderation"),
+      apiServer<BannedTermPage>(`/admin/moderation/terms?${params.toString()}`),
+    ])
+    if (!overview || !terms) throw new Error("İçerik filtreleri okunamadı")
+    content = <FiltersTab key={params.toString()} overview={overview} terms={terms} state={state} />
   } else {
     const items = (await apiServer<AdminReason[]>("/admin/dictionary/rejection-reasons")) ?? []
     content = <ReasonsTab items={items} />
@@ -62,7 +82,7 @@ export async function DictionaryView({ searchParams }: { searchParams: Promise<S
   return (
     <>
       <AdminTopBar
-        title={t("title")}
+        title={state.tab === "filters" ? tabLabel : t("title")}
         crumbs={[{ label: t("title"), href: "/admin/dictionary" }, { label: tabLabel }]}
       />
       <div className="px-4 py-5 lg:px-7 lg:py-6">

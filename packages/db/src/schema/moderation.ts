@@ -1,5 +1,4 @@
-import { sql } from "drizzle-orm"
-import { boolean, check, index, jsonb, pgTable, smallint, text, uuid } from "drizzle-orm/pg-core"
+import { boolean, index, jsonb, pgTable, smallint, text, uuid } from "drizzle-orm/pg-core"
 
 import {
   bannedTermCategoryEnum,
@@ -55,6 +54,8 @@ export const moderationRule = pgTable("moderation_rule", {
 export const bannedTerm = pgTable("banned_term", {
   id: id(),
   term: text().notNull().unique(),
+  /** Admin'in yazdığı hâli (ör. "dolandırıcı"); arayüzde gösterilir. Boşsa `term` gösterilir. */
+  label: text(),
   category: bannedTermCategoryEnum().notNull(),
   match: termMatchEnum().notNull().default("contains"),
   ...timestamps,
@@ -70,10 +71,9 @@ export const moderationHit = pgTable(
     area: moderationAreaEnum().notNull(),
     createdAt: createdAt(),
   },
-  (t) => [
-    index().on(t.createdAt),
-    check("moderation_hit_source", sql`${t.ruleId} is not null or ${t.termId} is not null`),
-  ]
+  // Kaynak (kural / kelime) zorunlu değil: kelime silinince bağ boşalır ama engel son 7 gün toplamında sayılmaya devam
+  // eder (admin › İçerik filtreleri).
+  (t) => [index().on(t.createdAt)]
 )
 
 /**

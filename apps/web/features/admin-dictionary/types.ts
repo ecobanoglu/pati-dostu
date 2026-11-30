@@ -42,3 +42,31 @@ export type AdminDistrict = { id: string; slug: string; name: string; listingCou
 
 /** GET /admin/dictionary/rejection-reasons */
 export type AdminReason = { id: string; slug: string; label: Localized; active: boolean; sortOrder: number }
+
+/** GET /admin/moderation */
+export type ModerationOverview = {
+  rules: Array<{
+    id: string
+    kind: "phone" | "email" | "url" | "iban" | "price" | "duplicate"
+    enabled: boolean
+    areas: Array<"listing" | "comment" | "topic" | "message">
+    hits7d: number
+  }>
+  blocked7d: number
+  termHits7d: number
+}
+
+/** GET /admin/moderation/terms */
+export type BannedTermPage = {
+  items: Array<{
+    id: string
+    term: string
+    label: string
+    category: "insult" | "sale" | "other"
+    match: "exact" | "contains"
+  }>
+  total: number
+  page: number
+  pageSize: number
+  counts: { insult: number; sale: number; other: number }
+}

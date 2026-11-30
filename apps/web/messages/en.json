@@ -1183,7 +1183,10 @@
     "LABEL_TOO_LONG": "The name is too long.",
     "CATEGORY_DESCRIPTION_TOO_LONG": "The description can be at most 160 characters.",
     "DICTIONARY_IN_USE": "This record is in use and can't be deleted.",
-    "MIXED_BREED_FIXED": "\"Mixed / Unknown\" is fixed and can't be changed."
+    "MIXED_BREED_FIXED": "\"Mixed / Unknown\" is fixed and can't be changed.",
+    "TERM_TOO_SHORT": "The word must be at least 2 characters.",
+    "TERM_TOO_LONG": "The word can be at most 60 characters.",
+    "TERM_EXISTS": "This word is already listed (Turkish character differences are ignored)."
   },
   "Posts": {
     "blogTitle": "Blog",
@@ -2021,6 +2024,7 @@
       "forum": "Community categories",
       "posts": "Blog categories",
       "cities": "City / district",
+      "filters": "Content filters",
       "reasons": "Rejection reasons"
     },
     "speciesTitle": "Species",
@@ -2126,6 +2130,114 @@
     "reasonsNote": "Reasons aren't deleted; an inactive reason can't be chosen for new decisions, past decisions are unaffected.",
     "editReason": "Edit reason",
     "reasonText": "Text",
-    "reasonActiveLabel": "Active (selectable in listing review)"
+    "reasonActiveLabel": "Active (selectable in listing review)",
+    "filters": {
+      "howTitle": "How does it work?",
+      "howText": "Comments, community topics and replies pass through these rules when sent. Content that matches a rule isn't sent and the user sees the reason; content that passes is published immediately. No admin approval is needed. Listings also go through admin review.",
+      "rulesTitle": "Pattern rules",
+      "rulesHint": "Built-in detectors; matching content is blocked. You can turn them on or off and choose where they apply.",
+      "colOn": "On",
+      "colRule": "Rule",
+      "colAreas": "Areas",
+      "col7d": "7 days",
+      "toggleRule": "{name} rule on",
+      "toggleArea": "{rule}: apply to {area}",
+      "ruleOn": "{name} rule turned on.",
+      "ruleOff": "{name} rule turned off.",
+      "areaOn": "{rule} now applies to {area}.",
+      "areaOff": "{rule} no longer applies to {area}.",
+      "rules": {
+        "phone": {
+          "name": "Phone number",
+          "hint": "05xx, +90, numbers written with spaces/dots/dashes"
+        },
+        "email": {
+          "name": "Email address",
+          "hint": "name@domain.com, including \"at\" and \"dot\" spellings"
+        },
+        "url": {
+          "name": "Link / URL",
+          "hint": "http, www and domain names; except pati-dostu.com"
+        },
+        "iban": {
+          "name": "IBAN / account no",
+          "hint": "26-digit IBAN starting with TR"
+        },
+        "price": {
+          "name": "Price expression",
+          "hint": "Such as \"500 TL\", \"₺\", \"deposit\", \"fee\""
+        },
+        "duplicate": {
+          "name": "Repeated text",
+          "hint": "The same content from the same user within 10 minutes"
+        }
+      },
+      "areas": {
+        "listing": "Listing",
+        "comment": "Comment",
+        "topic": "Topic",
+        "message": "Message"
+      },
+      "termsTitle": "Banned words",
+      "termsHint": "Matching content is blocked. Case and Turkish character differences (ı/i, ş/s) are ignored.",
+      "importCsv": "Import CSV",
+      "csvHint": "One per line: word;category;match (e.g. kapora;sale;contains). Empty category and match mean Other / Contains. Words already listed are skipped.",
+      "addTerm": "Add word",
+      "searchTerm": "Search words",
+      "categoryFilter": "Category",
+      "allCategories": "All",
+      "categories": {
+        "insult": "Insult",
+        "sale": "Sale",
+        "other": "Other"
+      },
+      "matches": {
+        "exact": "Whole word",
+        "contains": "Contains"
+      },
+      "colTerm": "Word / phrase",
+      "colCategory": "Category",
+      "colMatch": "Match",
+      "colActions": "Actions",
+      "edit": "Edit",
+      "editTermRow": "Edit: {term}",
+      "noTerms": "No word matches the search.",
+      "pagination": "Word pages",
+      "pageOf": "Page {page} of {total}",
+      "previous": "Previous",
+      "next": "Next",
+      "importEmpty": "No words to import were found in the file.",
+      "importTooMany": "At most {max} lines can be imported at once.",
+      "imported": "{added} words added, {skipped} lines skipped (already listed or invalid).",
+      "statsTitle": "Last 7 days",
+      "statBlocked": "Blocked content",
+      "statTerms": "Blocked by banned words",
+      "statsNote": "Blocked content isn't stored; only which rule was triggered is counted.",
+      "tryTitle": "Try the filter",
+      "tryArea": "Area",
+      "tryText": "Text",
+      "tryPlaceholder": "E.g. They were very caring. Call for details: 0532 000 00 00",
+      "tryButton": "Try",
+      "tryEmpty": "Write a text to try.",
+      "resultBlocked": "Result: Blocked",
+      "resultAllowed": "Result: Published",
+      "matchedRule": "Matched rule:",
+      "bannedTerm": "Banned word",
+      "userMessage": "Message shown to the user:",
+      "editTerm": "Edit {term}",
+      "add": "Add",
+      "save": "Save",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "termHint": "A word or short phrase (2–60 characters).",
+      "matchHint": "Whole word: only the word itself (\"satılık\" → \"satılıktır\" passes). Contains: appearing anywhere in the text is enough.",
+      "termTooShort": "The word must be at least 2 characters.",
+      "termAdded": "“{term}” was added.",
+      "termSaved": "“{term}” was saved.",
+      "deleteTerm": "Delete word",
+      "deleteTermTitle": "Delete the word?",
+      "deleteTermText": "“{term}” will be removed from the list; content blocked by this word can now be published.",
+      "termDeleted": "“{term}” was deleted."
+    }
   }
 }

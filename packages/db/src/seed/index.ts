@@ -118,8 +118,8 @@ async function seedModeration() {
   await db.insert(moderationRule).values(moderationRuleSeed).onConflictDoNothing()
   await db
     .insert(bannedTerm)
-    .values(bannedTermSeed.map((t) => ({ ...t, term: normalizeTurkish(t.term) })))
-    .onConflictDoNothing()
+    .values(bannedTermSeed.map((t) => ({ ...t, term: normalizeTurkish(t.term), label: t.term })))
+    .onConflictDoUpdate({ target: bannedTerm.term, set: { label: sql`coalesce(${bannedTerm.label}, excluded.label)` } })
   console.log(`  içerik kuralı: ${moderationRuleSeed.length}, yasaklı kelime: ${bannedTermSeed.length}`)
   for (const [index, r] of rejectionReasonSeed.entries()) {
     await db

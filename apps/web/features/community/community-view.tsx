@@ -332,8 +332,9 @@ async function Pagination({ state, total, label }: { state: CommunityQuery; tota
 
 /** Yüklenirken: şerit, sekme ve satır iskeletleri. */
 export function CommunityFallback() {
+  // En az bir ekran boyu: içerik gelince footer görünür alanda aşağı itilmesin (düzen kayması — CLS).
   return (
-    <div aria-hidden="true">
+    <div aria-hidden="true" className="min-h-dvh">
       <div className="h-44 bg-smoke" />
       <div className="mx-auto grid max-w-site gap-6 px-4 py-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:px-6">
         <div className="h-96 rounded-card bg-smoke-2 max-lg:hidden" />

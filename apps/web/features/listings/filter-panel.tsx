@@ -96,6 +96,8 @@ export function FilterPanel({
 
   return (
     <div className={cn("flex flex-col", !sheet && "rounded-card border border-border bg-background px-4 py-3")}>
+      {/* Bölüm başlıkları (h3) sırası atlamasın diye panelin başlığı en başta; görünür "Filtreler" yazısı aşağıda. */}
+      <h2 className="sr-only">{t("filters")}</h2>
       {/* Kategoriler (hayvan türü) */}
       <Disclosure title={t("categories")} count={draft.species ? 1 : 0} defaultOpen>
         <ul className="grid grid-cols-2 gap-2">
@@ -152,8 +154,10 @@ export function FilterPanel({
       </Disclosure>
 
       <div className="mt-1 flex items-center justify-between pt-2">
-        {/* Mobil panelde başlık panelin kendi başlığında; burada yalnızca ekran okuyucu için */}
-        <h2 className={cn("text-base font-extrabold text-heading", sheet && "sr-only")}>{t("filters")}</h2>
+        {/* Görsel ara başlık (asıl h2 panelin başında); mobil panelde başlık panelin kendi başlığında. */}
+        <p aria-hidden="true" className={cn("text-base font-extrabold text-heading", sheet && "hidden")}>
+          {t("filters")}
+        </p>
         <button
           type="button"
           onClick={clear}

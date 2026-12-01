@@ -237,10 +237,11 @@ export async function TopicDetailView({ params }: { params: Params }) {
 
 /** Yüklenirken: başlık, kart ve cevap iskeletleri. */
 export function TopicDetailFallback() {
+  // En az bir ekran boyu: içerik gelince footer görünür alanda aşağı itilmesin (düzen kayması — CLS).
   return (
     <div
       aria-hidden="true"
-      className="mx-auto grid max-w-site gap-6 px-4 py-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:px-6"
+      className="mx-auto grid min-h-dvh max-w-site content-start gap-6 px-4 py-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:px-6"
     >
       <div className="grid content-start gap-4">
         <div className="h-64 animate-pulse rounded-card bg-smoke-2 motion-reduce:animate-none" />

@@ -309,8 +309,9 @@ export async function PostDetailView({ type, params }: { type: PostType; params:
 
 /** Yüklenirken: başlık, kapak ve metin iskeleti. */
 export function PostDetailFallback() {
+  // En az bir ekran boyu: içerik gelince footer görünür alanda aşağı itilmesin (düzen kayması — CLS).
   return (
-    <div aria-hidden="true" className="mx-auto grid max-w-site gap-5 px-4 py-8 lg:px-6">
+    <div aria-hidden="true" className="mx-auto grid min-h-dvh content-start max-w-site gap-5 px-4 py-8 lg:px-6">
       <div className="h-12 w-3/4 rounded-lg bg-smoke-2" />
       <div className="aspect-[16/9] animate-pulse rounded-card bg-smoke-2 motion-reduce:animate-none lg:aspect-[12/5]" />
       <div className="h-40 rounded-lg bg-smoke-2" />

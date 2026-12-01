@@ -1,7 +1,8 @@
 /** İlan listesi yüklenirken: başlık bandı ve kart iskeletleri (yerleşim kaymasın diye aynı ölçülerde). */
 export function ListingsFallback() {
+  // En az bir ekran boyu: içerik gelince footer görünür alanda aşağı itilmesin (düzen kayması — CLS).
   return (
-    <div aria-hidden="true">
+    <div aria-hidden="true" className="min-h-dvh">
       <div className="bg-smoke">
         <div className="mx-auto max-w-site px-4 py-5 lg:px-6 lg:py-8">
           <div className="h-4 w-40 rounded bg-background/70" />

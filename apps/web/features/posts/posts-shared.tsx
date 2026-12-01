@@ -103,8 +103,9 @@ export async function PostsPagination({
 
 /** Liste yüklenirken: şerit ve kart iskeletleri. */
 export function PostsFallback() {
+  // En az bir ekran boyu: içerik gelince footer görünür alanda aşağı itilmesin (düzen kayması — CLS).
   return (
-    <div aria-hidden="true">
+    <div aria-hidden="true" className="min-h-dvh">
       <div className="h-32 bg-smoke lg:h-40" />
       <div className="mx-auto grid max-w-site gap-6 px-4 py-8 sm:grid-cols-2 lg:grid-cols-3 lg:px-6">
         {Array.from({ length: 6 }, (_, i) => (

@@ -35,7 +35,7 @@ E2E_REUSE_BUILD=1 pnpm test:e2e                 # bash / WSL
 | `interaction.spec.ts` | Mesajlaşma (iki üye, okundu), ilan yorumu (filtre, sahibine bildirim), şikayet → admin sonuçlandırır → bildirimler |
 | `community-content.spec.ts` | Soru sor → cevap (filtre) → en iyi cevap (QAPage), admin blog yazısı → sitede |
 | `general-admin.spec.ts` | Genel sayfalar (masaüstü + mobil taşma), gerçek 404, robots / sitemap, iletişim → admin kutusu, kurum başvurusu → onay, Dashboard / Raporlar + CSV, yetkisiz erişim |
+| `a11y.spec.ts` | Erişilebilirlik taraması (axe-core, WCAG 2.1 AA): 35 sayfa (herkese açık, üye, admin) masaüstü + mobil; ciddi / kritik ihlal olmamalı |
 
-Yeni bir akış eklerken: form sayfalarını `waitUntil: "networkidle"` ile açın (hidrasyondan önce yazılan değerler
-sıfırlanabilir); kısa süreli bildirimler yerine kalıcı sonucu (rozet, API durumu) doğrulayın; herkese açık ilan
+Yeni bir sayfa eklerken `a11y.spec.ts` listesine de ekleyin. Yeni bir akış eklerken: form sayfalarını `waitUntil: "networkidle"` ile açın (JavaScript yüklenmeden tıklanan düğmeler çalışmaz); kısa süreli bildirimler yerine kalıcı sonucu (rozet, API durumu) doğrulayın; herkese açık ilan
 önbelleği ~60 sn eski kalabilir (`expect(...).toPass`).

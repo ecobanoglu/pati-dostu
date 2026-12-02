@@ -3,6 +3,7 @@ import "server-only"
 import { cacheLife, cacheTag } from "next/cache"
 
 import { API_URL } from "./api"
+import { API_ERROR_CACHE } from "./api-cache"
 
 /** GET /forum/categories öğesi (apps/api › ForumCategory). */
 export type ForumCategory = { id: string; slug: string; name: string; description: string | null; topicCount: number }
@@ -33,7 +34,7 @@ export type TopicPageData = { items: TopicCardData[]; total: number; page: numbe
 
 /**
  * Topluluk kategorileri (sırasıyla, konu sayılarıyla): 5 dakika önbellekte (`forum` etiketi). API'ye ulaşılamazsa
- * boş liste (önbellek kısa).
+ * boş liste (1 dakika sonra yeniden denenir).
  */
 export async function getForumCategories(locale: string): Promise<ForumCategory[]> {
   "use cache"
@@ -44,7 +45,7 @@ export async function getForumCategories(locale: string): Promise<ForumCategory[
     cacheLife({ stale: 60, revalidate: 300, expire: 3600 })
     return (await res.json()) as ForumCategory[]
   } catch {
-    cacheLife("seconds")
+    cacheLife(API_ERROR_CACHE)
     return []
   }
 }
@@ -62,7 +63,7 @@ export async function getTopics(apiQuery: string): Promise<TopicPageData> {
     cacheLife({ stale: 30, revalidate: 60, expire: 300 })
     return (await res.json()) as TopicPageData
   } catch {
-    cacheLife("seconds")
+    cacheLife(API_ERROR_CACHE)
     return { items: [], total: 0, page: 1, pageSize: 20 }
   }
 }
@@ -125,7 +126,7 @@ export async function getSimilarTopics(
     cacheLife({ stale: 60, revalidate: 300, expire: 3600 })
     return (await res.json()) as SimilarTopicData[]
   } catch {
-    cacheLife("seconds")
+    cacheLife(API_ERROR_CACHE)
     return []
   }
 }

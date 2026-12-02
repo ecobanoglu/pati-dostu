@@ -29,6 +29,7 @@
     "db:demo": "node --env-file-if-exists=../../.env --import tsx src/demo/index.ts seed",
     "db:demo:clear": "node --env-file-if-exists=../../.env --import tsx src/demo/index.ts clear",
     "db:images": "node --env-file-if-exists=../../.env --import tsx src/tools/image-variants.ts",
+    "db:make-admin": "node --env-file-if-exists=../../.env --import tsx src/tools/make-admin.ts",
     "db:e2e:reset": "node --env-file-if-exists=../../.env --import tsx src/e2e/reset.ts"
   },
   "dependencies": {

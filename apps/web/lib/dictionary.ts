@@ -5,6 +5,7 @@ import { cacheLife, cacheTag } from "next/cache"
 import type { Locale } from "@/i18n/routing"
 
 import { API_URL } from "./api"
+import { API_ERROR_CACHE } from "./api-cache"
 
 export type City = { id: string; name: string; slug: string; plateCode: number }
 export type District = { id: string; name: string; slug: string }
@@ -20,7 +21,7 @@ export type Breed = {
 /**
  * Sözlük verisini API'den okur ve önbelleğe alır ("use cache" fonksiyonlarının içinden çağrılır).
  * Başarılıysa bir gün saklanır; API'ye ulaşılamazsa (ör. derleme sırasında API kapalı) boş liste döner ve önbellek
- * kısa tutulur, böylece boş liste bir gün boyunca takılı kalmaz. Admin sözlüğü değiştirince `dictionary` etiketiyle
+ * 1 dakikada bir yeniden denenir (`API_ERROR_CACHE`), böylece boş liste bir gün boyunca takılı kalmaz. Admin sözlüğü değiştirince `dictionary` etiketiyle
  * (revalidateTag) temizlenebilir.
  */
 async function fetchDictionary<T>(path: string, tag: string): Promise<T[]> {
@@ -31,7 +32,7 @@ async function fetchDictionary<T>(path: string, tag: string): Promise<T[]> {
     cacheLife("days")
     return (await res.json()) as T[]
   } catch {
-    cacheLife("seconds")
+    cacheLife(API_ERROR_CACHE)
     return []
   }
 }

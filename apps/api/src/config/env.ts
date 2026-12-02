@@ -50,11 +50,36 @@ const envSchema = z.object({
   S3_PUBLIC_URL: z.url().default("http://localhost:9000/pati-dostu"),
 })
 
+/**
+ * Yayında (NODE_ENV=production — Vercel çalışma anında kendisi verir) yerel varsayılanlara düşmesi sessizce yanlış
+ * çalışacak değişkenler zorunludur: e-posta SMTP'ye, oturum çerezi tek alan adına, adresler localhost'a kalmasın.
+ */
+const PRODUCTION_REQUIRED = [
+  "RESEND_API_KEY",
+  "COOKIE_DOMAIN",
+  "UPSTASH_REDIS_REST_URL",
+  "UPSTASH_REDIS_REST_TOKEN",
+  "WEB_URL",
+  "BETTER_AUTH_URL",
+  "S3_ENDPOINT",
+  "S3_PUBLIC_URL",
+] as const
+
+const checkedEnvSchema = envSchema.superRefine((value, ctx) => {
+  if (value.NODE_ENV !== "production") return
+  for (const key of PRODUCTION_REQUIRED) {
+    const raw = process.env[key]
+    if (!raw) ctx.addIssue({ code: "custom", path: [key], message: "yayında zorunlu" })
+    else if (/localhost|127\.0\.0\.1/.test(raw))
+      ctx.addIssue({ code: "custom", path: [key], message: "yayında localhost olamaz" })
+  }
+})
+
 export type Env = z.infer<typeof envSchema>
 
 /** process.env'i şemaya göre doğrular; eksik veya hatalı değişkenleri tek bir okunaklı hata mesajında toplar. */
 function loadEnv(): Env {
-  const parsed = envSchema.safeParse(process.env)
+  const parsed = checkedEnvSchema.safeParse(process.env)
   if (!parsed.success) {
     const lines = parsed.error.issues.map((i) => `  - ${i.path.join(".")}: ${i.message}`)
     throw new Error(`Ortam değişkenleri geçersiz (.env):\n${lines.join("\n")}`)

@@ -1,20 +1,19 @@
 "use client"
 
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { useState, useTransition } from "react"
 
-import { useRouter } from "@/i18n/navigation"
+import type { Locale } from "@/i18n/routing"
 import { authClient } from "@/lib/auth-client"
-import { resetUnreadCounts } from "@/lib/unread-store"
-import { resetFavorites } from "@/lib/use-favorites"
+import { navigateAfterSessionChange } from "@/lib/session-navigation"
 
 /**
- * Çıkış işlemi: API'de oturumu kapatır, anasayfaya döner ve sunucu bileşenlerini (üst menü) yeniler.
+ * Çıkış işlemi: API'de oturumu kapatır ve anasayfayı tam yükler (üst menü, favoriler, okunmamış sayıları sıfırlanır).
  * Hata olursa çevrilmiş mesajı `error` ile döndürür.
  */
 export function useSignOut() {
   const t = useTranslations("UserMenu")
-  const router = useRouter()
+  const locale = useLocale() as Locale
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
 
@@ -27,10 +26,7 @@ export function useSignOut() {
         setError(t("signOutFailed"))
         return
       }
-      resetFavorites()
-      resetUnreadCounts()
-      router.replace("/")
-      router.refresh()
+      navigateAfterSessionChange(locale)
     })
   }
 

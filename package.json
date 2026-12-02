@@ -18,6 +18,7 @@
     "db:demo": "pnpm --filter @pati-dostu/db db:demo",
     "db:demo:clear": "pnpm --filter @pati-dostu/db db:demo:clear",
     "db:images": "pnpm --filter @pati-dostu/db db:images",
+    "db:make-admin": "pnpm --filter @pati-dostu/db db:make-admin",
     "db:studio": "pnpm --filter @pati-dostu/db db:studio",
     "test": "turbo run test",
     "test:e2e": "turbo run build --filter=@pati-dostu/api && pnpm --filter @pati-dostu/web test:e2e"

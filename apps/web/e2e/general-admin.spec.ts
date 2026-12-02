@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-import { Api, createUser, hasNoHorizontalOverflow, signIn, type TestUser, uid } from "./support"
+import { Api, createUser, hasNoHorizontalOverflow, PASSWORD, signIn, type TestUser, uid } from "./support"
 
 /** Herkese açık sayfalar ve beklenen h1 (adres → başlık). */
 const PUBLIC_PAGES: Array<[string, RegExp]> = [
@@ -45,6 +45,24 @@ test.describe("genel sayfalar", () => {
     const sitemap = await request.get("/sitemap.xml")
     expect(sitemap.status()).toBe(200)
     expect(await sitemap.text()).toContain("<loc>https://pati-dostu.com/hakkimizda</loc>")
+  })
+
+  // Diğer testler oturumu API'den açar; bu test giriş formunun yönlendirmesini korur (router.replace + refresh
+  // geçişi iptal ediyordu, kullanıcı /giris'te kalıyordu).
+  test("arayüzden giriş next'e döner, çıkış anasayfaya", async ({ page }) => {
+    const user = await createUser({ name: "Giriş Formu" })
+    await page.goto("/giris?next=/hesabim/favoriler", { waitUntil: "networkidle" })
+    await page.getByLabel("E-posta").first().fill(user.email)
+    await page.getByLabel("Şifre").first().fill(PASSWORD)
+    await page.getByRole("button", { name: "Giriş yap" }).click()
+    await expect(page).toHaveURL(/\/hesabim\/favoriler$/)
+
+    const menu = page.getByRole("button", { name: /hesap menüsü/ })
+    await menu.click()
+    await page.getByRole("menuitem", { name: "Çıkış yap" }).click()
+    await expect(page).toHaveURL(/\/$/)
+    await expect(menu).toBeHidden()
+    await expect(page.getByRole("link", { name: "Giriş yap" }).first()).toBeVisible()
   })
 })
 

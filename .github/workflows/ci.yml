@@ -41,3 +41,66 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+  e2e:
+    name: Uçtan uca testler (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: patidostu
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Yerel .env'in CI karşılığı (test veritabanı adı + "_e2e" olur; Redis kapalı, e-posta Mailpit'e)
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/patidostu
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/patidostu
+      BETTER_AUTH_SECRET: ci-only-secret-0123456789abcdef0123456789abcdef
+      S3_ENDPOINT: http://localhost:9000
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY_ID: patidostu
+      S3_SECRET_ACCESS_KEY: patidostu-dev-secret
+      S3_BUCKET: pati-dostu
+      S3_PUBLIC_URL: http://localhost:9000/pati-dostu
+      SMTP_HOST: localhost
+      SMTP_PORT: "1025"
+      NEXT_PUBLIC_LOCALES: tr
+      # Bilgisayardaki Chrome yerine Playwright'ın Chromium'u
+      E2E_CHANNEL: ""
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Bağımlılıkları kur
+        run: pnpm install --frozen-lockfile
+
+      - name: Mailpit ve dosya deposu (docker-compose)
+        run: docker compose up -d --wait mailpit storage && docker compose up storage-init
+
+      - name: Chromium
+        run: pnpm --filter @pati-dostu/web exec playwright install --with-deps chromium
+
+      - name: Testler
+        run: pnpm test:e2e
+
+      - name: Rapor
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report/
+          retention-days: 7

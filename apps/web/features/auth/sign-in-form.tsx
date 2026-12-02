@@ -2,9 +2,8 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { type SignInInput, signInSchema } from "@pati-dostu/validators"
-import type { Route } from "next"
-import { useTranslations } from "next-intl"
-import { useRouter as useRawRouter, useSearchParams } from "next/navigation"
+import { useLocale, useTranslations } from "next-intl"
+import { useSearchParams } from "next/navigation"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 
@@ -14,10 +13,10 @@ import { Input, PasswordInput } from "@/components/form/input"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Link, useRouter } from "@/i18n/navigation"
+import type { Locale } from "@/i18n/routing"
 import { authClient } from "@/lib/auth-client"
 import { authErrorCode, safeNextPath, useErrorMessage } from "@/lib/errors"
-import { resetUnreadCounts } from "@/lib/unread-store"
-import { resetFavorites } from "@/lib/use-favorites"
+import { navigateAfterSessionChange } from "@/lib/session-navigation"
 
 import { GoogleButton } from "./google-button"
 
@@ -28,8 +27,8 @@ import { GoogleButton } from "./google-button"
 export function SignInForm() {
   const t = useTranslations("SignIn")
   const errorMessage = useErrorMessage()
+  const locale = useLocale() as Locale
   const router = useRouter()
-  const rawRouter = useRawRouter()
   const params = useSearchParams()
   const next = safeNextPath(params.get("next"))
   const [formError, setFormError] = useState<string | null>(params.get("error") === "oauth" ? t("oauthFailed") : null)
@@ -53,13 +52,8 @@ export function SignInForm() {
       setFormError(errorMessage(code))
       return
     }
-    resetFavorites()
-    resetUnreadCounts()
-    // `next` zaten dile göre çevrilmiş tam yol (ör. /hesabim/ilanlarim); bu yüzden next/navigation yönlendiricisi.
-    if (next)
-      rawRouter.replace(next as Route) // safeNextPath ile doğrulandı
-    else router.replace("/")
-    rawRouter.refresh()
+    // `next` zaten dile göre çevrilmiş, safeNextPath ile doğrulanmış site içi yol (ör. /hesabim/ilanlarim).
+    navigateAfterSessionChange(locale, next)
   }
 
   return (

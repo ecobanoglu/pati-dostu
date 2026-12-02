@@ -3,6 +3,7 @@ import "server-only"
 import { cacheLife, cacheTag } from "next/cache"
 
 import { API_URL } from "./api"
+import { API_ERROR_CACHE } from "./api-cache"
 
 /** GET /site/stats yanıtı (apps/api › SiteStatsDto). */
 export type SiteStats = { adopted: number; activeListings: number; verifiedOrganizations: number }
@@ -20,7 +21,7 @@ export async function getSiteStats(): Promise<SiteStats | null> {
     cacheLife("hours")
     return (await res.json()) as SiteStats
   } catch {
-    cacheLife("seconds")
+    cacheLife(API_ERROR_CACHE)
     return null
   }
 }
@@ -47,7 +48,7 @@ export async function getSiteMapData(): Promise<SiteMapData | null> {
     cacheLife("hours")
     return (await res.json()) as SiteMapData
   } catch {
-    cacheLife("seconds")
+    cacheLife(API_ERROR_CACHE)
     return null
   }
 }

@@ -3,6 +3,7 @@ import "server-only"
 import { cacheLife, cacheTag } from "next/cache"
 
 import { API_URL } from "./api"
+import { API_ERROR_CACHE } from "./api-cache"
 
 type Named = { slug: string; name: string }
 
@@ -44,7 +45,7 @@ export type PostDetailData = PostCardData & {
 
 /**
  * Blog / haber listesi: 5 dakika önbellekte (`posts` etiketi — editör yayınlayınca 7. adımda temizlenir). API'ye
- * ulaşılamazsa boş sayfa (önbellek kısa).
+ * ulaşılamazsa boş sayfa (1 dakika sonra yeniden denenir).
  */
 export async function getPosts(apiQuery: string): Promise<PostPageData> {
   "use cache"
@@ -55,7 +56,7 @@ export async function getPosts(apiQuery: string): Promise<PostPageData> {
     cacheLife({ stale: 60, revalidate: 300, expire: 3600 })
     return (await res.json()) as PostPageData
   } catch {
-    cacheLife("seconds")
+    cacheLife(API_ERROR_CACHE)
     return { items: [], featured: null, total: 0, page: 1, pageSize: 10, categories: [] }
   }
 }

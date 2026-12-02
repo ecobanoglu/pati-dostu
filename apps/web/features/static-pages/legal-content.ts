@@ -27,10 +27,10 @@ const CONTACT = "iletisim@pati-dostu.com"
 /** Yurt dışındaki hizmet sağlayıcılar (aktarım bölümleri ortak). */
 const PROCESSORS = [
   "Vercel Inc. — web sitesinin ve API'nin barındırılması (ABD)",
-  "Supabase Inc. — veritabanı barındırma ([sunucu bölgesi])",
+  "Supabase Inc. — veritabanı barındırma (AB — Frankfurt, Almanya)",
   "Cloudflare Inc. — fotoğraf ve dosya depolama (R2)",
   "Resend (Plus Five Five Inc.) — işlem ve bildirim e-postalarının gönderimi (ABD)",
-  "Upstash Inc. — kötüye kullanımı önlemek için istek sınırlama ([sunucu bölgesi])",
+  "Upstash Inc. — kötüye kullanımı önlemek için istek sınırlama (AB — Frankfurt, Almanya)",
 ]
 
 export const legalDocs: Record<LegalSlug, LegalDoc> = {

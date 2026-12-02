@@ -3,6 +3,7 @@ import "server-only"
 import { cacheLife, cacheTag } from "next/cache"
 
 import { API_URL } from "./api"
+import { API_ERROR_CACHE } from "./api-cache"
 
 /** GET /listings kartı (apps/api › ListingCard). */
 export type ListingCardData = {
@@ -28,7 +29,7 @@ export type ListingPage = { items: ListingCardData[]; total: number; page: numbe
 /**
  * Yayındaki ilanlar (GET /listings?…). Herkese açık veri: aynı sorgu 1 dakika önbellekte tutulur.
  * Admin bir ilanı onayladığında `listings` etiketiyle temizlenebilir (API → /api/revalidate, ileride).
- * API'ye ulaşılamazsa boş sayfa döner (önbellek kısa tutulur).
+ * API'ye ulaşılamazsa boş sayfa döner (1 dakika sonra yeniden denenir — `API_ERROR_CACHE`).
  */
 export async function getListings(apiQuery: string): Promise<ListingPage> {
   "use cache"
@@ -39,7 +40,7 @@ export async function getListings(apiQuery: string): Promise<ListingPage> {
     cacheLife({ stale: 30, revalidate: 60, expire: 300 })
     return (await res.json()) as ListingPage
   } catch {
-    cacheLife("seconds")
+    cacheLife(API_ERROR_CACHE)
     return { items: [], total: 0, page: 1, pageSize: 0 }
   }
 }
@@ -87,7 +88,7 @@ export async function getListing(listingNo: number, locale: string): Promise<Lis
     cacheLife({ stale: 30, revalidate: 60, expire: 300 })
     return (await res.json()) as ListingDetailData
   } catch {
-    cacheLife("seconds")
+    cacheLife(API_ERROR_CACHE)
     return null
   }
 }
@@ -102,7 +103,7 @@ export async function getSimilarListings(listingNo: number, locale: string): Pro
     cacheLife("minutes")
     return (await res.json()) as ListingCardData[]
   } catch {
-    cacheLife("seconds")
+    cacheLife(API_ERROR_CACHE)
     return []
   }
 }

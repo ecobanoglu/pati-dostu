@@ -11,7 +11,7 @@ import {
   type PreferencesInput,
 } from "@pati-dostu/validators"
 import { LoaderCircle } from "lucide-react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { useEffect, useId, useRef, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 
@@ -22,12 +22,12 @@ import { Input, PasswordInput } from "@/components/form/input"
 import { PasswordStrength } from "@/components/form/password-strength"
 import { Button } from "@/components/ui/button"
 import { Link, useRouter } from "@/i18n/navigation"
+import type { Locale } from "@/i18n/routing"
 import type { Me } from "@/lib/api"
 import { apiFetch } from "@/lib/api-browser"
 import { authClient } from "@/lib/auth-client"
 import { authErrorCode, useErrorMessage } from "@/lib/errors"
-import { resetUnreadCounts } from "@/lib/unread-store"
-import { resetFavorites } from "@/lib/use-favorites"
+import { navigateAfterSessionChange } from "@/lib/session-navigation"
 import { cn } from "@/lib/utils"
 
 import { SaveStatus, SettingsCard } from "./settings-card"
@@ -349,8 +349,8 @@ export function PreferencesSections({ user }: { user: Me }) {
  */
 export function DeleteAccountSection({ user }: { user: Me }) {
   const t = useTranslations("Settings")
+  const locale = useLocale() as Locale
   const errorMessage = useErrorMessage()
-  const router = useRouter()
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const [open, setOpen] = useState(false)
@@ -379,10 +379,7 @@ export function DeleteAccountSection({ user }: { user: Me }) {
       return setError(errorMessage(err.code))
     }
     await authClient.signOut().catch(() => undefined)
-    resetFavorites()
-    resetUnreadCounts()
-    router.replace("/")
-    router.refresh()
+    navigateAfterSessionChange(locale)
   }
 
   const canSubmit = user.hasPassword ? password.length > 0 : agreed

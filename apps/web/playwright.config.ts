@@ -65,7 +65,8 @@ export default defineConfig({
       name: "API",
       cwd: "../api",
       // API derlemesi kökteki `pnpm test:e2e`te (turbo önbellekli); burada yalnız veritabanı kurulur ve başlatılır.
-      command: "pnpm --filter @pati-dostu/db db:e2e:reset && node dist/main.js",
+      // Bayrak: Vercel'de (AWS Lambda) require() ile ESM yükleme kapalı; testler de aynı koşulda çalışsın.
+      command: "pnpm --filter @pati-dostu/db db:e2e:reset && node --no-experimental-require-module dist/main.js",
       url: `${API_URL}/api/v1/health`,
       reuseExistingServer: false,
       timeout: 180_000,

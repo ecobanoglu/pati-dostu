@@ -216,6 +216,10 @@ Sonraki sürümlerde yeni migration varsa: önce `pnpm db:migrate` (yukarıdaki 
 
 ## Bilinen sınırlar
 
+- **`patches/nestjs-zod@5.6.0.patch`:** Vercel'de `require()` ile ESM paketi yüklenemiyor; `nestjs-zod` ise `@nestjs/swagger`'ı
+  böyle yüklüyordu (API açılışta "requires @nestjs/swagger to be installed" hatasıyla çöküyordu). Yama bunu `import`'a
+  çevirir. `nestjs-zod` yükseltilirken yama yeni sürüme taşınmalı ya da düzeldiyse silinmeli; uçtan uca testler API'yi aynı
+  kısıtla başlattığı için sorunu yakalar.
 - **CSP başlığı yok:** Next'in satır içi betikleri istek başına nonce ister; bu, sayfaların önceden üretilmesini kapatır.
   Diğer güvenlik başlıkları (`nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS) `next.config.ts`'te.
 - **Better Auth istek sınırlaması bellekte** (fonksiyon örneği başına); Upstash'e bağlanması açık kalanlarda.

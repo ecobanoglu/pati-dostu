@@ -8,3 +8,6 @@ allowBuilds:
   esbuild: true # drizzle-kit ve tsx için platform ikili dosyası
   "@parcel/watcher": false # next-intl mesaj çıkarma (kullanılmıyor); hazır ikili paketle gelir
   "@swc/core": false # next-intl mesaj çıkarma (kullanılmıyor); hazır ikili paketle gelir
+
+patchedDependencies:
+  nestjs-zod@5.6.0: patches/nestjs-zod@5.6.0.patch

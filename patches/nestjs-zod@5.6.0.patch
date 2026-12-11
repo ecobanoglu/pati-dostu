@@ -1,0 +1,17 @@
+diff --git a/dist/index.mjs b/dist/index.mjs
+index 3603e47f839768e47307ea3e3f6cea6e798643bc..23e839d88ceb4444d398d0db9825714328911d27 100644
+--- a/dist/index.mjs
++++ b/dist/index.mjs
+@@ -480,10 +480,8 @@ function getSchemaNameFromRef(ref) {
+ }
+ //#endregion
+ //#region src/response.ts
+-let ApiResponse;
+-try {
+-	ApiResponse = __require("@nestjs/swagger").ApiResponse;
+-} catch {}
++// Yama (Pati Dostu): @nestjs/swagger 12 yalnız ESM; Vercel/AWS Lambda'da require(esm) kapalı olduğu için statik import.
++import { ApiResponse } from "@nestjs/swagger";
+ function ZodResponse({ status, description, type }) {
+ 	assert(ApiResponse, "ZodResponse requires @nestjs/swagger to be installed");
+ 	if (Array.isArray(type)) {

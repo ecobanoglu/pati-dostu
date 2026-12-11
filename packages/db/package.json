@@ -23,7 +23,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
+    "db:migrate": "node --env-file-if-exists=../../.env --import tsx src/tools/migrate.ts",
     "db:studio": "drizzle-kit studio",
     "db:seed": "node --env-file-if-exists=../../.env --import tsx src/seed/index.ts",
     "db:demo": "node --env-file-if-exists=../../.env --import tsx src/demo/index.ts seed",

@@ -16,7 +16,7 @@ export const CONTACT_MESSAGE_MAX = 3000
 export const CONTACT_PAGE_SIZE = 20
 
 /**
- * "İlgili ilan bağlantısı"ndan ilan numarası: tam adres (`https://pati-dostu.com/ilan/luna-101193`, `/en/listing/…`),
+ * "İlgili ilan bağlantısı"ndan ilan numarası: tam adres (`https://patidostu.org/ilan/luna-101193`, `/en/listing/…`),
  * yalnız yol ya da "PD-101193" / "101193" kabul edilir. Çözülemezse null.
  */
 export function parseListingRef(input: string): number | null {

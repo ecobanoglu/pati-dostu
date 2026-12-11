@@ -1,7 +1,7 @@
 # Pati Dostu
 
 Sahiplendirme, geçici yuva, kayıp ve bulunan hayvan ilanları; topluluk soru-cevabı, blog ve veteriner/barınak dizini.
-Tamamen sosyal sorumluluk amaçlı bir platform — [pati-dostu.com](https://pati-dostu.com).
+Tamamen sosyal sorumluluk amaçlı bir platform — [patidostu.org](https://patidostu.org).
 
 | Klasör                   | İçerik                                            |
 | ------------------------ | ------------------------------------------------- |

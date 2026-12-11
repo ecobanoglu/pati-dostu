@@ -22,7 +22,7 @@ export const legalSlugs = ["kvkk", "gizlilik", "cerez", "kullanim-sartlari", "ku
 export type LegalSlug = (typeof legalSlugs)[number]
 
 const CONTROLLER = "[Veri sorumlusunun adı / unvanı]"
-const CONTACT = "iletisim@pati-dostu.com"
+const CONTACT = "iletisim@patidostu.org"
 
 /** Yurt dışındaki hizmet sağlayıcılar (aktarım bölümleri ortak). */
 const PROCESSORS = [
@@ -262,7 +262,7 @@ export const legalDocs: Record<LegalSlug, LegalDoc> = {
         id: "taraflar",
         title: "1. Taraflar ve kapsam",
         blocks: [
-          `Bu şartlar, ${CONTROLLER} tarafından işletilen pati-dostu.com sitesini ve ilgili hizmetleri ("Pati Dostu") kullanan herkes için geçerlidir. Üye olarak bu şartları kabul etmiş sayılırsınız.`,
+          `Bu şartlar, ${CONTROLLER} tarafından işletilen patidostu.org sitesini ve ilgili hizmetleri ("Pati Dostu") kullanan herkes için geçerlidir. Üye olarak bu şartları kabul etmiş sayılırsınız.`,
           "Pati Dostu ücretsiz ve gelir amacı gütmeyen bir sosyal sorumluluk platformudur. Hayvan sahiplendirme, geçici yuva, kayıp ve bulunan ilanlarının yayınlanmasına aracılık eder; ilanlardaki hayvanların sahibi veya taraflardan biri değildir.",
         ],
       },

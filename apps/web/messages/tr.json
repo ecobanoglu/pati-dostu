@@ -73,7 +73,7 @@
     "privacy": "Gizlilik",
     "terms": "Kullanım Şartları",
     "faq": "SSS",
-    "copyright": "© {year} Pati Dostu · pati-dostu.com",
+    "copyright": "© {year} Pati Dostu · patidostu.org",
     "language": "Dil"
   },
   "LocaleSwitcher": {
@@ -2169,7 +2169,7 @@
         },
         "url": {
           "name": "Bağlantı / URL",
-          "hint": "http, www ve alan adları; pati-dostu.com hariç"
+          "hint": "http, www ve alan adları; patidostu.org hariç"
         },
         "iban": {
           "name": "IBAN / hesap no",
@@ -2610,7 +2610,7 @@
     "emailHint": "Yanıtı bu adrese göndeririz",
     "listing": "İlgili ilan bağlantısı",
     "listingHint": "Bir ilanla ilgiliyse; bağlantı ya da ilan numarası (PD-…)",
-    "listingPlaceholder": "https://pati-dostu.com/ilan/…",
+    "listingPlaceholder": "https://patidostu.org/ilan/…",
     "message": "Mesajınız",
     "messageHint": "En az {min} karakter · {count}/{max}",
     "kvkk": "<link>KVKK Aydınlatma Metni</link>'ni okudum.",

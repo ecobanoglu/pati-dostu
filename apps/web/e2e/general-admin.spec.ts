@@ -44,7 +44,7 @@ test.describe("genel sayfalar", () => {
     expect(await robots.text()).toMatch(/Disallow: \/\s*$/m)
     const sitemap = await request.get("/sitemap.xml")
     expect(sitemap.status()).toBe(200)
-    expect(await sitemap.text()).toContain("<loc>https://pati-dostu.com/hakkimizda</loc>")
+    expect(await sitemap.text()).toContain("<loc>https://patidostu.org/hakkimizda</loc>")
   })
 
   // Diğer testler oturumu API'den açar; bu test giriş formunun yönlendirmesini korur (router.replace + refresh

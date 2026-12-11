@@ -7,8 +7,8 @@ import { type Locale, routing } from "@/i18n/routing"
 
 type Href = ComponentProps<typeof Link>["href"]
 
-/** Sitenin kök adresi (canonical, sitemap, JSON-LD); `NEXT_PUBLIC_SITE_URL`, yoksa pati-dostu.com. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://pati-dostu.com").replace(/\/$/, "")
+/** Sitenin kök adresi (canonical, sitemap, JSON-LD); `NEXT_PUBLIC_SITE_URL`, yoksa patidostu.org. */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://patidostu.org").replace(/\/$/, "")
 
 /**
  * Yayın ortamı mı (`NEXT_PUBLIC_SITE_ENV=production`). Değilse (Vercel preview, yerel) robots.txt tüm siteyi kapatır
@@ -16,7 +16,7 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://pati-dostu
  */
 export const isProductionSite = process.env.NEXT_PUBLIC_SITE_ENV === "production"
 
-/** Yoldan tam adres: "/ilanlar" → "https://pati-dostu.com/ilanlar"; kök "/" → "https://pati-dostu.com" (canonical gibi). */
+/** Yoldan tam adres: "/ilanlar" → "https://patidostu.org/ilanlar"; kök "/" → "https://patidostu.org" (canonical gibi). */
 export function absoluteUrl(path: string): string {
   if (path === "/" || path === "") return SITE_URL
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`

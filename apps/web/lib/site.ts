@@ -1,8 +1,8 @@
 /** Sitenin sabit bilgileri: iletişim ve sosyal medya (taslak › Alınan kararlar; hesap adları uygunluğa göre değişebilir). */
 export const site = {
   /** Alan adı (admin editöründe adres ve arama görünümü önizlemesi). */
-  host: "pati-dostu.com",
-  email: "iletisim@pati-dostu.com",
+  host: "patidostu.org",
+  email: "iletisim@patidostu.org",
   socialHandle: "@pati_dostu",
   social: [
     { name: "Instagram", href: "https://www.instagram.com/pati_dostu" },

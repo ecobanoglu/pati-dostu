@@ -7,16 +7,16 @@ Kod tarafı hazırdır (6. aşama 5); burada yalnız hesap açma, panel ayarlar�
 
 | Adres | Ne | Nerede |
 | --- | --- | --- |
-| `https://pati-dostu.com` | Web (Next.js) | Vercel projesi, kök klasör `apps/web` |
-| `https://api.pati-dostu.com` | API (NestJS, tek Vercel Function) | Vercel projesi, kök klasör `apps/api` |
-| `https://cdn.pati-dostu.com` | Fotoğraflar (herkese açık okuma) | Cloudflare R2 bucket'ının özel alan adı |
+| `https://patidostu.org` | Web (Next.js) | Vercel projesi, kök klasör `apps/web` |
+| `https://api.patidostu.org` | API (NestJS, tek Vercel Function) | Vercel projesi, kök klasör `apps/api` |
+| `https://cdn.patidostu.org` | Fotoğraflar (herkese açık okuma) | Cloudflare R2 bucket'ının özel alan adı |
 | — | Veritabanı (Postgres 17) | Supabase — **yalnızca veritabanı** |
 | — | İstek sınırlama | Upstash Redis |
 | — | E-posta | Resend |
 
 **Bölge:** her şey Frankfurt'ta (Vercel `fra1`, Supabase ve Upstash `eu-central-1`, R2 "Eastern Europe"). Türkiye'ye en yakın
 bölge budur ve servisler arası gecikme düşük kalır. Web ve API aynı ana alan adının altında olduğu için oturum çerezi
-paylaşılır (`COOKIE_DOMAIN=.pati-dostu.com`).
+paylaşılır (`COOKIE_DOMAIN=.patidostu.org`).
 
 **Ücret:** hepsinin ücretsiz katmanı başlangıç için yeterlidir. Vercel'in ücretsiz (Hobby) planı "kişisel, ticari olmayan"
 kullanım içindir; gelir modeli olmayan bir sosyal sorumluluk projesi buna uyar, yine de koşulları kendin okuyup karar ver
@@ -26,7 +26,8 @@ kullanım içindir; gelir modeli olmayan bir sosyal sorumluluk projesi buna uyar
 
 R2'ye özel alan adı bağlamak için alan adının DNS'i Cloudflare'de olmalı.
 
-1. Cloudflare'de hesap aç → **Add a site** → `pati-dostu.com` → ücretsiz plan.
+1. Cloudflare'de hesap aç → **Domains** → **Onboard a domain** → `patidostu.org` → ücretsiz plan. Alan adı firmasında DNSSEC
+   açıksa ad sunucularını değiştirmeden **önce** kapat.
 2. Cloudflare'in verdiği iki ad sunucusunu (nameserver) alan adını aldığın firmanın panelinde gir. Geçiş birkaç saat
    sürebilir; Cloudflare "Active" diyene kadar bekle.
 3. Vercel kayıtları (aşağıda 7. ve 8. adımda) Cloudflare'de **DNS only** (gri bulut) olmalı — turuncu bulut (proxy)
@@ -47,10 +48,10 @@ R2'ye özel alan adı bağlamak için alan adının DNS'i Cloudflare'de olmalı.
 ## 3. Cloudflare R2 (fotoğraflar)
 
 1. R2 → **Create bucket** → ad `pati-dostu`, konum ipucu **Eastern Europe (EEUR)**.
-2. Bucket → Settings → **Custom Domains** → `cdn.pati-dostu.com` bağla (Cloudflare DNS kaydını kendisi ekler). Bu adres
+2. Bucket → Settings → **Custom Domains** → `cdn.patidostu.org` bağla (Cloudflare DNS kaydını kendisi ekler). Bu adres
    `S3_PUBLIC_URL` olur. `r2.dev` herkese açık adresini açma.
-3. **`tmp/` klasörünü dışarıya kapat** (R2'de önek bazlı izin yok, özel alan adı tüm bucket'ı açar): Cloudflare → pati-dostu.com
-   → Security → **WAF** → Custom rules → yeni kural: `Hostname equals cdn.pati-dostu.com` **and** `URI Path starts with /tmp/`
+3. **`tmp/` klasörünü dışarıya kapat** (R2'de önek bazlı izin yok, özel alan adı tüm bucket'ı açar): Cloudflare → patidostu.org
+   → Security → **WAF** → Custom rules → yeni kural: `Hostname equals cdn.patidostu.org` **and** `URI Path starts with /tmp/`
    → **Block**. (Geçici yüklemeler zaten tahmin edilemez adlıdır; bu ek önlem.)
 4. Bucket → Settings → **Object lifecycle rules** → önek `tmp/` → **1 gün sonra sil** (ilana / konuya bağlanmayan
    yüklemeler birikmesin).
@@ -59,7 +60,7 @@ R2'ye özel alan adı bağlamak için alan adının DNS'i Cloudflare'de olmalı.
    ```json
    [
      {
-       "AllowedOrigins": ["https://pati-dostu.com", "https://www.pati-dostu.com"],
+       "AllowedOrigins": ["https://patidostu.org", "https://www.patidostu.org"],
        "AllowedMethods": ["PUT", "GET", "HEAD"],
        "AllowedHeaders": ["*"],
        "ExposeHeaders": ["ETag"],
@@ -80,10 +81,10 @@ R2'ye özel alan adı bağlamak için alan adının DNS'i Cloudflare'de olmalı.
 
 ## 5. Resend (e-posta)
 
-1. Resend → **Domains** → `pati-dostu.com` ekle, bölge **eu-west-1** ya da yakın olanı.
+1. Resend → **Domains** → `patidostu.org` ekle, bölge **eu-west-1** ya da yakın olanı.
 2. Verdiği DNS kayıtlarını (SPF, DKIM, isteğe bağlı DMARC) Cloudflare DNS'e ekle → "Verified" olana kadar bekle.
 3. **API Keys** → yalnız gönderme izniyle bir anahtar → `RESEND_API_KEY`.
-4. `iletisim@pati-dostu.com` adresine gelen postalar için ayrıca bir posta kutusu / yönlendirme kur (Cloudflare
+4. `iletisim@patidostu.org` adresine gelen postalar için ayrıca bir posta kutusu / yönlendirme kur (Cloudflare
    **Email Routing** ücretsiz: `iletisim@` → kişisel adresin). İletişim formu mesajları buraya gelir, "Yanıtla" gönderene gider.
 
 ## 6. Gizli anahtarlar
@@ -105,26 +106,26 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
    | --- | --- |
    | `NODEJS_HELPERS` | `0` (Vercel'in gövde ayrıştırıcısı kapalı — gövdeyi Better Auth ve Nest kendisi okur) |
    | `DATABASE_URL` | Supabase transaction pooler adresi (6543) |
-   | `WEB_URL` | `https://pati-dostu.com` |
-   | `BETTER_AUTH_URL` | `https://api.pati-dostu.com` |
+   | `WEB_URL` | `https://patidostu.org` |
+   | `BETTER_AUTH_URL` | `https://api.patidostu.org` |
    | `BETTER_AUTH_SECRET` | 6. adımda ürettiğin değer |
-   | `COOKIE_DOMAIN` | `.pati-dostu.com` |
+   | `COOKIE_DOMAIN` | `.patidostu.org` |
    | `RESEND_API_KEY` | Resend anahtarı |
-   | `EMAIL_FROM` | `Pati Dostu <iletisim@pati-dostu.com>` |
-   | `CONTACT_INBOX_EMAIL` | `iletisim@pati-dostu.com` (iletişim formu mesajlarının gideceği adres) |
+   | `EMAIL_FROM` | `Pati Dostu <iletisim@patidostu.org>` |
+   | `CONTACT_INBOX_EMAIL` | `iletisim@patidostu.org` (iletişim formu mesajlarının gideceği adres) |
    | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Upstash REST değerleri |
    | `S3_ENDPOINT` | `https://<hesap-id>.r2.cloudflarestorage.com` |
    | `S3_REGION` | `auto` |
    | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | R2 API token değerleri |
    | `S3_BUCKET` | `pati-dostu` |
-   | `S3_PUBLIC_URL` | `https://cdn.pati-dostu.com` |
+   | `S3_PUBLIC_URL` | `https://cdn.patidostu.org` |
    | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | isteğe bağlı (10. adım) |
 
    `NODE_ENV`'i girme; Vercel `production` verir. API yayında bu listeden biri eksikse ya da `localhost` içeriyorsa
    açılmaz ve hatada eksikleri sayar (`apps/api/src/config/env.ts`) — Vercel → Logs'tan görülür.
-3. **Deploy**. Sonra Settings → **Domains** → `api.pati-dostu.com` ekle; Vercel'in verdiği CNAME kaydını Cloudflare'e
+3. **Deploy**. Sonra Settings → **Domains** → `api.patidostu.org` ekle; Vercel'in verdiği CNAME kaydını Cloudflare'e
    **DNS only** olarak gir.
-4. Kontrol: `https://api.pati-dostu.com/api/v1/health` → `{"status":"ok",…}`. (Swagger yayında kapalıdır.)
+4. Kontrol: `https://api.patidostu.org/api/v1/health` → `{"status":"ok",…}`. (Swagger yayında kapalıdır.)
 
 ## 8. Vercel — Web projesi
 
@@ -133,16 +134,16 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
    | Değişken | Değer | Ortam |
    | --- | --- | --- |
-   | `API_URL` | `https://api.pati-dostu.com` | hepsi |
-   | `NEXT_PUBLIC_API_URL` | `https://api.pati-dostu.com` | hepsi |
-   | `NEXT_PUBLIC_SITE_URL` | `https://pati-dostu.com` | hepsi |
+   | `API_URL` | `https://api.patidostu.org` | hepsi |
+   | `NEXT_PUBLIC_API_URL` | `https://api.patidostu.org` | hepsi |
+   | `NEXT_PUBLIC_SITE_URL` | `https://patidostu.org` | hepsi |
    | `NEXT_PUBLIC_LOCALES` | `tr` | hepsi |
    | `NEXT_PUBLIC_SITE_ENV` | `production` | **yalnız Production** (önizlemeler arama motorlarına kapalı kalsın) |
    | `NEXT_PUBLIC_GOOGLE_AUTH` | `false` (Google girişi kurulunca `true`) | hepsi |
    | `NEXT_PUBLIC_MAINTENANCE_WINDOW` | boş; planlı bakımda ör. `3 Aralık 03:00–04:00` | isteğe bağlı |
 
    `NEXT_PUBLIC_*` değerleri derleme sırasında koda gömülür: değiştirince **yeniden deploy** et.
-3. **Deploy** → Domains → `pati-dostu.com` ve `www.pati-dostu.com` ekle (www → kök adrese yönlendirme); kayıtları
+3. **Deploy** → Domains → `patidostu.org` ve `www.patidostu.org` ekle (www → kök adrese yönlendirme); kayıtları
    Cloudflare'e **DNS only** gir.
 4. Web derlemesi API'ye bağımlı değildir: API'ye ulaşamazsa sözlük / ilan okumaları boş derlenir ve yayında ilk istekten
    ~1 dakika sonra kendiliğinden dolar. Yine de ilk kurulumda önce API'yi yayına al.
@@ -175,8 +176,8 @@ Sonraki sürümlerde yeni migration varsa: önce `pnpm db:migrate` (yukarıdaki 
 ## 10. Google ile giriş (isteğe bağlı)
 
 1. Google Cloud Console → APIs & Services → OAuth consent screen (uygulama adı "Pati Dostu", destek e-postası
-   `iletisim@pati-dostu.com`, alan adı `pati-dostu.com`) → Credentials → **OAuth client ID** (Web application).
-2. Authorized redirect URI: `https://api.pati-dostu.com/api/auth/callback/google`.
+   `iletisim@patidostu.org`, alan adı `patidostu.org`) → Credentials → **OAuth client ID** (Web application).
+2. Authorized redirect URI: `https://api.patidostu.org/api/auth/callback/google`.
 3. API projesine `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`, web projesinde `NEXT_PUBLIC_GOOGLE_AUTH=true` → ikisini de
    yeniden deploy et.
 
@@ -195,13 +196,13 @@ Sonraki sürümlerde yeni migration varsa: önce `pnpm db:migrate` (yukarıdaki 
 
 ## 12. Yayından sonra kontrol (duman testi)
 
-1. `https://pati-dostu.com` açılıyor; `https://www.pati-dostu.com` köke yönleniyor; tarayıcıda kilit (HTTPS) var.
+1. `https://patidostu.org` açılıyor; `https://www.patidostu.org` köke yönleniyor; tarayıcıda kilit (HTTPS) var.
 2. Yeni hesapla **kayıt ol** → doğrulama e-postası geliyor (spam klasörüne de bak) → bağlantı çalışıyor → giriş.
-3. **İlan ver** (fotoğrafla) → admin panelinde İlan onayı → onayla → ilan listede ve detayda; fotoğraf `cdn.pati-dostu.com`
+3. **İlan ver** (fotoğrafla) → admin panelinde İlan onayı → onayla → ilan listede ve detayda; fotoğraf `cdn.patidostu.org`
    adresinden `…w480.webp` / `…w1080.webp` olarak geliyor; paylaşım görseli (Paylaş → önizleme) çalışıyor.
 4. İkinci hesapla **mesaj** gönder → okundu; bildirim zili.
 5. **İletişim formu** → mesaj admin panelinde (İletişim) ve `iletisim@` kutusunda.
-6. `https://pati-dostu.com/robots.txt` siteyi açıyor ve sitemap'i gösteriyor; `https://pati-dostu.com/sitemap.xml` doluyor.
+6. `https://patidostu.org/robots.txt` siteyi açıyor ve sitemap'i gösteriyor; `https://patidostu.org/sitemap.xml` doluyor.
 7. Google **Search Console** → alan adı mülkü (Cloudflare DNS TXT kaydıyla doğrula) → sitemap'i gönder.
 8. Vercel → her iki projede **Logs**'ta hata yok.
 

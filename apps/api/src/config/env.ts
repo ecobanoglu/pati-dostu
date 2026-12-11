@@ -24,15 +24,15 @@ const envSchema = z.object({
 
   BETTER_AUTH_SECRET: z.string().min(32, "BETTER_AUTH_SECRET en az 32 karakter olmalı"),
   BETTER_AUTH_URL: z.url().default("http://localhost:4000"),
-  /** Yayında web ve API alt alan adlarında: ".pati-dostu.com" gibi; yerelde boş. */
+  /** Yayında web ve API alt alan adlarında: ".patidostu.org" gibi; yerelde boş. */
   COOKIE_DOMAIN: optional,
   GOOGLE_CLIENT_ID: optional,
   GOOGLE_CLIENT_SECRET: optional,
 
   RESEND_API_KEY: optional,
-  EMAIL_FROM: z.string().default("Pati Dostu <iletisim@pati-dostu.com>"),
+  EMAIL_FROM: z.string().default("Pati Dostu <iletisim@patidostu.org>"),
   /** İletişim formu mesajlarının iletildiği adres (yanıt adresi gönderenin e-postası). */
-  CONTACT_INBOX_EMAIL: z.preprocess((v) => (v === "" ? undefined : v), z.email().default("iletisim@pati-dostu.com")),
+  CONTACT_INBOX_EMAIL: z.preprocess((v) => (v === "" ? undefined : v), z.email().default("iletisim@patidostu.org")),
   SMTP_HOST: optional,
   SMTP_PORT: z.coerce.number().int().default(1025),
 
@@ -46,7 +46,7 @@ const envSchema = z.object({
   S3_ACCESS_KEY_ID: z.string().min(1, "S3_ACCESS_KEY_ID tanımlı değil"),
   S3_SECRET_ACCESS_KEY: z.string().min(1, "S3_SECRET_ACCESS_KEY tanımlı değil"),
   S3_BUCKET: z.string().default("pati-dostu"),
-  /** Herkese açık dosya adresi (listings/ önekli nesneler); ör. https://cdn.pati-dostu.com */
+  /** Herkese açık dosya adresi (listings/ önekli nesneler); ör. https://cdn.patidostu.org */
   S3_PUBLIC_URL: z.url().default("http://localhost:9000/pati-dostu"),
 })
 

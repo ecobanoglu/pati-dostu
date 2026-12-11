@@ -66,7 +66,7 @@ function layout(locale: MailLocale, title: string, body: string, footer: string 
             <p style="margin:0 0 24px;font-size:20px;font-weight:800;color:#25283d">Pati <span style="color:#6839cc">Dostu</span></p>
             <h1 style="margin:0 0 16px;font-size:22px;color:#25283d">${title}</h1>
             ${body}
-            <p style="margin:32px 0 0;font-size:12px;color:#575757">${footer}<br>Pati Dostu · iletisim@pati-dostu.com</p>
+            <p style="margin:32px 0 0;font-size:12px;color:#575757">${footer}<br>Pati Dostu · iletisim@patidostu.org</p>
           </td></tr>
         </table>
       </td></tr>

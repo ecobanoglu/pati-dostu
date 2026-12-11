@@ -6,7 +6,7 @@ Nov 23, 2026 · @Ergun
 
 Platform; sahiplendirme ilanları, topluluk soru-cevap, blog ve haberleri tek çatı altında toplayan, admin, klinik, barınak ve kullanıcı rolleriyle çalışan bir Next.js uygulamasıdır. İlk sürüm (MVP) ilan, mesajlaşma, yorum ve topluluk akışlarını; sonraki sürümler klinik dizini, kayıp ilanı ve dijital pet pasaportunu kapsar.
 
-**Proje adı:** Pati Dostu (pati-dostu.com).
+**Proje adı:** Pati Dostu (patidostu.org).
 
 **MVP hedefleri:**
 
@@ -20,7 +20,7 @@ Platform; sahiplendirme ilanları, topluluk soru-cevap, blog ve haberleri tek ç
 
 ## Marka ve tasarım
 
-Proje adı Pati Dostu (pati-dostu.com); font Nunito, ana renk mor (#6839cc), vurgu rengi turuncu (#ff781f). Logo konseptleri [Pati Dostu – Logo](https://claude.ai/artifact/FM8tF5yVj4rvvYehJv4X6U) tuvalinde, tespit edilen eksikler [Marka ve Tasarım Eksikleri](https://claude.ai/artifact/42pcpNH3JpBitzEDk1BAu5) dokümanında.
+Proje adı Pati Dostu (patidostu.org); font Nunito, ana renk mor (#6839cc), vurgu rengi turuncu (#ff781f). Logo konseptleri [Pati Dostu – Logo](https://claude.ai/artifact/FM8tF5yVj4rvvYehJv4X6U) tuvalinde, tespit edilen eksikler [Marka ve Tasarım Eksikleri](https://claude.ai/artifact/42pcpNH3JpBitzEDk1BAu5) dokümanında.
 
 | Değişken | Değer | Kullanım |
 | --- | --- | --- |
@@ -185,7 +185,7 @@ Sayfalar üç route grubunda toplanır: herkese açık `(public)`, giriş gerekt
 - **Topluluk yazıları:** Kart: konu görseli, başlık, kısa açıklama, cevap/yorum sayısı.
 - **Blog yazıları (en yeniler):** Kart: görsel, başlık, kısa açıklama, kategori, detay butonu.
 - **Footer:**
-  - Proje logosu, açıklaması, e-posta (iletisim@pati-dostu.com), sosyal medya hesapları (@pati\_dostu; uygunluğa göre değişebilir)
+  - Proje logosu, açıklaması, e-posta (iletisim@patidostu.org), sosyal medya hesapları (@pati\_dostu; uygunluğa göre değişebilir)
   - Platform: İlanlar, Veterinerler, Barınaklar, Topluluk, Blog, Haberler
   - Hesap: Kayıt ol, Giriş yap, Kontrol paneli, Veteriner başvurusu, Barınak başvurusu
   - Kurumsal: Hakkımızda, Sosyal sorumluluk, İletişim, KVKK, Gizlilik, Kullanım Şartları, SSS
@@ -310,7 +310,7 @@ Proje ileride mobil uygulama da çıkaracağı için Turborepo ile yönetilen bi
 ```text
 pati-dostu/
   apps/
-    api/                      # NestJS 12 → api.pati-dostu.com (/api/v1)
+    api/                      # NestJS 12 → api.patidostu.org (/api/v1)
       src/
         main.ts               # Vercel giriş dosyası (src/main.ts)
         app.module.ts
@@ -342,18 +342,18 @@ pati-dostu/
 2. **NestJS modül yapısı.** Her kaynak bir modül (controller + service + repository). Veri erişimi Drizzle ile `packages/db` üzerinden; Drizzle istemcisi bir provider olarak enjekte edilir.
 3. **Doğrulama ve doküman.** NestJS 12'nin Standard Schema desteğiyle Zod 4 şemaları doğrudan doğrulamada kullanılır; DTO ve Swagger için `nestjs-zod` (v5, Zod 4 uyumlu) + `@nestjs/swagger`. OpenAPI dokümanı `/api/v1/docs` ve `/api/v1/openapi.json` adreslerinde.
 4. **Tipli istemci.** `packages/api-client` OpenAPI dokümanından otomatik üretilir (openapi-typescript + openapi-fetch veya Orval). Web ve mobil aynı istemciyi ve TanStack Query hook'larını kullanır.
-5. **Kimlik doğrulama.** Better Auth, NestJS içinde `/api/auth/*` yoluna bağlanır. Web cookie ile (api ve web aynı üst alan adında: `pati-dostu.com` / `api.pati-dostu.com`), mobil Expo eklentisi + bearer token ile çalışır. Global `AuthGuard` oturumu çözer, `@Roles()` dekoratörü + `RolesGuard` rol kontrolünü yapar.
+5. **Kimlik doğrulama.** Better Auth, NestJS içinde `/api/auth/*` yoluna bağlanır. Web cookie ile (api ve web aynı üst alan adında: `patidostu.org` / `api.patidostu.org`), mobil Expo eklentisi + bearer token ile çalışır. Global `AuthGuard` oturumu çözer, `@Roles()` dekoratörü + `RolesGuard` rol kontrolünü yapar.
 6. **Web'de veri çekme.** Server Component'ler API'yi sunucuda çağırır ve sonucu Cache Components (`"use cache"` + `cacheTag`) ile önbelleğe alır; ilan onaylanınca API, web'in revalidate uçuna (`/api/revalidate`, gizli anahtarla) haber verir. İstemci tarafı listeler TanStack Query kullanır.
 7. **Dosya yükleme.** API, Cloudflare R2 için imzalı yükleme linki (S3 presigned PUT) üretir; web ve mobil dosyayı doğrudan R2'ye yükler, sonra API'ye yolu bildirir.
 8. **Serverless kısıtları.** Vercel'de NestJS tek bir Vercel Function olarak çalışır. `@nestjs/schedule` kullanılmaz; zamanlanmış işler (kayıtlı arama bildirimi, e-posta) `jobs/` altındaki uçları tetikleyen Vercel Cron ile yapılır. WebSocket, Vercel'in Haziran 2026'da public beta olarak sunduğu destekle çalışır (madde 12). Trafik artarsa API, kod değişmeden Render/Railway/Fly.io gibi sürekli çalışan bir sunucuya taşınabilir.
 9. **Bildirimler.** Web için e-posta ve site içi bildirim; mobil için Expo Push (`push_token` tablosu). Gönderimi API servisleri yapar.
 10. **TypeScript sürümü.** NestJS 12'nin yükseltme aracı TypeScript 6'yı hedefliyor ve Swagger CLI eklentisi TypeScript derleyici API'sine ihtiyaç duyuyor (TypeScript 7'de bu API yok). Bu yüzden tüm monorepo (api, web, mobil) TypeScript 6 ile derlenir.
-11. **CORS ve güvenlik.** API yalnızca `pati-dostu.com` ve geliştirme adreslerine CORS izni verir; `helmet`, istek sınırı (Upstash Ratelimit) ve global hata filtresi tanımlıdır.
+11. **CORS ve güvenlik.** API yalnızca `patidostu.org` ve geliştirme adreslerine CORS izni verir; `helmet`, istek sınırı (Upstash Ratelimit) ve global hata filtresi tanımlıdır.
 12. **Mesajlaşma: REST + WebSocket.** _(MVP kararı: WebSocket yerine polling — bkz. Alınan kararlar; aşağıdaki WebSocket tasarımı ileride ayrı sunucu/servisle eklenirse geçerli.)_ Mesaj `POST /conversations/{id}/messages` ile veritabanına kaydedilir; asıl kaynak bu kayıttır. WebSocket yalnızca anlık olayları iletir (yeni mesaj, okundu, yazıyor). NestJS `MessagingGateway` (Socket.IO) her konuşmayı bir oda olarak yönetir; bağlantıda web cookie, mobil Better Auth token'ı ile kimlik doğrulanır. Instance'lar arası iletim Upstash Redis ile Socket.IO Redis adaptörüyle yapılır. Vercel'de bağlantı fonksiyon süresi dolunca (yaklaşık 5 dakika) kapanır; istemci otomatik yeniden bağlanır. WebSocket kurulamazsa istemci kısa aralıklarla sorgulamaya (polling) geçer; uygulama arka plandayken mobil bildirim Expo Push ile gider. Supabase Realtime kullanılmaz.
 
 ## API uç noktaları (/api/v1)
 
-MVP için yaklaşık 60 uç nokta gerekiyor; hepsi NestJS API'de (api.pati-dostu.com) `/api/v1` önekiyle çalışır, kimlik doğrulama uçları ise Better Auth'un kendi `/api/auth/*` yolundadır (kayıt, giriş, çıkış, oturum, Google, e-posta doğrulama, şifre sıfırlama).
+MVP için yaklaşık 60 uç nokta gerekiyor; hepsi NestJS API'de (api.patidostu.org) `/api/v1` önekiyle çalışır, kimlik doğrulama uçları ise Better Auth'un kendi `/api/auth/*` yolundadır (kayıt, giriş, çıkış, oturum, Google, e-posta doğrulama, şifre sıfırlama).
 
 **Ortak kurallar:**
 
@@ -442,14 +442,14 @@ MVP için yaklaşık 60 uç nokta gerekiyor; hepsi NestJS API'de (api.pati-dostu
 | Admin | GET | `/admin/audit-logs` | Admin | Denetim kayıtları — MVP'de sayfası yok (karar), kayıtlar yazılmaya devam eder |
 | Hesap | POST | `/api/auth/forget-password`, `/api/auth/reset-password`, `/api/auth/send-verification-email` | Herkes | Şifre sıfırlama ve e-posta doğrulama (Better Auth uçları; NestJS'te ayrıca yazılmaz) |
 | Kurumlar | GET / PUT | `/organizations/me/hours`, `/organizations/me/closures` | Kurum | Haftalık çalışma saatleri (`is24h` dahil) ve özel günler |
-| İletişim | POST | `/contact` | Herkes | İletişim formu (saatte 5 — üye / misafir IP özeti; içerik filtresi `contact` alanı); kaydedilir ve iletisim@pati-dostu.com'a iletilir (yanıt adresi gönderen) |
+| İletişim | POST | `/contact` | Herkes | İletişim formu (saatte 5 — üye / misafir IP özeti; içerik filtresi `contact` alanı); kaydedilir ve iletisim@patidostu.org'a iletilir (yanıt adresi gönderen) |
 | Admin | GET / PATCH / DELETE | `/admin/contact?status=&page=`, `/admin/contact/{id}` | Admin | İletişim kutusu: Yeni / Okundu / Yanıtlandı; açılan mesaj okundu olur; durum değiştir, yumuşak sil |
 | Admin | GET / POST / PATCH / DELETE | `/admin/moderation/rules`, `/admin/moderation/terms` | Admin | İçerik filtresi kuralları ve yasaklı kelimeler (CSV içe aktarma dahil) |
 | Admin | POST | `/admin/moderation/test` | Admin | Bir metni filtrelerden geçirip sonucu gösterir |
 
 Web arayüzü bu uçların aynısını kullanır; mobil uygulama için ek uç gerekmez, yalnızca push token kaydı mobile özgüdür.
 
-**WebSocket (mesajlaşma) — ileride; MVP polling (Alınan kararlar):** `wss://api.pati-dostu.com` üzerinde Socket.IO `/messaging` namespace'i. İstemci olayları: `conversation:join`, `conversation:leave`, `typing`. Sunucu olayları: `message:new`, `message:read`, `typing`, `conversation:updated` (okunmamış sayısı). Mesaj gönderme REST ile yapılır, WebSocket yalnızca bildirir.
+**WebSocket (mesajlaşma) — ileride; MVP polling (Alınan kararlar):** `wss://api.patidostu.org` üzerinde Socket.IO `/messaging` namespace'i. İstemci olayları: `conversation:join`, `conversation:leave`, `typing`. Sunucu olayları: `message:new`, `message:read`, `typing`, `conversation:updated` (okunmamış sayısı). Mesaj gönderme REST ile yapılır, WebSocket yalnızca bildirir.
 
 ### Genişletme önerileri için uç noktalar
 
@@ -608,7 +608,7 @@ Her aşama sonunda çalışan bir sürüm preview ortamına çıkar; v1.1 ve son
 - İlan formunda ayrı bir başlık alanı var; yaş dört grupla seçilir (Yavru 0–6 ay, Genç 6 ay–2 yaş, Yetişkin 2–7 yaş, Yaşlı 7+).
 - Kayıp ve bulunan ilanlarında tarih otomatik oluşur; son görüldüğü/bulunduğu konum alanları eklenir.
 - Barınaklar header menüsünde yer almaz, footer'da kalır.
-- İletişim: iletisim@pati-dostu.com; sosyal medya: @pati\_dostu (uygunluğa göre değişebilir).
+- İletişim: iletisim@patidostu.org; sosyal medya: @pati\_dostu (uygunluğa göre değişebilir).
 - İlan vermenin iki yolu var: YZ'siz form ve yapay zekâ ile (önce tek fotoğraf, API cevabından sonra form). Yapay zekâ ile ilan verme v1.1'de gelir; "Yapay zekâ hata yapabilir" uyarısı gösterilir, kullanıcı başına günlük 5 kullanım sınırı uygulanır.
 - Yorumlar, topluluk konuları ve cevaplar admin onayı beklemez: otomatik içerik filtresinden (yasaklı kelimeler, telefon, e-posta, bağlantı, IBAN, fiyat ifadesi) geçen içerik hemen yayınlanır, takılan içerik gönderilemez ve kullanıcıya nedeni gösterilir.
 - Düzenlenen ilan, değişiklik ne kadar küçük olursa olsun yeniden admin onayına gider.
@@ -651,7 +651,7 @@ Her aşama sonunda çalışan bir sürüm preview ortamına çıkar; v1.1 ve son
 - SEO (6. aşama 2): olmayan ilan / konu / yazı / kategori adresleri yumuşak 404'tür (200 + noindex, canonical yok) — sayfa geçişleri anında kalır, Google bu sayfaları dizine almaz. Sitemap yalnız gerçekten var olan herkese açık sayfaları listeler (ilanlar dahil). `NEXT_PUBLIC_SITE_ENV=production` olmayan ortamlar (Vercel preview, yerel) arama motorlarına kapalıdır. Yapılandırılmış veri: Organization + WebSite araması, yol izleri, BlogPosting / NewsArticle, topluluk konularında QAPage; ilanlara ürün şeması verilmez (satış yok).
 - Uçtan uca testler (6. aşama 3): Playwright, `apps/web/e2e`; ayrı yerel test veritabanı (`patidostu_e2e` — sözlük korunur, diğer tablolar her koşuda boşaltılır), testler kendi sunucularını ayrı portlarda başlatır, Docker (Mailpit + RustFS) gerekir. Dört akış: üyelik ve ilan döngüsü, etkileşim, topluluk ve içerik, genel sayfalar ve admin. CI'a eklenmesi yayın hazırlığında.
 - Performans ve erişilebilirlik (6. aşama 4): her sayfa axe-core ile WCAG 2.1 AA'ya göre masaüstü ve mobilde taranır (`e2e/a11y.spec.ts`; ciddi / kritik ihlal olmamalı). Fotoğraflar yüklenirken API küçük WebP kopyalar üretir (480 px kartlar, 1080 px detay; orijinal JPEG yalnız paylaşım görseli için) — istek başına görsel dönüştürme hizmeti (Vercel / Cloudflare) kullanılmaz; eski görseller için `pnpm db:images`. Kalıcı görseller bir yıllık değişmez önbellekle yazılır. Sunucu verisini bekleyen formlar yedek form + gerçek form düzeniyle değil tek formla çizilir (sayfa yüklenirken yazılanlar silinmesin).
-- Yayın hazırlığı (6. aşama 5): kurulum `docs/yayin-rehberi.md`'de. Alan adı DNS'i Cloudflare'de (R2 özel alan adı için); web `pati-dostu.com`, API `api.pati-dostu.com` (iki Vercel projesi, oturum çerezi `.pati-dostu.com`), fotoğraflar `cdn.pati-dostu.com`. Bölge Frankfurt (Vercel `fra1`, Supabase, Upstash; R2 EEUR). Supabase'in Data API'si kapatılır (yalnız veritabanı). Web derlemesi API'ye bağımlı değildir. Uçtan uca testler GitHub Actions'ta her push ve PR'da çalışır. İlk admin `pnpm db:make-admin` ile atanır; sonrakiler panelden.
+- Yayın hazırlığı (6. aşama 5): kurulum `docs/yayin-rehberi.md`'de. Alan adı DNS'i Cloudflare'de (R2 özel alan adı için); web `patidostu.org`, API `api.patidostu.org` (iki Vercel projesi, oturum çerezi `.patidostu.org`), fotoğraflar `cdn.patidostu.org`. Bölge Frankfurt (Vercel `fra1`, Supabase, Upstash; R2 EEUR). Supabase'in Data API'si kapatılır (yalnız veritabanı). Web derlemesi API'ye bağımlı değildir. Uçtan uca testler GitHub Actions'ta her push ve PR'da çalışır. İlk admin `pnpm db:make-admin` ile atanır; sonrakiler panelden.
 - Sayfa kabı 1320 px'tir (`--container-site`, iç boşluk dahil; masaüstünde içerik 1272 px). Tasarım görselleri 1200 px içerikle çizildi; genişlikte görseller değil bu karar geçerlidir.
 - Favoriler sayfası (`/hesabim/favoriler`) 2. aşamada yapılır; Hesabım sol menüsü 3. aşamada eklenir. Favorideki ilan sahiplendirilir ya da kapatılırsa listede "artık yayında değil" notuyla soluk ve bağlantısız kalır (kalple çıkarılabilir); silinen ilan listeden düşer. Onay bekleyen / düzeltme istenen / reddedilen ilan favorilerde gösterilmez (onaylanmamış içerik görünmesin); yeniden yayına girince geri gelir.
 - Dosyalar (ilan fotoğrafları, avatar, blog kapakları) Cloudflare R2'de tutulur; S3 API'siyle erişildiği için sağlayıcı değiştirilebilir. Geliştirmede docker-compose'daki RustFS (S3 uyumlu) kullanılır.

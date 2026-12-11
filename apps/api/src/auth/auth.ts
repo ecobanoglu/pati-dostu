@@ -189,7 +189,7 @@ export function createAuth(db: Database, mail: MailService) {
     },
 
     advanced: {
-      // Yayında web (pati-dostu.com) ve API (api.pati-dostu.com) aynı oturum cookie'sini paylaşır.
+      // Yayında web (patidostu.org) ve API (api.patidostu.org) aynı oturum cookie'sini paylaşır.
       crossSubDomainCookies: env.COOKIE_DOMAIN ? { enabled: true, domain: env.COOKIE_DOMAIN } : undefined,
       cookiePrefix: "pati-dostu",
     },

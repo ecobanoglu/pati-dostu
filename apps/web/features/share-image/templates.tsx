@@ -41,9 +41,9 @@ export type ShareData = {
   photo: string | null
   /** İlan adresinin QR kodu (SVG data: adresi). */
   qr: string
-  /** "pati-dostu.com/ilan/PD-100040" */
+  /** "patidostu.org/ilan/PD-100040" */
   link: string
-  /** "pati-dostu.com" */
+  /** "patidostu.org" */
   host: string
   /** PD logosu (açık / koyu zemin), SVG data: adresi. */
   logo: string

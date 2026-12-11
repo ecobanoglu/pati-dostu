@@ -88,6 +88,9 @@ const s3 = new S3Client({
   region: env("S3_REGION"),
   credentials: { accessKeyId: env("S3_ACCESS_KEY_ID"), secretAccessKey: env("S3_SECRET_ACCESS_KEY") },
   forcePathStyle: true,
+  // AWS SDK varsayılanı her yüklemeye CRC32 ekler; imzalı adreste bu boş gövdenin toplamı olur ve R2 yüklemeyi reddeder.
+  requestChecksumCalculation: "WHEN_REQUIRED",
+  responseChecksumValidation: "WHEN_REQUIRED",
 })
 
 const demoEmail = (key: string) => `${key}@${DEMO_EMAIL_DOMAIN}`

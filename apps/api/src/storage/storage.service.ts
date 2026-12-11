@@ -43,6 +43,9 @@ export class StorageService {
     credentials: { accessKeyId: env.S3_ACCESS_KEY_ID, secretAccessKey: env.S3_SECRET_ACCESS_KEY },
     // RustFS ve R2 için yol tabanlı adres (endpoint/bucket/key)
     forcePathStyle: true,
+    // AWS SDK varsayılanı her yüklemeye CRC32 ekler; imzalı adreste bu boş gövdenin toplamı olur ve R2 yüklemeyi reddeder.
+    requestChecksumCalculation: "WHEN_REQUIRED",
+    responseChecksumValidation: "WHEN_REQUIRED",
   })
 
   /**

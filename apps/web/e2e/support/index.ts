@@ -180,6 +180,8 @@ export async function createListing(
     "/uploads/listing-image",
     { contentType: "image/jpeg", size: file.length }
   )
+  // R2 imzalı adresteki sağlama toplamını kabul etmez (RustFS eder — fark yerelde görünmez).
+  if (/checksum/i.test(up.uploadUrl)) throw new Error("İmzalı yükleme adresinde sağlama toplamı var (R2 reddeder).")
   const put = await fetch(up.uploadUrl, { method: "PUT", headers: { ...up.headers, Origin: WEB_URL }, body: file })
   if (!put.ok) throw new Error(`Fotoğraf yüklenemedi (${put.status}). RustFS (Docker) açık mı?`)
   const title = opts.title ?? `Test ilanı ${uid()} – tekir yavru`

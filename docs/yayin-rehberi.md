@@ -112,6 +112,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
    | `COOKIE_DOMAIN` | `.patidostu.org` |
    | `RESEND_API_KEY` | Resend anahtarı |
    | `EMAIL_FROM` | `Pati Dostu <iletisim@patidostu.org>` |
+   | `CONTENT_AGENT_TOKEN` | İçerik ajanının anahtarı (isteğe bağlı; `docs/icerik-ajani.md`) |
    | `CONTACT_INBOX_EMAIL` | `iletisim@patidostu.org` (iletişim formu mesajlarının gideceği adres) |
    | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Upstash REST değerleri |
    | `S3_ENDPOINT` | `https://<hesap-id>.r2.cloudflarestorage.com` |

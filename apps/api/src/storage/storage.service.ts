@@ -122,6 +122,12 @@ export class StorageService {
   async promoteImage(from: string, to: string): Promise<void> {
     const res = await this.s3.send(new GetObjectCommand({ Bucket: env.S3_BUCKET, Key: from }))
     const body = res.Body ? await res.Body.transformToByteArray() : new Uint8Array()
+    await this.saveImage(to, body, res.ContentType ?? "image/jpeg")
+    await this.delete(from)
+  }
+
+  /** Görseli kalıcı anahtara küçük kopyalarıyla yazar; çözülemezse hiçbir şey yazılmaz, IMAGE_INVALID döner. */
+  async saveImage(to: string, body: Uint8Array, contentType: string): Promise<void> {
     let variants: Awaited<ReturnType<typeof renderImageVariants>>
     try {
       variants = await renderImageVariants(body)
@@ -131,10 +137,9 @@ export class StorageService {
       })
     }
     await Promise.all([
-      this.put(to, body, res.ContentType ?? "image/jpeg"),
+      this.put(to, body, contentType),
       ...variants.map((v) => this.put(imageVariantKey(to, v.variant), v.body, v.contentType)),
     ])
-    await this.delete(from)
   }
 
   /**

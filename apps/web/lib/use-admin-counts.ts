@@ -10,9 +10,18 @@ export type AdminCounts = {
   pendingApplications: number
   openReports: number
   newContactMessages: number
+  agentBlogDrafts: number
+  agentNewsDrafts: number
 }
 
-const EMPTY: AdminCounts = { pendingListings: 0, pendingApplications: 0, openReports: 0, newContactMessages: 0 }
+const EMPTY: AdminCounts = {
+  pendingListings: 0,
+  pendingApplications: 0,
+  openReports: 0,
+  newContactMessages: 0,
+  agentBlogDrafts: 0,
+  agentNewsDrafts: 0,
+}
 /** Yoklama aralığı: dakikada bir (sekme görünürken). */
 const POLL_MS = 60_000
 

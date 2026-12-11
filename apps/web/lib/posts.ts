@@ -35,11 +35,21 @@ export type PostPageData = {
   categories: Named[]
 }
 
+/** Serbest lisanslı kapak fotoğrafının kaynağı (yazıda gösterilir). */
+export type PhotoCreditData = {
+  file: string
+  author: string
+  license: string
+  licenseUrl: string | null
+  sourceUrl: string
+}
+
 /** GET /posts/{slug} yanıtı (apps/api › PostDetail). */
 export type PostDetailData = PostCardData & {
   content: Record<string, unknown>
   tags: Named[]
   sourceUrl: string | null
+  coverCredit: PhotoCreditData | null
   related: PostCardData[]
 }
 

@@ -31,6 +31,8 @@ const LIMITS = {
   listing: { tokens: 20, windowSeconds: 60 * 60 },
   /** Kurum başvurusu: saatte 5. */
   application: { tokens: 5, windowSeconds: 60 * 60 },
+  /** İçerik ajanının taslakları: günde 10 (planlanan 3; elle denemelere pay). */
+  agentDraft: { tokens: 10, windowSeconds: 24 * 60 * 60 },
 } as const satisfies Record<string, { tokens: number; windowSeconds: number }>
 
 export type RateLimitAction = keyof typeof LIMITS

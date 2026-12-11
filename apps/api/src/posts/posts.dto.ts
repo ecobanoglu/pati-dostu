@@ -16,6 +16,15 @@ export class PostLocaleQueryDto extends createZodDto(z.object({ locale: z.enum([
 
 const named = z.object({ slug: z.string(), name: z.string() })
 
+/** Serbest lisanslı kapak fotoğrafının kaynağı. */
+const photoCreditSchema = z.object({
+  file: z.string(),
+  author: z.string(),
+  license: z.string(),
+  licenseUrl: z.string().nullable(),
+  sourceUrl: z.string(),
+})
+
 const postCardSchema = z
   .object({
     id: z.uuid(),
@@ -56,6 +65,7 @@ const postDetailSchema = postCardSchema
     content: z.record(z.string(), z.unknown()),
     tags: z.array(named),
     sourceUrl: z.string().nullable(),
+    coverCredit: photoCreditSchema.nullable(),
     /** İlgili yazılar (aynı tür, aynı kategori önce; en fazla 3). */
     related: z.array(postCardSchema),
   })
@@ -83,6 +93,8 @@ const adminPostRowSchema = z
     category: z.object({ id: z.uuid(), name: z.string() }).nullable(),
     region: z.enum(["tr", "world"]).nullable(),
     featured: z.boolean(),
+    /** İçerik ajanının gönderdiği yazı. */
+    fromAgent: z.boolean(),
     publishedAt: z.iso.datetime().nullable(),
     viewCount: z.number().int(),
     updatedAt: z.iso.datetime(),
@@ -119,7 +131,7 @@ const adminPostDetailSchema = z
     excerpt: z.string(),
     /** Tiptap belgesi; görsel adresleri herkese açık adres. */
     content: z.record(z.string(), z.unknown()),
-    cover: z.object({ key: z.string(), url: z.string() }).nullable(),
+    cover: z.object({ key: z.string(), url: z.string(), credit: photoCreditSchema.nullable() }).nullable(),
     categoryId: z.uuid().nullable(),
     tags: z.array(z.string()),
     featured: z.boolean(),

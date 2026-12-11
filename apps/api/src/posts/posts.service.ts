@@ -104,7 +104,13 @@ export class PostsService {
   /** Detay (slug ile): içerik, etiketler, kaynak ve ilgili yazılar (aynı tür; aynı kategori önce). Yoksa 404. */
   async detail(slug: string, locale: Locale): Promise<PostDetail> {
     const [row] = await this.db
-      .select({ ...cardColumns, content: post.content, sourceUrl: post.sourceUrl, categoryId: post.categoryId })
+      .select({
+        ...cardColumns,
+        content: post.content,
+        sourceUrl: post.sourceUrl,
+        coverCredit: post.coverCredit,
+        categoryId: post.categoryId,
+      })
       .from(post)
       .innerJoin(user, eq(user.id, post.authorId))
       .leftJoin(postCategory, eq(postCategory.id, post.categoryId))
@@ -131,6 +137,7 @@ export class PostsService {
       // Kartlarda 480 px, yazı sayfasında 1080 px kapak.
       coverUrl: this.coverUrl(row.coverUrl, "large"),
       sourceUrl: row.sourceUrl,
+      coverCredit: row.coverCredit,
       tags,
       related: related.map((r) => this.toCard(r, locale)),
     }

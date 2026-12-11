@@ -85,6 +85,8 @@ export const ErrorCode = {
   // Blog / haber (admin)
   /** Elle girilen adres parçası (slug) başka bir yazıda kullanılıyor. */
   SLUG_TAKEN: "SLUG_TAKEN",
+  /** İçerik ajanı: aynı konuda ya da aynı kaynaktan yazı var (silinenler dahil). */
+  DRAFT_DUPLICATE: "DRAFT_DUPLICATE",
   /** Sözlük kaydı kullanımda (ilan, konu, yazı); silinemez — ırk ve gerekçe pasife alınabilir. */
   DICTIONARY_IN_USE: "DICTIONARY_IN_USE",
   /** "Melez / Bilinmiyor" ırkı sabittir; düzenlenemez, silinemez, sırası değişmez. */

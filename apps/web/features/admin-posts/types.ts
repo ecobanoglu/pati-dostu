@@ -1,5 +1,7 @@
 import type { EditablePostStatus, PostType } from "@pati-dostu/validators"
 
+import type { PhotoCreditData } from "@/lib/posts"
+
 /** GET /admin/posts satırı. */
 export type AdminPostRow = {
   id: string
@@ -11,6 +13,8 @@ export type AdminPostRow = {
   category: { id: string; name: string } | null
   region: "tr" | "world" | null
   featured: boolean
+  /** İçerik ajanının gönderdiği yazı. */
+  fromAgent: boolean
   publishedAt: string | null
   viewCount: number
   updatedAt: string
@@ -34,7 +38,7 @@ export type AdminPostDetail = {
   slug: string
   excerpt: string
   content: Record<string, unknown>
-  cover: { key: string; url: string } | null
+  cover: { key: string; url: string; credit: PhotoCreditData | null } | null
   categoryId: string | null
   tags: string[]
   featured: boolean

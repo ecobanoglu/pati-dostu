@@ -6,11 +6,17 @@ import { useId, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { useErrorMessage } from "@/lib/errors"
+import type { PhotoCreditData } from "@/lib/posts"
 import { cn } from "@/lib/utils"
 
 import { IMAGE_ACCEPT, UploadError, uploadPostImage } from "./upload"
 
-export type Cover = { key: string; url: string }
+export type Cover = {
+  key: string
+  url: string
+  /** Wikimedia Commons fotoğrafının kaynağı (ajan taslağı); kapak değişince kalkar. */
+  credit?: PhotoCreditData | null
+}
 
 /**
  * Kapak görseli (tasarım 07-admin/06: kesikli çerçeveli "Kapak görseli ekle · 1600×900 önerilir"). Seçilen dosya
@@ -58,6 +64,13 @@ export function CoverPicker({ value, onChange }: { value: Cover | null; onChange
         <div className="grid gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element -- depo adresi (posts/) */}
           <img src={value.url} alt={t("coverPreview")} className="aspect-[12/5] w-full rounded-card object-cover" />
+          {value.credit && (
+            <p className="text-[13px] text-body">
+              <a href={value.credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                {t("coverCredit", { author: value.credit.author, license: value.credit.license })}
+              </a>
+            </p>
+          )}
           <div className="flex flex-wrap items-center gap-2">
             <label
               htmlFor={inputId}

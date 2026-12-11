@@ -82,6 +82,7 @@ export default defineConfig({
         UPSTASH_REDIS_REST_TOKEN: "",
         RESEND_API_KEY: "",
         CONTACT_INBOX_EMAIL: "iletisim-e2e@example.com",
+        CONTENT_AGENT_TOKEN: "e2e-icerik-ajani-anahtari-0123456789",
       },
     },
     {

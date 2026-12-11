@@ -1,7 +1,17 @@
 import { randomUUID } from "node:crypto"
 
 import { HttpStatus, Injectable } from "@nestjs/common"
-import { auditLog, type Database, localize, post, postCategory, postTag, tag } from "@pati-dostu/db"
+import {
+  auditLog,
+  type Database,
+  localize,
+  type PhotoCredit,
+  post,
+  postCategory,
+  postTag,
+  tag,
+  user,
+} from "@pati-dostu/db"
 import {
   ADMIN_POSTS_PAGE_SIZE,
   type AdminPostsQuery,
@@ -42,6 +52,14 @@ const effectiveStatus = sql<
 >`case when ${post.status} = 'scheduled' and ${post.publishedAt} <= now() then 'published' else ${post.status}::text end`
 /** Editörde yönetilen yazılar (kurum önerileri — pending/rejected — sonraki sürümde). */
 const managed = and(isNull(post.deletedAt), inArray(post.status, [...editablePostStatuses]))
+
+/** Ajanın gönderdiği, admin'in henüz yayınlamadığı ya da silmediği taslak (kenar çubuğu rozeti). */
+export const unreviewedAgentDraft = and(
+  eq(post.fromAgent, true),
+  eq(post.status, "draft"),
+  isNull(post.publishedAt),
+  isNull(post.deletedAt)
+)
 
 /** Durum süzgeci: "published" = yayında + saati gelmiş planlı; "scheduled" = saati gelmemiş planlı. */
 function statusCondition(status: AdminPostsQuery["status"]): SQL | undefined {
@@ -103,6 +121,7 @@ export class AdminPostsService {
           status: effectiveStatus,
           country: post.country,
           featured: post.featured,
+          fromAgent: post.fromAgent,
           publishedAt: post.publishedAt,
           viewCount: post.viewCount,
           updatedAt: post.updatedAt,
@@ -136,6 +155,7 @@ export class AdminPostsService {
           r.categoryId && r.categoryName ? { id: r.categoryId, name: localize(r.categoryName, q.locale) } : null,
         region: r.type === "news" ? (r.country === "TR" ? "tr" : "world") : null,
         featured: r.featured,
+        fromAgent: r.fromAgent,
         publishedAt: r.publishedAt?.toISOString() ?? null,
         viewCount: r.viewCount,
         updatedAt: r.updatedAt.toISOString(),
@@ -194,7 +214,7 @@ export class AdminPostsService {
       slug: row.slug,
       excerpt: row.excerpt ?? "",
       content: mapPostImages(row.content as PostNode, (src) => this.url(src)),
-      cover: row.coverUrl ? { key: row.coverUrl, url: this.url(row.coverUrl) } : null,
+      cover: row.coverUrl ? { key: row.coverUrl, url: this.url(row.coverUrl), credit: row.coverCredit } : null,
       categoryId: row.categoryId,
       tags: tags.map((t) => t.name),
       featured: row.featured,
@@ -221,14 +241,43 @@ export class AdminPostsService {
     return this.get(id)
   }
 
-  /** Yazıyı günceller (tam kayıt). Durum değiştiyse denetim kaydına yazılır. */
+  /**
+   * İçerik ajanının taslağı. Yazar şimdilik en eski admin'dir (sütun zorunlu); yazıyı ilk yayınlayan admin yazarı
+   * olur (`update`). Denetim kaydında işlemi yapan kullanıcı yoktur.
+   */
+  async createAgentDraft(
+    input: SavePost & { status: "draft" },
+    coverCredit: PhotoCredit | null
+  ): Promise<AdminPostDetail> {
+    const [author] = await this.db
+      .select({ id: user.id })
+      .from(user)
+      .where(and(eq(user.role, "admin"), eq(user.banned, false), isNull(user.deletedAt)))
+      .orderBy(asc(user.createdAt))
+      .limit(1)
+    if (!author) throw new Error("Taslak için admin hesabı bulunamadı")
+    const id = randomUUID()
+    const values = await this.prepare(id, null, input)
+    await this.db.transaction(async (tx) => {
+      await tx.insert(post).values({ id, authorId: author.id, ...values, coverCredit, fromAgent: true })
+      await this.syncTags(tx, id, input.tags)
+    })
+    await this.audit(null, "post.create.agent", id)
+    return this.get(id)
+  }
+
+  /**
+   * Yazıyı günceller (tam kayıt). Durum değiştiyse denetim kaydına yazılır. Ajan taslağını ilk kez yayınlayan (ya da
+   * planlayan) admin yazının yazarı olur.
+   */
   async update(me: SessionUser, id: string, input: SavePost): Promise<AdminPostDetail> {
     const existing = await this.find(this.db, id)
     const values = await this.prepare(id, existing, input)
+    const adopt = existing.fromAgent && existing.publishedAt === null && values.status !== "draft"
     await this.db.transaction(async (tx) => {
       await tx
         .update(post)
-        .set({ ...values, updatedAt: new Date() })
+        .set({ ...values, ...(adopt ? { authorId: me.id } : {}), updatedAt: new Date() })
         .where(eq(post.id, id))
       await this.syncTags(tx, id, input.tags)
     })
@@ -348,6 +397,8 @@ export class AdminPostsService {
       excerpt: input.excerpt || null,
       content: content as Record<string, unknown>,
       coverUrl,
+      // Kaynak bilgisi yalnız aynı kapak durdukça geçerli.
+      coverCredit: existing && coverUrl === existing.coverUrl ? existing.coverCredit : null,
       categoryId: input.categoryId ?? null,
       featured: news ? false : input.featured,
       country: news ? (input.country ?? null) : null,
@@ -433,7 +484,7 @@ export class AdminPostsService {
   }
 
   /** Denetim kaydı (yalnızca eklenir). */
-  private async audit(actorId: string, action: string, entityId: string, diff?: object): Promise<void> {
+  private async audit(actorId: string | null, action: string, entityId: string, diff?: object): Promise<void> {
     await this.db
       .insert(auditLog)
       .values({ actorId, action, entity: "post", entityId, diff: diff as Record<string, unknown> })

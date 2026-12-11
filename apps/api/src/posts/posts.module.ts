@@ -9,5 +9,6 @@ import { PostsService } from "./posts.service.js"
 @Module({
   controllers: [PostsController, AdminPostsController],
   providers: [PostsService, AdminPostsService],
+  exports: [AdminPostsService],
 })
 export class PostsModule {}

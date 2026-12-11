@@ -8,7 +8,7 @@ import { extractToc, TiptapContent } from "@/components/content/tiptap"
 import { ViewTracker } from "@/components/tracking/view-tracker"
 import { Link, permanentRedirect } from "@/i18n/navigation"
 import type { Locale } from "@/i18n/routing"
-import { getPost, type PostDetailData } from "@/lib/posts"
+import { getPost, type PhotoCreditData, type PostDetailData } from "@/lib/posts"
 import { absoluteUrl, defaultOgImage, localizedUrl, pageAlternates } from "@/lib/seo"
 import { JsonLd } from "@/components/seo/json-ld"
 import { breadcrumbLd } from "@/lib/structured-data"
@@ -59,6 +59,27 @@ function AuthorAvatar({ author }: { author: PostDetailData["author"] }) {
         <PdMark tone="dark" className="size-7" />
       )}
     </span>
+  )
+}
+
+/** Kapağın altındaki kaynak satırı: fotoğrafçı (Commons sayfası) ve lisans bağlantısı. */
+async function CoverCredit({ credit }: { credit: PhotoCreditData }) {
+  const t = await getTranslations("Posts")
+  const link = "underline underline-offset-2 hover:text-primary"
+  return (
+    <p className="mt-2 text-[13px] text-body">
+      <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className={link}>
+        {t("photoBy", { author: credit.author })} <span className="sr-only">{t("opensNewTab")}</span>
+      </a>
+      <span aria-hidden="true"> · </span>
+      {credit.licenseUrl ? (
+        <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer nofollow" className={link}>
+          {credit.license} <span className="sr-only">{t("opensNewTab")}</span>
+        </a>
+      ) : (
+        credit.license
+      )}
+    </p>
   )
 }
 
@@ -187,6 +208,7 @@ export async function PostDetailView({ type, params }: { type: PostType; params:
           post={post}
           className="mt-5 aspect-[16/9] w-full rounded-card object-[50%_30%] lg:mt-7 lg:aspect-[12/5]"
         />
+        {post.coverCredit && <CoverCredit credit={post.coverCredit} />}
 
         <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
           <div className="grid content-start gap-6">

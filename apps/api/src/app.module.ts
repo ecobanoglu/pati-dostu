@@ -8,6 +8,7 @@ import { ContactModule } from "./contact/contact.module.js"
 import { AuthModule } from "./auth/auth.module.js"
 import { CommentsModule } from "./comments/comments.module.js"
 import { HttpExceptionFilter } from "./common/http-exception.filter.js"
+import { ContentAgentModule } from "./content-agent/content-agent.module.js"
 import { DatabaseModule } from "./database/database.module.js"
 import { DictionaryModule } from "./dictionary/dictionary.module.js"
 import { FavoritesModule } from "./favorites/favorites.module.js"
@@ -50,6 +51,7 @@ import { UsersModule } from "./users/users.module.js"
     AdminModule,
     SiteModule,
     ContactModule,
+    ContentAgentModule,
   ],
   providers: [
     // Tüm girişler Zod şemalarıyla (createZodDto) doğrulanır.

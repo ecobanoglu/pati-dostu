@@ -29,6 +29,7 @@ import { getPathname, Link, useRouter } from "@/i18n/navigation"
 import { apiFetch } from "@/lib/api-browser"
 import { useErrorMessage } from "@/lib/errors"
 import { site } from "@/lib/site"
+import { refreshAdminCounts } from "@/lib/use-admin-counts"
 import { cn } from "@/lib/utils"
 
 import { refreshPublicPosts } from "./actions"
@@ -346,6 +347,7 @@ export function PostEditor({
           : t("savedDraft")
     setSaveState({ kind: "saved", at: new Date(), auto, message })
     if (!auto && (wasPublic || data.status !== "draft")) await refreshPublicPosts()
+    if (!auto) void refreshAdminCounts()
   }
 
   // Otomatik kayıt: yalnız taslakta (kayıtlı durumu da taslaksa), başlık varken, son değişiklikten 3 sn sonra.
@@ -378,6 +380,7 @@ export function PostEditor({
       return
     }
     if (saved.status !== "draft") await refreshPublicPosts()
+    void refreshAdminCounts()
     setSavedVersion(versionRef.current)
     router.push("/admin/posts")
   }

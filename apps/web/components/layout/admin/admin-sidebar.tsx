@@ -127,12 +127,14 @@ const NAV: NavItem[] = [
     key: "blog",
     href: { pathname: "/admin/posts", query: { tur: "blog" } },
     icon: BookOpen,
+    count: "agentBlogDrafts",
     isActive: (p, q) => isPosts(p) && q.get("tur") !== "haber",
   },
   {
     key: "news",
     href: { pathname: "/admin/posts", query: { tur: "haber" } },
     icon: Newspaper,
+    count: "agentNewsDrafts",
     isActive: (p, q) => isPosts(p) && q.get("tur") === "haber",
   },
   {

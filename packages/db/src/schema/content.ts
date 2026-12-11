@@ -14,6 +14,15 @@ import {
 import { createdAt, id, type LocalizedText, postStatusEnum, postTypeEnum, timestamps } from "./_common.js"
 import { user } from "./auth.js"
 
+/** Serbest lisanslı kapak fotoğrafının kaynağı (lisans, yazarın ve lisansın yazıda gösterilmesini ister). */
+export type PhotoCredit = {
+  file: string
+  author: string
+  license: string
+  licenseUrl: string | null
+  sourceUrl: string
+}
+
 /**
  * Blog ya da haber kategorisi (sistem verisi; ad { tr, en }). Blogda konu (Sahiplenme, Sağlık…), haberde tür (Haber,
  * Duyuru, Etkinlik).
@@ -49,6 +58,8 @@ export const post = pgTable(
     excerpt: text(),
     content: jsonb().$type<Record<string, unknown>>().notNull(),
     coverUrl: text(),
+    /** Kapak Wikimedia Commons'tansa kaynak bilgisi; admin kapağı değiştirince silinir. */
+    coverCredit: jsonb().$type<PhotoCredit>(),
     /** Haber: ülke (ISO kodu; "TR" = Türkiye, diğerleri "Dünya") ve kaynak (ad + adres). */
     country: text(),
     sourceName: text(),
@@ -62,6 +73,8 @@ export const post = pgTable(
     readingTime: smallint(),
     /** Okunma sayısı (detay oturum başına bir kez sayar; yazarın kendi bakışı sayılmaz). */
     viewCount: integer().notNull().default(0),
+    /** İçerik ajanının gönderdiği yazı (docs/icerik-ajani.md); yayınlayan admin yazarı olur. */
+    fromAgent: boolean().notNull().default(false),
     ...timestamps,
   },
   (t) => [index().on(t.type, t.status, t.publishedAt.desc()), index().on(t.categoryId)]

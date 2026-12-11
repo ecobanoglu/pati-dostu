@@ -10,6 +10,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { Link, useRouter } from "@/i18n/navigation"
 import { apiFetch } from "@/lib/api-browser"
 import { useErrorMessage } from "@/lib/errors"
+import { refreshAdminCounts } from "@/lib/use-admin-counts"
 import { cn } from "@/lib/utils"
 
 import { refreshPublicPosts } from "./actions"
@@ -60,6 +61,7 @@ export function PostsTable({
     setSelected([])
     setNotice({ ok: true, text: t(action === "delete" ? "bulkDeleted" : "bulkUnpublished", { count: data.count }) })
     await refreshPublicPosts()
+    void refreshAdminCounts()
     router.refresh()
   }
 
@@ -161,6 +163,9 @@ export function PostsTable({
                   {row.featured && (
                     <span className="ml-2 text-[13px] font-bold text-primary">{t("featuredShort")}</span>
                   )}
+                  {row.fromAgent && row.status === "draft" && (
+                    <span className="ml-2 text-[13px] font-bold text-primary">{t("agentDraft")}</span>
+                  )}
                 </td>
                 <td className="py-3 pr-4">{typeBadge(row)}</td>
                 <td className="py-3 pr-4 text-body">{categoryOf(row)}</td>
@@ -190,6 +195,9 @@ export function PostsTable({
                 {typeBadge(row)}
                 {statusBadge(row)}
                 <span className="text-sm text-body">{categoryOf(row)}</span>
+                {row.fromAgent && row.status === "draft" && (
+                  <span className="text-sm font-bold text-primary">{t("agentDraft")}</span>
+                )}
               </div>
               <p className="text-sm text-body">
                 {[

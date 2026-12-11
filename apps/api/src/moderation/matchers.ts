@@ -36,8 +36,20 @@ export function hasEmail(text: string): boolean {
 /** Yaygın alan adı uzantıları (yalnız bunlar URL sayılır; "ör.com" gibi rastlantısal eşleşmeyi daraltır). */
 const TLDS = "com|net|org|info|biz|io|co|me|app|dev|tr|ly|gl|link|site|online|shop|store|xyz|club|live|tv|page"
 
-/** Bağlantı: http(s)://, www. ya da bilinen uzantılı alan adı (instagram.com/…, wa.me/…, bit.ly/…). */
-export function hasUrl(text: string): boolean {
+/**
+ * Sitenin kendi adresi (isteğe bağlı http(s):// ve www. ile). Ardından yalnız yol/sorgu, noktalama + boşluk ya da
+ * kesme işaretli ek ("patidostu.org'da") gelebilir; "patidostu.org.ornek.com", "patidostu.org@ornek.com",
+ * "sahtepatidostu.org" gibi benzetmeler eşleşmez.
+ */
+const OWN_HOST =
+  /(?<![a-z0-9@._%/-])(?:https?:\/\/)?(?:www\.)?patidostu\.org(?=[/?#]|['’][a-z]|[.,;:!)\]"'’*_]*(?:\s|$))/g
+
+/**
+ * Bağlantı: http(s)://, www. ya da bilinen uzantılı alan adı (instagram.com/…, wa.me/…, bit.ly/…). Sitenin kendi
+ * adresi serbesttir; yalnız alan adı çıkarılır ki yolun ya da sorgunun içine gizlenen bağlantı yine yakalansın.
+ */
+export function hasUrl(input: string): boolean {
+  const text = input.replace(OWN_HOST, " ")
   if (/\b(?:https?:\/\/|www\.)\S+/.test(text)) return true
   return new RegExp(String.raw`\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:${TLDS})(?:\.tr)?\b(?:\/\S*)?`).test(text)
 }

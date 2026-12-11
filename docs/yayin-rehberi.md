@@ -222,5 +222,6 @@ Sonraki sürümlerde yeni migration varsa: önce `pnpm db:migrate` (yukarıdaki 
   kısıtla başlattığı için sorunu yakalar.
 - **CSP başlığı yok:** Next'in satır içi betikleri istek başına nonce ister; bu, sayfaların önceden üretilmesini kapatır.
   Diğer güvenlik başlıkları (`nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS) `next.config.ts`'te.
-- **Better Auth istek sınırlaması bellekte** (fonksiyon örneği başına); Upstash'e bağlanması açık kalanlarda.
+- **İstek sınırları Upstash'e bağlıdır:** Upstash'e ulaşılamazsa ya da ücretsiz kotası dolarsa istekler engellenmeden geçer
+  (giriş denemeleri dahil); API günlüğüne "İstek sınırı denetlenemedi" yazılır.
 - Gerçek zamanlı mesajlaşma yok (polling); Vercel Function kalıcı bağlantı tutamaz.

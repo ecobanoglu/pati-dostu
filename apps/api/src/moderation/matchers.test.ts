@@ -54,6 +54,28 @@ describe("hasUrl", () => {
   it.each(["Saat 10.30'da", "Yaklaşık 2.5 kg", "Kısır. Aşıları tam."])("masum metne dokunmaz: %s", (text) =>
     expect(hasUrl(n(text))).toBe(false)
   )
+  it.each([
+    "https://patidostu.org/ilan/pamuk-104611",
+    "Şu ilana bakın: www.patidostu.org/ilanlar/kedi?cinsiyet=disi, çok benziyor.",
+    "PATIDOSTU.ORG'da gördüm",
+    "(patidostu.org)",
+    "Siteniz patidostu.org.",
+    "**https://patidostu.org**",
+  ])("sitenin kendi adresine izin verir: %s", (text) => expect(hasUrl(n(text))).toBe(false))
+  it.each([
+    "patidostu.org.ornek.com",
+    "https://patidostu.org.ornek.ru",
+    "sahtepatidostu.org",
+    "sahte-patidostu.org",
+    "kotu.patidostu.org",
+    "https://patidostu.org@ornek.ru",
+    "https://patidostu.org:sifre@ornek.ru",
+    "https://patidostu.org%40ornek.ru",
+    "https://patidostu.org/https://ornek.ru",
+    "patidostu.org/?u=ornek.com",
+    "https://ornek.ru/patidostu.org",
+    "patidostu.org ve ornek.com",
+  ])("benzetmeyi ve eklenen bağlantıyı yakalar: %s", (text) => expect(hasUrl(n(text))).toBe(true))
 })
 
 describe("hasIban", () => {

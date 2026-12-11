@@ -8,6 +8,7 @@ import { ZodResponse } from "nestjs-zod"
 import type { AuthSession } from "../auth/auth.js"
 import { CurrentSession, RequirePermissions } from "../auth/decorators.js"
 import { AppException, ErrorCode } from "../common/errors.js"
+import { RateLimitService } from "../redis/rate-limit.service.js"
 import { StorageService } from "../storage/storage.service.js"
 import { POST_MEDIA_PREFIX } from "../posts/admin-posts.service.js"
 import { TMP_AVATARS } from "../users/profile.service.js"
@@ -22,7 +23,10 @@ export const TMP_TOPIC_IMAGES = "tmp/topic-images"
 @ApiCookieAuth()
 @Controller("uploads")
 export class UploadsController {
-  constructor(private readonly storage: StorageService) {}
+  constructor(
+    private readonly storage: StorageService,
+    private readonly rateLimit: RateLimitService
+  ) {}
 
   /**
    * İlan fotoğrafı için imzalı yükleme adresi verir. Dosya kullanıcıya özel geçici alana yüklenir
@@ -40,6 +44,7 @@ export class UploadsController {
     if (!session.user.emailVerified) {
       throw new AppException(HttpStatus.FORBIDDEN, ErrorCode.EMAIL_NOT_VERIFIED, "E-posta adresiniz doğrulanmamış.")
     }
+    await this.rateLimit.consume("upload", session.user.id)
     const key = `${TMP_LISTING_IMAGES}/${session.user.id}/${randomUUID()}.${imageExtensions[contentType]}`
     return this.storage.presignPut(key, contentType, size)
   }
@@ -59,6 +64,7 @@ export class UploadsController {
     if (!session.user.emailVerified) {
       throw new AppException(HttpStatus.FORBIDDEN, ErrorCode.EMAIL_NOT_VERIFIED, "E-posta adresiniz doğrulanmamış.")
     }
+    await this.rateLimit.consume("upload", session.user.id)
     const key = `${TMP_TOPIC_IMAGES}/${session.user.id}/${randomUUID()}.${imageExtensions[contentType]}`
     return this.storage.presignPut(key, contentType, size)
   }
@@ -71,10 +77,11 @@ export class UploadsController {
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: "Profil fotoğrafı için imzalı yükleme adresi" })
   @ZodResponse({ status: 201, type: PresignedUploadDto })
-  avatar(
+  async avatar(
     @CurrentSession() session: AuthSession,
     @Body() { contentType, size }: ImageUploadRequestDto
   ): Promise<PresignedUploadDto> {
+    await this.rateLimit.consume("upload", session.user.id)
     const key = `${TMP_AVATARS}/${session.user.id}/${randomUUID()}.${imageExtensions[contentType]}`
     return this.storage.presignPut(key, contentType, size)
   }

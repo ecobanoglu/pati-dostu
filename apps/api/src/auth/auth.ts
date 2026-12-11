@@ -10,6 +10,7 @@ import { ErrorCode } from "../common/errors.js"
 import { env } from "../config/env.js"
 import type { MailService } from "../mail/mail.service.js"
 import { type MailLocale, resetPasswordMail, verifyEmailMail } from "../mail/templates.js"
+import type { AuthRateLimitStorage } from "../redis/rate-limit.service.js"
 import { ac, roles } from "./permissions.js"
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -39,8 +40,8 @@ export function withWebCallback(url: string, locale: MailLocale): string {
   return link.toString()
 }
 
-/** Better Auth örneğini oluşturur: e-posta/şifre ve Google girişi, e-posta doğrulama, şifre sıfırlama, roller ve kayıt formu kuralları. */
-export function createAuth(db: Database, mail: MailService) {
+/** Better Auth örneğini oluşturur: e-posta/şifre ve Google girişi, e-posta doğrulama, şifre sıfırlama, roller, istek sınırı ve kayıt formu kuralları. */
+export function createAuth(db: Database, mail: MailService, rateLimitStorage?: AuthRateLimitStorage) {
   return betterAuth({
     appName: "Pati Dostu",
     baseURL: env.BETTER_AUTH_URL,
@@ -98,8 +99,24 @@ export function createAuth(db: Database, mail: MailService) {
       },
     },
 
+    // Doküman uçları Swagger gibi yalnız yayın dışında. Eklentiyi koşullu eklemek oturum tiplerini bozuyor (rol alanı
+    // kayboluyor), bu yüzden eklenti kalır, yolları kapatılır.
+    disabledPaths: env.NODE_ENV === "production" ? ["/reference", "/open-api/generate-schema"] : [],
+
+    // IP + yol başına; Better Auth yalnız NODE_ENV=production'da uygular. Mobil operatörlerde çok kişi aynı IP'yi
+    // paylaştığı için pencereler uzun, kotalar tek kişinin ihtiyacından geniş. Diğer yollar: 10 sn'de 100.
+    rateLimit: {
+      customStorage: rateLimitStorage,
+      customRules: {
+        "/sign-in/email": { window: 5 * 60, max: 20 },
+        "/sign-up/email": { window: 10 * 60, max: 10 },
+        "/request-password-reset": { window: 10 * 60, max: 5 },
+        "/send-verification-email": { window: 10 * 60, max: 5 },
+      },
+    },
+
     plugins: [
-      // Kimlik uçlarının dokümanı: /api/auth/reference
+      // Kimlik uçlarının dokümanı: /api/auth/reference (yayında `disabledPaths` ile kapalı)
       openAPI(),
       admin({
         ac,

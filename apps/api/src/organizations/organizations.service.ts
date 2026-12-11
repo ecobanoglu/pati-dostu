@@ -12,6 +12,7 @@ import type { AuthSession } from "../auth/auth.js"
 import { AppException, ErrorCode } from "../common/errors.js"
 import { InjectDb } from "../database/database.module.js"
 import { NotificationsService } from "../notifications/notifications.service.js"
+import { RateLimitService } from "../redis/rate-limit.service.js"
 import type {
   AdminApplicationDetail,
   AdminApplicationPage,
@@ -41,7 +42,8 @@ const ORG_REVIEWED_BY = sql.raw('"organization"."reviewed_by"')
 export class OrganizationsService {
   constructor(
     @InjectDb() private readonly db: Database,
-    private readonly notifications: NotificationsService
+    private readonly notifications: NotificationsService,
+    private readonly rateLimit: RateLimitService
   ) {}
 
   // --- Kullanıcı ----------------------------------------------------------------------------------------------
@@ -63,6 +65,7 @@ export class OrganizationsService {
     if (me.role !== "user") {
       throw new AppException(HttpStatus.CONFLICT, ErrorCode.ALREADY_ORGANIZATION, "Bu hesap başvuru yapamaz.")
     }
+    await this.rateLimit.consume("application", me.id)
     const [d] = await this.db
       .select({ cityId: district.cityId })
       .from(district)

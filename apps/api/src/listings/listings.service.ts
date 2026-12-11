@@ -28,6 +28,7 @@ import { AppException, ErrorCode } from "../common/errors.js"
 import { InjectDb } from "../database/database.module.js"
 import { ModerationService } from "../moderation/moderation.service.js"
 import { NotificationsService } from "../notifications/notifications.service.js"
+import { RateLimitService } from "../redis/rate-limit.service.js"
 import { StorageService } from "../storage/storage.service.js"
 import { ListingImagesService } from "./listing-images.service.js"
 import { statusOnOwnerClose, statusOnReview, statusOnSave, type TransitionResult } from "./listing-status.js"
@@ -99,7 +100,8 @@ export class ListingsService {
     private readonly images: ListingImagesService,
     private readonly moderation: ModerationService,
     private readonly storage: StorageService,
-    private readonly notifications: NotificationsService
+    private readonly notifications: NotificationsService,
+    private readonly rateLimit: RateLimitService
   ) {}
 
   // --- Sahibi --------------------------------------------------------------------------------------------------
@@ -109,6 +111,8 @@ export class ListingsService {
     this.ensureVerified(owner)
     const status = this.unwrap(statusOnSave(null, body.submit))
     await this.validate(owner, body)
+    // Doğrulamadan sonra: içerik filtresine takılıp metni düzelten kullanıcının kotası azalmasın.
+    await this.rateLimit.consume("listing", owner.id)
 
     const id = await this.db.transaction(async (tx) => {
       const [row] = await tx

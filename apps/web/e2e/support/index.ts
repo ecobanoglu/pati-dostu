@@ -164,7 +164,14 @@ export type CreatedListing = { id: string; listingNo: number; slug: string; titl
  */
 export async function createListing(
   owner: Api,
-  opts: { title?: string; type?: "adoption" | "foster" | "lost" | "found"; approver?: Api } = {}
+  opts: {
+    title?: string
+    type?: "adoption" | "foster" | "lost" | "found"
+    approver?: Api
+    /** İlanda telefon gösterilsin; `contactPhone` verilmezse profildeki numara. */
+    showPhone?: boolean
+    contactPhone?: string
+  } = {}
 ): Promise<CreatedListing> {
   const { species, city, district } = await dictionary()
   const file = readFileSync(FIXTURE)
@@ -187,6 +194,8 @@ export async function createListing(
     cityId: city.id,
     districtId: district?.id ?? null,
     images: [up.key],
+    showPhone: opts.showPhone ?? false,
+    contactPhone: opts.contactPhone ?? "",
     confirmNoFee: true,
     acceptTerms: true,
     submit: true,

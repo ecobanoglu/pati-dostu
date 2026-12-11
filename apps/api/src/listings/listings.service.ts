@@ -259,6 +259,7 @@ export class ListingsService {
       districtId: row.l.districtId,
       microchipNumber: row.l.microchipNumber,
       showPhone: row.l.showPhone,
+      contactPhone: row.l.contactPhone,
       images: keys.map((key) => ({ key, url: this.storage.imageUrl(key, "thumb") })),
       reviewNote: row.l.reviewNote,
       reviewFields: (row.l.reviewFields as ReviewableField[] | null) ?? null,
@@ -319,7 +320,8 @@ export class ListingsService {
         .from(listing)
         .where(and(eq(listing.ownerId, row.l.ownerId), eq(listing.status, "active"), isNull(listing.deletedAt))),
     ])
-    const showPhone = row.l.showPhone && Boolean(row.owner.phone)
+    const phone = row.l.contactPhone ?? row.owner.phone
+    const showPhone = row.l.showPhone && Boolean(phone)
     return {
       ...this.toDetailBase(row, locale),
       // Sayfada 1080 px kopya; orijinal JPEG paylaşım görseli için (Satori WebP okumaz).
@@ -335,24 +337,31 @@ export class ListingsService {
         memberSince: row.owner.createdAt.toISOString(),
         activeListings: active?.value ?? 0,
       },
-      contact: { showPhone, phoneMasked: showPhone ? maskPhone(row.owner.phone ?? "") : null },
+      contact: { showPhone, phoneMasked: showPhone ? maskPhone(phone ?? "") : null },
       microchipNumber: isAdmin ? row.l.microchipNumber : null,
     }
   }
 
   /**
-   * İlan sahibinin tam telefon numarası: yalnızca giriş yapmış kullanıcıya, yayındaki ve "Telefonumu göster" açık
-   * ilanda (sahibi ve admin her durumda). Aksi hâlde 404 (numaranın varlığı sızdırılmaz).
+   * İlanın tam telefon numarası (ilana özel numara, yoksa sahibinin profilindeki): yalnızca giriş yapmış kullanıcıya,
+   * yayındaki ve "Telefonumu göster" açık ilanda (sahibi ve admin her durumda). Aksi hâlde 404 (varlığı sızdırılmaz).
    */
   async phone(ref: string, viewer: SessionUser): Promise<{ phone: string }> {
     const [row] = await this.db
-      .select({ ownerId: listing.ownerId, status: listing.status, showPhone: listing.showPhone, phone: user.phone })
+      .select({
+        ownerId: listing.ownerId,
+        status: listing.status,
+        showPhone: listing.showPhone,
+        contactPhone: listing.contactPhone,
+        ownerPhone: user.phone,
+      })
       .from(listing)
       .innerJoin(user, eq(user.id, listing.ownerId))
       .where(and(this.refCondition(ref), isNull(listing.deletedAt)))
     const privileged = row && (row.ownerId === viewer.id || viewer.role === "admin")
-    if (!row?.phone || (!privileged && (row.status !== "active" || !row.showPhone))) throw this.notFound()
-    return { phone: row.phone }
+    const phone = row?.contactPhone ?? row?.ownerPhone
+    if (!row || !phone || (!privileged && (row.status !== "active" || !row.showPhone))) throw this.notFound()
+    return { phone }
   }
 
   /** Görüntülenme sayısını artırır (yalnızca yayındaki ilan; sahibinin kendi bakışı sayılmaz). */
@@ -583,7 +592,10 @@ export class ListingsService {
     return /^\d+$/.test(ref) ? eq(listing.listingNo, Number(ref)) : eq(listing.id, ref)
   }
 
-  /** Form gövdesini sütunlara çevirir: boşlar null; konum yalnız kayıp/bulunanda; çip numarası yalnız mikroçipliyse. */
+  /**
+   * Form gövdesini sütunlara çevirir: boşlar null; konum yalnız kayıp/bulunanda; çip numarası yalnız mikroçipliyse;
+   * ilana özel telefon yalnız telefon gösterilecekse (gösterilmeyecek numara saklanmaz).
+   */
   private columns(body: SaveListing) {
     const hasLocation = LOCATION_TYPES.includes(body.type)
     return {
@@ -609,10 +621,11 @@ export class ListingsService {
       lastSeenLat: hasLocation ? (body.lastSeenLat ?? null) : null,
       lastSeenLng: hasLocation ? (body.lastSeenLng ?? null) : null,
       showPhone: body.showPhone,
+      contactPhone: body.showPhone ? (body.contactPhone ?? null) : null,
     }
   }
 
-  /** İş kuralları: ırk türe, ilçe ile ait olmalı; telefon gösterilecekse profilde telefon olmalı; içerik filtresi. */
+  /** İş kuralları: ırk türe, ilçe ile ait olmalı; telefon gösterilecekse ilanda ya da profilde numara olmalı; içerik filtresi. */
   private async validate(owner: SessionUser, body: SaveListing): Promise<void> {
     const bad = (code: ErrorCode, field: string) =>
       new AppException(HttpStatus.BAD_REQUEST, code, "Geçersiz alan.", { field })
@@ -639,7 +652,7 @@ export class ListingsService {
         .where(eq(district.id, body.districtId))
       if (!d || d.cityId !== body.cityId) throw bad(ErrorCode.DISTRICT_MISMATCH, "districtId")
     }
-    if (body.showPhone && !owner.phone) throw bad(ErrorCode.PHONE_REQUIRED, "showPhone")
+    if (body.showPhone && !body.contactPhone && !owner.phone) throw bad(ErrorCode.PHONE_REQUIRED, "contactPhone")
 
     await this.moderation.assertAllowed("listing", owner.id, {
       title: body.title,

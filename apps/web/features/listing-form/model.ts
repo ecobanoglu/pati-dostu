@@ -1,5 +1,7 @@
 import type { ListingStatus, ListingType, ReviewableField } from "@pati-dostu/validators"
 
+import { formatPhone } from "@/lib/phone"
+
 /** GET /me/listings/{id} yanıtı (apps/api › OwnListingDto); düzenleme formunun başlangıç verisi. */
 export type OwnListing = {
   id: string
@@ -24,6 +26,8 @@ export type OwnListing = {
   districtId: string | null
   lastSeenAddress: string | null
   showPhone: boolean
+  /** İlana özel telefon (E.164); null = profildeki numara. */
+  contactPhone: string | null
   images: Array<{ key: string; url: string }>
   reviewNote: string | null
   reviewFields: ReviewableField[] | null
@@ -51,6 +55,9 @@ export type FormValues = {
   districtId: string
   lastSeenAddress: string
   showPhone: boolean
+  /** Yalnızca formda: ilanda profildeki numara mı, ilana özel bir numara mı gösterilecek. */
+  phoneSource: "profile" | "other"
+  contactPhone: string
   images: string[]
   confirmNoFee: boolean
   /** Yalnızca formda (KVKK onayı kayıtta alındı; burada hatırlatma olarak zorunlu). */
@@ -61,9 +68,13 @@ export type FieldName = keyof FormValues
 
 /**
  * Formun başlangıç değerleri: yeni ilan ya da mevcut ilan. Mevcut ilanda onaylar yeniden istenir. Yeni ilanda
- * "Telefonumu göster", kullanıcının Profil ve ayarlar › Gizlilik tercihiyle başlar (`defaultShowPhone`).
+ * "Telefonumu göster", kullanıcının Profil ve ayarlar › Gizlilik tercihiyle başlar (`defaultShowPhone`). Profilinde
+ * telefonu olmayan kullanıcıda numara doğrudan ilana yazılır (`phoneSource: "other"`).
  */
-export function initialValues(listing?: OwnListing | null, defaultShowPhone = false): FormValues {
+export function initialValues(
+  listing: OwnListing | null | undefined,
+  { defaultShowPhone, hasProfilePhone }: { defaultShowPhone: boolean; hasProfilePhone: boolean }
+): FormValues {
   return {
     type: listing?.type ?? "adoption",
     title: listing?.title ?? "",
@@ -84,11 +95,17 @@ export function initialValues(listing?: OwnListing | null, defaultShowPhone = fa
     districtId: listing?.districtId ?? "",
     lastSeenAddress: listing?.lastSeenAddress ?? "",
     showPhone: listing?.showPhone ?? defaultShowPhone,
+    phoneSource: listing?.contactPhone || !hasProfilePhone ? "other" : "profile",
+    contactPhone: listing?.contactPhone ? formatPhone(listing.contactPhone) : "",
     images: listing?.images.map((i) => i.key) ?? [],
     confirmNoFee: false,
     acceptTerms: false,
   }
 }
+
+/** İlanda profildekinden farklı bir numara mı gösterilecek (numara alanı bu durumda görünür ve zorunludur). */
+export const usesOtherPhone = (v: Pick<FormValues, "showPhone" | "phoneSource">) =>
+  v.showPhone && v.phoneSource === "other"
 
 /** Form değerlerini API gövdesine çevirir (boş seçim/metin → null). */
 export function toPayload(v: FormValues, submit: boolean) {
@@ -113,6 +130,7 @@ export function toPayload(v: FormValues, submit: boolean) {
     districtId: orNull(v.districtId),
     lastSeenAddress: v.lastSeenAddress,
     showPhone: v.showPhone,
+    contactPhone: usesOtherPhone(v) ? v.contactPhone : "",
     images: v.images,
     confirmNoFee: v.confirmNoFee,
     submit,
@@ -126,7 +144,7 @@ export const STEPS = [
   { sections: ["location"], fields: ["cityId", "districtId", "lastSeenAddress"] },
   { sections: ["photos"], fields: ["images"] },
   { sections: ["description", "features"], fields: ["description", "microchipNumber", "source"] },
-  { sections: ["contact"], fields: ["showPhone", "confirmNoFee", "acceptTerms"] },
+  { sections: ["contact"], fields: ["showPhone", "contactPhone", "confirmNoFee", "acceptTerms"] },
 ] as const satisfies ReadonlyArray<{ sections: readonly SectionKey[]; fields: readonly FieldName[] }>
 
 export type SectionKey = "type" | "animal" | "location" | "photos" | "description" | "features" | "contact"

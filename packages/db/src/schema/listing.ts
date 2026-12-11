@@ -76,6 +76,8 @@ export const listing = pgTable(
     // İletişim
     /** Varsayılan gizli; açıksa giriş yapmış kullanıcılara Ara / WhatsApp görünür. */
     showPhone: boolean().notNull().default(false),
+    /** İlana özel telefon (E.164); boşsa ilan sahibinin profilindeki numara gösterilir. Yalnız showPhone açıkken dolu. */
+    contactPhone: text(),
 
     // Onay akışı
     status: listingStatusEnum().notNull().default("draft"),

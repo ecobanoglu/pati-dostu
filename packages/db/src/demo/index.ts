@@ -376,6 +376,7 @@ async function seedListings(owners: Map<string, string>): Promise<Map<string, { 
         districtId: dict.districtId(d.city, d.district),
         lastSeenAddress: d.type === "lost" || d.type === "found" ? (d.lastSeen ?? null) : null,
         showPhone: d.showPhone ?? false,
+        contactPhone: d.contactPhone ?? null,
         status,
         submittedAt: published,
         reviewedAt: published,

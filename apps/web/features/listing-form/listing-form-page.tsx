@@ -60,7 +60,7 @@ export async function ListingFormPage({ listingId }: { listingId?: string }) {
       listing={listing}
       species={species.map(({ id, name }) => ({ id, name }))}
       cities={cities.map(({ id, name }) => ({ id, name }))}
-      userHasPhone={Boolean(user.phone)}
+      profilePhone={user.phone}
       defaultShowPhone={Boolean(user.phone) && user.showPhoneByDefault}
     />
   )

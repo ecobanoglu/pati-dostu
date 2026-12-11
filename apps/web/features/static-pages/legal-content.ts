@@ -56,7 +56,7 @@ export const legalDocs: Record<LegalSlug, LegalDoc> = {
           "Platformu kullanımınıza bağlı olarak aşağıdaki veriler işlenir:",
           {
             list: [
-              'Kimlik ve iletişim: ad soyad, e-posta adresi, isteğe bağlı telefon numarası, isteğe bağlı profil fotoğrafı ve "Hakkımda" metni.',
+              'Kimlik ve iletişim: ad soyad, e-posta adresi, isteğe bağlı telefon numarası (profilinizde ya da yalnızca bir ilan için girdiğiniz), isteğe bağlı profil fotoğrafı ve "Hakkımda" metni.',
               "Hesap: şifrenizin geri döndürülemez özeti (şifrenin kendisi saklanmaz), dil ve bildirim tercihleri, e-posta doğrulama durumu, Google ile giriş yaptıysanız Google hesap kimliğiniz.",
               "Konum: il ve ilçe; kayıp / bulunan ilanlarında hayvanın son görüldüğü ya da bulunduğu yerin adresi.",
               "Paylaştığınız içerikler: ilan metinleri ve fotoğrafları, mesajlar, yorumlar, topluluk soru ve cevapları, şikayet açıklamaları.",

@@ -152,6 +152,8 @@ export class OwnListingDto extends createZodDto(
       districtId: z.uuid().nullable(),
       microchipNumber: z.string().nullable(),
       showPhone: z.boolean(),
+      /** İlana özel telefon (E.164); null = profildeki numara. */
+      contactPhone: z.string().nullable(),
       images: z.array(z.object({ key: z.string(), url: z.string() })),
       /** changes_requested: admin notu ve düzeltilecek alanlar. */
       reviewNote: z.string().nullable(),
@@ -163,7 +165,7 @@ export class OwnListingDto extends createZodDto(
     .meta({ id: "OwnListing" })
 ) {}
 
-/** GET /listings/{ref}/phone: ilan sahibinin tam telefon numarası (E.164, +90…). */
+/** GET /listings/{ref}/phone: ilanda gösterilen tam telefon numarası — ilana özel ya da profildeki (E.164, +90…). */
 export class ListingPhoneDto extends createZodDto(z.object({ phone: z.string() }).meta({ id: "ListingPhone" })) {}
 
 /** Admin onay kuyruğundaki ilan: kart + gönderen. */

@@ -205,7 +205,7 @@ Sayfalar üç route grubunda toplanır: herkese açık `(public)`, giriş gerekt
 - **Özellikler (çoklu seçim):** Aşılı, Kısır, Mikroçipli (seçiliyse çip numarası alanı açılır; numara yalnız admin görür), Çocuk dostu
 - **Boyut:** Küçük, Orta, Büyük
 - **Kimden:** Geçici evinden, Sokaktan, Barınaktan, Veteriner kliniğinden
-- **Telefonumu göster:** Varsayılan kapalı
+- **Telefonumu göster:** Varsayılan kapalı. Açılınca profildeki numara ya da yalnız bu ilana özel farklı bir cep numarası seçilir; profilinde telefon olmayan numarayı doğrudan ilana yazar
 - **Onaya gönder butonu:** İlan admin onayına gider; ilan tarihi otomatik oluşturulur
 
 Kalan küçük eksikler (fotoğraf boyut sınırı, kapak seçimi, onay kutuları) [Marka ve Tasarım Eksikleri](https://claude.ai/artifact/42pcpNH3JpBitzEDk1BAu5) dokümanında.
@@ -373,7 +373,7 @@ MVP için yaklaşık 60 uç nokta gerekiyor; hepsi NestJS API'de (api.patidostu.
 | Sözlük | GET | `/species`, `/species/{id}/breeds` | Herkes | Hayvan türleri ve ırklar |
 | İlanlar | GET | `/listings` | Herkes | Filtreler: type, species, breed, city, district, gender, age, size, source (kimden), features, q, sort; yalnız onaylı ilanlar |
 | İlanlar | GET | `/listings/{id}` | Herkes | Detay (yayındaki ilan; sahibi/admin diğer durumları önizler). Telefon yok — `showPhone` açıksa yalnız maskeli hâli (`contact.phoneMasked`), böylece yanıt önbelleğe alınabilir |
-| İlanlar | GET | `/listings/{id}/phone` | Giriş | Tam telefon numarası; yalnız yayındaki ve `showPhone` açık ilanda (sahibi/admin her zaman), aksi hâlde 404 |
+| İlanlar | GET | `/listings/{id}/phone` | Giriş | Tam telefon numarası (ilana özel numara, yoksa sahibinin profilindeki); yalnız yayındaki ve `showPhone` açık ilanda (sahibi/admin her zaman), aksi hâlde 404 |
 | İlanlar | POST | `/listings/{id}/views` | Herkes | Görüntülenme sayısını 1 artırır (yayındaki ilan; sahibin kendi bakışı sayılmaz). Web oturum başına bir kez çağırır |
 | İlanlar | GET | `/listings/{id}/similar` | Herkes | Aynı tür/şehirden rastgele 4 ilan |
 | İlanlar | POST | `/listings` | Giriş (doğrulanmış e-posta) | İlan oluşturur. Gövdede `submit`: `false` → taslak (`draft`, yalnızca tür zorunlu), `true` → onaya gönderim (`pending`; tüm zorunlu alanlar, en az 1 fotoğraf, ücretsiz onayı). `images`: sıralı yükleme anahtarları |
@@ -596,7 +596,7 @@ Her aşama sonunda çalışan bir sürüm preview ortamına çıkar; v1.1 ve son
 
 - Klinik rolünün yetkileri önerildiği gibi onaylandı.
 - Barınaklar klinikle aynı yetkilere sahip ayrı bir rolle temsil edilir: `shelter` (arayüzde "Barınak").
-- Telefon numarası varsayılan olarak gizlidir; ilan sahibi isterse gösterir.
+- Telefon numarası varsayılan olarak gizlidir; ilan sahibi isterse gösterir. Gösterilecek numara profildeki ya da ilana özel farklı bir numara olabilir (`listing.contact_phone`); gösterim kapatılınca ilana özel numara saklanmaz.
 - Her ilan yayın öncesi admin onayından geçer.
 - Teknolojiler Kasım 2026 itibarıyla son sürümleriyle kullanılır.
 - Kapsam dışı: favori karşılaştırma, uyum testi, dijital pet pasaportu.

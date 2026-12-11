@@ -1,5 +1,6 @@
 import { z } from "zod"
 
+import { normalizeTurkishMobile } from "./auth.js"
 import { ValidationCode as C } from "./codes.js"
 import { MAX_LISTING_IMAGES } from "./uploads.js"
 
@@ -95,6 +96,14 @@ const fields = {
   lastSeenLat: z.number().min(-90).max(90).nullable().optional(),
   lastSeenLng: z.number().min(-180).max(180).nullable().optional(),
   showPhone: z.boolean().default(false),
+  /** İlana özel cep telefonu (05xx…; +90… olarak saklanır). Boşsa ve showPhone açıksa profildeki numara gösterilir. */
+  contactPhone: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || normalizeTurkishMobile(v) !== null, C.PHONE_INVALID)
+    .transform((v) => normalizeTurkishMobile(v))
+    .nullable()
+    .optional(),
   /** Sıralı fotoğraf anahtarları (ilk = kapak): yeni yüklemeler tmp/…, mevcutlar listings/{id}/…. */
   images: z.array(z.string().min(1)).max(MAX_LISTING_IMAGES, C.TOO_MANY_IMAGES).default([]),
 }
@@ -146,6 +155,7 @@ export const draftListingSchema = z
     lastSeenLat: fields.lastSeenLat,
     lastSeenLng: fields.lastSeenLng,
     showPhone: fields.showPhone,
+    contactPhone: fields.contactPhone,
     images: fields.images,
     confirmNoFee: z.boolean().optional(),
   })

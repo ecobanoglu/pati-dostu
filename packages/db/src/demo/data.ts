@@ -55,6 +55,8 @@ export type DemoListing = {
   district: string
   owner: string
   showPhone?: boolean
+  /** İlana özel telefon (E.164); yoksa sahibinin profilindeki numara gösterilir. */
+  contactPhone?: string
   /** Kaç gün önce yayınlandı (sıralama ve "en yeni" için). */
   daysAgo: number
   status?: "active" | "adopted" | "closed"
@@ -109,6 +111,7 @@ export const demoListings: DemoListing[] = [
     district: "Kadıköy",
     owner: "mert",
     showPhone: true,
+    contactPhone: "+905550000199",
     daysAgo: 1,
     lastSeen: "Moda sahili, çay bahçesinin arkası",
     about:

@@ -51,7 +51,7 @@ Bir özelliğe başlamadan önce: taslaktaki ilgili sayfa bölümünü, API sat�
 ## Ürün kuralları (özet — ayrıntı taslakta)
 
 - **İlan onayı:** gönderilen ilan `pending` → admin `active` yapar, `changes_requested` (not + alanlar) veya `rejected` (gerekçe) der. Yayındaki ilan **her** düzenlemede yeniden `pending` olur. Herkese açık sorgular yalnızca `active` döndürür.
-- **Telefon numarası varsayılan gizli** (`showPhone`); iletişim site içi mesajlaşmayla. Paylaşım görsellerinde telefon asla yer almaz.
+- **Telefon numarası varsayılan gizli** (`showPhone`); açılırsa profildeki ya da ilana özel numara (`listing.contactPhone`, yalnız `showPhone` açıkken saklanır) gösterilir; iletişim site içi mesajlaşmayla. Paylaşım görsellerinde telefon asla yer almaz.
 - **İçerik filtresi:** yorum, topluluk konusu/cevabı ve iletişim formu admin onayı beklemez; `ModerationService` (kalıp kuralları: telefon, e-posta, URL, IBAN, fiyat ifadesi, tekrar + yasaklı kelimeler) eşleşirse içerik **kaydedilmez** ve kullanıcıya nedeni gösterilir, eşleşmezse anında yayınlanır. "Admin'e düşür" seçeneği yoktur. Engellenen metin saklanmaz.
 - **Satış yasak:** ücret, kapora veya satış içeren ilan yayınlanmaz.
 - **Yaş grupları:** Yavru (0–6 ay), Genç (6 ay–2 yaş), Yetişkin (2–7 yaş), Yaşlı (7+). İlanın ayrı bir başlık alanı vardır. Kayıp/bulunan ilanında tarih otomatik, son görülme konumu alanları var.

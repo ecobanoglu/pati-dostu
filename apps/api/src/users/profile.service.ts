@@ -131,6 +131,8 @@ export class ProfileService {
         .update(listing)
         .set({ deletedAt: now })
         .where(and(eq(listing.ownerId, me.id), isNull(listing.deletedAt)))
+      // İlana özel telefonlar kişisel veridir: daha önce silinmiş ilanlardakiler dahil temizlenir.
+      await tx.update(listing).set({ contactPhone: null }).where(eq(listing.ownerId, me.id))
       // Yorumları da gizlenir (karar: hesap silmede kullanıcı içeriği yayından kalkar).
       await tx
         .update(listingComment)

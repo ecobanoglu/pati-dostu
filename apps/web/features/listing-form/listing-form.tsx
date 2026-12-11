@@ -27,6 +27,7 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { getPathname, Link, useRouter } from "@/i18n/navigation"
 import { apiFetch } from "@/lib/api-browser"
 import { type ErrorDetails, useErrorMessage } from "@/lib/errors"
+import { formatPhone } from "@/lib/phone"
 import { reviewFieldLabel } from "@/lib/review-fields"
 import { useDictionary } from "@/lib/use-dictionary"
 import { cn } from "@/lib/utils"
@@ -41,6 +42,7 @@ import {
   STEPS,
   stepOfField,
   toPayload,
+  usesOtherPhone,
 } from "./model"
 
 type Option = { id: string; name: string }
@@ -56,14 +58,15 @@ export function ListingForm({
   listing,
   species,
   cities,
-  userHasPhone,
+  profilePhone,
   defaultShowPhone,
 }: {
   /** Düzenlemede mevcut ilan; yeni ilanda yok. */
   listing?: OwnListing | null
   species: Option[]
   cities: Option[]
-  userHasPhone: boolean
+  /** Kullanıcının profilindeki telefon (E.164); yoksa ilana özel numara istenir. */
+  profilePhone: string | null
   /** Yeni ilanda "Telefonumu göster" başlangıç değeri (kullanıcı tercihi; telefonu yoksa false). */
   defaultShowPhone: boolean
 }) {
@@ -86,7 +89,9 @@ export function ListingForm({
   })
   const topRef = useRef<HTMLDivElement>(null)
 
-  const form = useForm<FormValues>({ defaultValues: initialValues(listing, defaultShowPhone) })
+  const form = useForm<FormValues>({
+    defaultValues: initialValues(listing, { defaultShowPhone, hasProfilePhone: Boolean(profilePhone) }),
+  })
   const { register, control, setValue, setError, clearErrors, formState } = form
   const values = useWatch({ control }) as FormValues
   const isLocationType = LOCATION_TYPES.includes(values.type)
@@ -151,11 +156,16 @@ export function ListingForm({
     return first
   }
 
-  /** İstemci tarafı denetim: API ile aynı şema + yalnızca formda olan KVKK onayı. */
+  /**
+   * İstemci tarafı denetim: API ile aynı şema + yalnızca formda olan kurallar (KVKK onayı; "farklı bir numara"
+   * seçiliyse numara yazılmış olmalı — boş gönderilirse API sessizce profildeki numarayı gösterirdi).
+   */
   function validate(submit: boolean, only?: readonly string[]): string | null {
     clearErrors()
     const result = saveListingSchema.safeParse(toPayload(values, submit))
     const issues = result.success ? [] : [...result.error.issues]
+    if (usesOtherPhone(values) && !values.contactPhone.trim())
+      issues.push({ path: ["contactPhone"], message: "PHONE_REQUIRED" } as never)
     if (submit && !values.acceptTerms) issues.push({ path: ["acceptTerms"], message: "TERMS_NOT_ACCEPTED" } as never)
     return applyIssues(issues, only)
   }
@@ -603,13 +613,54 @@ export function ListingForm({
                   id="showPhone"
                   checked={field.value}
                   onChange={field.onChange}
-                  disabled={!userHasPhone}
                   label={t("showPhone")}
-                  description={userHasPhone ? t("showPhoneHint") : t("showPhoneNoPhone")}
+                  description={t("showPhoneHint")}
                 />
               )}
             />
             {fieldError("showPhone") && <p className="text-sm font-bold text-destructive">{fieldError("showPhone")}</p>}
+            {values.showPhone && profilePhone && (
+              <Controller
+                control={control}
+                name="phoneSource"
+                render={({ field }) => (
+                  <RadioCards
+                    name="phoneSource"
+                    variant="chip"
+                    legend={t("phoneSource")}
+                    options={[
+                      { value: "profile", label: t("phoneSourceProfile", { phone: formatPhone(profilePhone) }) },
+                      { value: "other", label: t("phoneSourceOther") },
+                    ]}
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
+            )}
+            {usesOtherPhone(values) && (
+              <div className="border-l-4 border-primary pl-4">
+                <Field
+                  id="contactPhone"
+                  label={t("contactPhone")}
+                  required
+                  description={t("contactPhoneHint")}
+                  error={fieldError("contactPhone")}
+                >
+                  {(c) => (
+                    <Input
+                      {...c}
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="off"
+                      placeholder={t("contactPhonePlaceholder")}
+                      className="max-w-xs"
+                      {...register("contactPhone")}
+                    />
+                  )}
+                </Field>
+              </div>
+            )}
             <div className="border-t border-border pt-2">
               <Checkbox
                 id="confirmNoFee"

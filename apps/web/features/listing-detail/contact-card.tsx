@@ -9,6 +9,7 @@ import { Link } from "@/i18n/navigation"
 import { apiFetch } from "@/lib/api-browser"
 import { useErrorMessage } from "@/lib/errors"
 import type { ListingDetailData } from "@/lib/listings"
+import { formatPhone } from "@/lib/phone"
 import { cn } from "@/lib/utils"
 
 import { FavoriteButton } from "@/components/listing/favorite-button"
@@ -37,12 +38,6 @@ const ROLE_LABEL = {
   shelter: "ownerShelter",
   admin: "ownerAdmin",
 } as const
-
-/** "+905321234567" → "0532 123 45 67" (Türkiye cep numarası; başka biçimde olduğu gibi döner). */
-export function formatPhone(e164: string): string {
-  const d = e164.replace(/\D/g, "").replace(/^90/, "")
-  return d.length === 10 ? `0${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6, 8)} ${d.slice(8)}` : e164
-}
 
 /** İlan sahibinin baş harfli yuvarlak avatarı (fotoğrafı varsa o). */
 function OwnerAvatar({ name, image, className }: { name: string; image: string | null; className?: string }) {

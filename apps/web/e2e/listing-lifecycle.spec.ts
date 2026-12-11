@@ -1,6 +1,17 @@
 import { expect, test } from "@playwright/test"
 
-import { Api, API_URL, assertMailpit, createUser, fixturePhoto, PASSWORD, signIn, uid, waitForMail } from "./support"
+import {
+  Api,
+  API_URL,
+  assertMailpit,
+  createListing,
+  createUser,
+  fixturePhoto,
+  PASSWORD,
+  signIn,
+  uid,
+  waitForMail,
+} from "./support"
 
 /**
  * Üyelik ve ilan döngüsü: arayüzden kayıt → e-postadaki bağlantıyla doğrulama (Mailpit) → ilan ver (fotoğraf
@@ -124,5 +135,65 @@ test("kayıt, ilan ver, onay, favori ve sahiplendirme", async ({ page, browser }
       await page.goto(detailPath)
       await expect(page.getByText("Bu sayfa yuvasını bulamadı")).toBeVisible({ timeout: 2_000 })
     }).toPass({ timeout: 120_000, intervals: [5_000] })
+  })
+})
+
+/**
+ * İlana özel telefon: profilinde numara olmayan üye numarayı ilana yazar; profil numarası olan ikisi arasında seçer.
+ * Numara herkese açık detayda yalnız maskeli, tam hâli girişle görünür; gösterim kapatılınca saklanmaz.
+ */
+test("ilana özel iletişim telefonu", async ({ page, context, browser }) => {
+  type Own = { id: string; showPhone: boolean; contactPhone: string | null }
+  const user = await createUser({ name: "Telefon Sahibi" })
+  const api = await Api.signIn(user.email)
+  await signIn(context, user)
+
+  await test.step("profilde telefon yokken numara ilana yazılır", async () => {
+    await page.goto("/ilan-ver", { waitUntil: "networkidle" })
+    await expect(page.locator("#contactPhone")).toHaveCount(0)
+    await page.locator("#showPhone").click()
+    await expect(page.getByText("Hangi numara gösterilsin?")).toHaveCount(0)
+    const save = page.getByRole("button", { name: "Taslak olarak kaydet" }).first()
+    await save.click()
+    await expect(page.locator("#contactPhone-error")).toContainText("İlanda gösterilecek telefon numarasını yazın")
+    await page.fill("#contactPhone", "0232 123 45")
+    await save.click()
+    await expect(page.locator("#contactPhone-error")).toContainText("05xx xxx xx xx biçiminde")
+    await page.fill("#contactPhone", "0555 000 01 11")
+    await save.click()
+    await page.waitForURL(/duzenle$/)
+    await page.reload({ waitUntil: "networkidle" })
+    await expect(page.locator("#contactPhone")).toHaveValue("0555 000 01 11")
+  })
+
+  await test.step("profilde telefon varken ikisi arasında seçilir", async () => {
+    await api.ok("PATCH", "/me", { phone: "0532 111 22 33" })
+    // Adres: /hesabim/ilanlarim/{id}/duzenle
+    const id = new URL(page.url()).pathname.split("/").at(-2)
+    await page.reload({ waitUntil: "networkidle" })
+    await expect(page.getByRole("radio", { name: "Farklı bir numara" })).toBeChecked()
+    await page.getByText("Profilimdeki: 0532 111 22 33").click()
+    await expect(page.locator("#contactPhone")).toHaveCount(0)
+    await page.getByRole("button", { name: "Taslak olarak kaydet" }).first().click()
+    await expect(page.getByText("Taslak kaydedildi.")).toBeVisible()
+    expect(await api.ok<Own>("GET", `/me/listings/${id}`)).toMatchObject({ showPhone: true, contactPhone: null })
+  })
+
+  await test.step("yayında: misafire maskeli, üyeye ilana özel numara", async () => {
+    const admin = await Api.signIn((await createUser({ admin: true })).email)
+    const item = await createListing(api, { approver: admin, showPhone: true, contactPhone: "0555 000 01 11" })
+    const detail = await (await fetch(`${API_URL}/api/v1/listings/${item.listingNo}?locale=tr`)).text()
+    expect(JSON.parse(detail).contact).toEqual({ showPhone: true, phoneMasked: "0555 *** ** 11" })
+    expect(detail).not.toContain("5550000111")
+    expect((await fetch(`${API_URL}/api/v1/listings/${item.listingNo}/phone`)).status).toBe(401)
+
+    const other = await createUser({ name: "Bakan Üye" })
+    const otherCtx = await browser.newContext()
+    await signIn(otherCtx, other)
+    const o = await otherCtx.newPage()
+    await o.goto(item.path, { waitUntil: "networkidle" })
+    await o.getByRole("button", { name: "Numarayı göster" }).first().click()
+    await expect(o.getByText("0555 000 01 11").first()).toBeVisible()
+    await otherCtx.close()
   })
 })

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { type ImageInfo, isUsablePhoto, photoCredit } from "./commons-license.js"
+import { coverSearchQueries, type ImageInfo, isUsablePhoto, photoCredit } from "./commons-license.js"
 
 /** Geçerli bir fotoğraf bilgisi; istenen alanlar değiştirilir. */
 const info = (license: string, extra: Partial<ImageInfo> = {}): ImageInfo => ({
@@ -29,6 +29,11 @@ describe("isUsablePhoto", () => {
     expect(isUsablePhoto("Cat.jpg", info("CC0", { width: 2000, height: 3000 }))).toBe(false)
     expect(isUsablePhoto("Cat painting.jpg", info("CC0"))).toBe(false)
   })
+  it("tabela, afiş ve arşiv kopyalarını reddeder; kelime içindeki 'sign'ı değil", () => {
+    expect(isUsablePhoto("Dog on leash sign in Montpellier.jpg", info("CC0"))).toBe(false)
+    expect(isUsablePhoto("Queen with dog LCCN92513983.jpg", info("CC0"))).toBe(false)
+    expect(isUsablePhoto("Dog design contest.jpg", info("CC0"))).toBe(true)
+  })
 })
 
 describe("photoCredit", () => {
@@ -40,5 +45,22 @@ describe("photoCredit", () => {
       licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
       sourceUrl: "https://commons.wikimedia.org/wiki/File:Cat.jpg",
     })
+  })
+})
+
+describe("coverSearchQueries", () => {
+  it("önce 'fotoğrafta köpek var' etiketliler, sonra kalite onaylılar, en son düz arama", () => {
+    expect(coverSearchQueries("happy  dog park")).toEqual([
+      "haswbstatement:P180=Q144 happy park filemime:image/jpeg",
+      "happy dog park incategory:Quality_images filemime:image/jpeg",
+      "happy dog park filemime:image/jpeg",
+    ])
+  })
+  it("hayvan kelimesi tanınmazsa etiket katmanı yok", () => {
+    expect(coverSearchQueries("rabbit")).toEqual([
+      "rabbit incategory:Quality_images filemime:image/jpeg",
+      "rabbit filemime:image/jpeg",
+    ])
+    expect(coverSearchQueries("kitten")[0]).toBe("haswbstatement:P180=Q146 filemime:image/jpeg")
   })
 })

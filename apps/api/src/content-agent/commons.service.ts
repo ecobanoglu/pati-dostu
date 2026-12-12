@@ -3,7 +3,7 @@ import type { PhotoCredit } from "@pati-dostu/db"
 import { MAX_IMAGE_UPLOAD_BYTES } from "@pati-dostu/validators"
 
 import { AppException, ErrorCode } from "../common/errors.js"
-import { type ImageInfo, isUsablePhoto, photoCredit } from "./commons-license.js"
+import { coverSearchQueries, type ImageInfo, isUsablePhoto, photoCredit } from "./commons-license.js"
 
 const API = "https://commons.wikimedia.org/w/api.php"
 /** Fotoğraf dosyaları yalnız bu sunucudan indirilir. */
@@ -42,20 +42,26 @@ const invalid = (reason: string) =>
 export class CommonsService {
   private readonly logger = new Logger(CommonsService.name)
 
-  /** Aramaya uyan, kapak için uygun (serbest lisanslı, yatay, yeterince büyük) fotoğraflar; en fazla 12. */
+  /**
+   * Aramaya uyan, kapak için uygun (serbest lisanslı, yatay, yeterince büyük) fotoğraflar; en fazla 12. Sorgular
+   * (`coverSearchQueries`: "fotoğrafta ne var" etiketliler, kalite onaylılar, düz arama) birlikte gönderilir; sonuçlar
+   * bu sırayla, tekrarsız birleştirilir. Bir katman hata verirse diğerleriyle devam edilir.
+   */
   async search(query: string, exclude: ReadonlySet<string>): Promise<CommonsPhoto[]> {
-    const pages = await this.query({
-      generator: "search",
-      gsrsearch: `${query} filemime:image/jpeg`,
-      gsrnamespace: "6",
-      gsrlimit: "40",
-      iiurlwidth: "960",
-    })
-    return pages
-      .sort((a, b) => (a.index ?? 0) - (b.index ?? 0))
+    const results = await Promise.allSettled(
+      coverSearchQueries(query).map((gsrsearch) =>
+        this.query({ generator: "search", gsrsearch, gsrnamespace: "6", gsrlimit: "30", iiurlwidth: "960" })
+      )
+    )
+    if (results.every((r) => r.status === "rejected")) throw invalid("unavailable")
+    const seen = new Set<string>()
+    return results
+      .flatMap((r) => (r.status === "fulfilled" ? r.value.sort((a, b) => (a.index ?? 0) - (b.index ?? 0)) : []))
       .flatMap((page) => {
         const info = page.imageinfo?.[0]
         const file = fileName(page.title)
+        if (seen.has(file)) return []
+        seen.add(file)
         if (!info?.thumburl || exclude.has(file) || !isUsablePhoto(file, info)) return []
         const { author, license } = photoCredit(file, info)
         return [{ file, previewUrl: info.thumburl, width: info.width, height: info.height, author, license }]

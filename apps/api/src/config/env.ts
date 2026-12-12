@@ -34,7 +34,10 @@ const envSchema = z.object({
   /** İletişim formu mesajlarının iletildiği adres (yanıt adresi gönderenin e-postası). */
   CONTACT_INBOX_EMAIL: z.preprocess((v) => (v === "" ? undefined : v), z.email().default("iletisim@patidostu.org")),
   /** İçerik ajanının anahtarı (docs/icerik-ajani.md); boşsa /content-agent uçları kapalı. */
-  CONTENT_AGENT_TOKEN: z.preprocess((v) => (v === "" ? undefined : v), z.string().min(32).optional()),
+  CONTENT_AGENT_TOKEN: z.preprocess(
+    (v) => (typeof v === "string" ? v.trim() || undefined : v),
+    z.string().min(32).optional()
+  ),
   SMTP_HOST: optional,
   SMTP_PORT: z.coerce.number().int().default(1025),
 

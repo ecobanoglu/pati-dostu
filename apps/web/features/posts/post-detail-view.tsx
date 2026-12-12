@@ -67,7 +67,7 @@ async function CoverCredit({ credit }: { credit: PhotoCreditData }) {
   const t = await getTranslations("Posts")
   const link = "underline underline-offset-2 hover:text-primary"
   return (
-    <p className="mt-2 text-[13px] text-body">
+    <figcaption className="mt-2 text-[13px] text-body">
       <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className={link}>
         {t("photoBy", { author: credit.author })} <span className="sr-only">{t("opensNewTab")}</span>
       </a>
@@ -79,7 +79,7 @@ async function CoverCredit({ credit }: { credit: PhotoCreditData }) {
       ) : (
         credit.license
       )}
-    </p>
+    </figcaption>
   )
 }
 
@@ -204,14 +204,13 @@ export async function PostDetailView({ type, params }: { type: PostType; params:
           </p>
         </header>
 
-        <PostCover
-          post={post}
-          className="mt-5 aspect-[16/9] w-full rounded-card object-[50%_30%] lg:mt-7 lg:aspect-[12/5]"
-        />
-        {post.coverCredit && <CoverCredit credit={post.coverCredit} />}
-
-        <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
+        <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-8 lg:mt-7 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
           <div className="grid content-start gap-6">
+            {/* Kapak içerik sütununda, 16:9 (önerilen kapak 1600×900): geniş ekranda tüm genişliğe yayılıp kırpılmasın. */}
+            <figure>
+              <PostCover post={post} className="aspect-[16/9] w-full rounded-card object-[50%_30%]" />
+              {post.coverCredit && <CoverCredit credit={post.coverCredit} />}
+            </figure>
             {toc.length > 0 && (
               <div className="lg:hidden">
                 <TableOfContents items={toc} variant="mobile" />
@@ -335,7 +334,7 @@ export function PostDetailFallback() {
   return (
     <div aria-hidden="true" className="mx-auto grid min-h-dvh content-start max-w-site gap-5 px-4 py-8 lg:px-6">
       <div className="h-12 w-3/4 rounded-lg bg-smoke-2" />
-      <div className="aspect-[16/9] animate-pulse rounded-card bg-smoke-2 motion-reduce:animate-none lg:aspect-[12/5]" />
+      <div className="aspect-[16/9] animate-pulse rounded-card bg-smoke-2 motion-reduce:animate-none lg:w-[calc(100%-428px)]" />
       <div className="h-40 rounded-lg bg-smoke-2" />
     </div>
   )

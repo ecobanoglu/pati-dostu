@@ -9,9 +9,9 @@ import { ViewTracker } from "@/components/tracking/view-tracker"
 import { Link, permanentRedirect } from "@/i18n/navigation"
 import type { Locale } from "@/i18n/routing"
 import { getPost, type PhotoCreditData, type PostDetailData } from "@/lib/posts"
-import { absoluteUrl, defaultOgImage, localizedUrl, pageAlternates } from "@/lib/seo"
+import { defaultOgImage, localizedUrl, pageAlternates, SITE_URL } from "@/lib/seo"
 import { JsonLd } from "@/components/seo/json-ld"
-import { breadcrumbLd } from "@/lib/structured-data"
+import { breadcrumbLd, publisherLd } from "@/lib/structured-data"
 
 import { BlogCard, CategoryBadge, PostCover, postHref, RegionLabel } from "./post-cards"
 import { RELATED_SLIDE, RelatedSlider } from "./related-slider"
@@ -36,6 +36,7 @@ export async function postMetadata(type: PostType, params: Params): Promise<Meta
       description: post.excerpt ?? undefined,
       type: "article",
       publishedTime: post.publishedAt,
+      modifiedTime: post.updatedAt > post.publishedAt ? post.updatedAt : post.publishedAt,
       images: post.coverUrl ? [post.coverUrl] : [defaultOgImage(locale)],
     },
     alternates: await pageAlternates(
@@ -129,13 +130,13 @@ export async function PostDetailView({ type, params }: { type: PostType; params:
           ...(post.excerpt ? { description: post.excerpt } : {}),
           image: [post.coverUrl ?? defaultOgImage(locale).url],
           datePublished: post.publishedAt,
+          // Yayından önce yapılan düzenlemeler "değiştirildi" sayılmaz.
+          dateModified: post.updatedAt > post.publishedAt ? post.updatedAt : post.publishedAt,
           inLanguage: locale,
-          author: { "@type": "Person", name: post.author.name },
-          publisher: {
-            "@type": "Organization",
-            name: "Pati Dostu",
-            logo: { "@type": "ImageObject", url: absoluteUrl("/icon.svg") },
-          },
+          ...(post.category ? { articleSection: post.category.name } : {}),
+          ...(post.tags.length ? { keywords: post.tags.map((tag) => tag.name).join(", ") } : {}),
+          author: { "@type": "Person", name: post.author.name, worksFor: { "@id": `${SITE_URL}/#organization` } },
+          publisher: publisherLd(),
           mainEntityOfPage: pageUrl,
         }}
       />
@@ -209,7 +210,7 @@ export async function PostDetailView({ type, params }: { type: PostType; params:
           <div className="grid content-start gap-6">
             {/* Kapak içerik sütununda, 16:9 (önerilen kapak 1600×900): geniş ekranda tüm genişliğe yayılıp kırpılmasın. */}
             <figure>
-              <PostCover post={post} className="aspect-[16/9] w-full rounded-card object-[50%_30%]" />
+              <PostCover post={post} priority className="aspect-[16/9] w-full rounded-card object-[50%_30%]" />
               {post.coverCredit && <CoverCredit credit={post.coverCredit} />}
             </figure>
             {toc.length > 0 && (

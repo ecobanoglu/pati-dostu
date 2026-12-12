@@ -2693,5 +2693,62 @@
       "read": "Mesaj okundu olarak işaretlendi.",
       "replied": "Mesaj yanıtlandı olarak işaretlendi."
     }
+  },
+  "LlmsTxt": {
+    "summary": "Pati Dostu (patidostu.org), Türkiye'de sahiplendirme, geçici yuva, kayıp ve bulunan hayvan ilanlarını, topluluk soru-cevabını ve evcil hayvan bakımı üzerine blog yazılarıyla haberleri bir araya getiren, tamamen sosyal sorumluluk amaçlı ücretsiz bir platformdur.",
+    "facts": {
+      "free": "İlan vermek, mesajlaşmak ve kurum profili açmak ücretsizdir; reklam, ücretli ilan veya bağış aracılığı yoktur.",
+      "noSale": "Hayvan satışı yasaktır: ücret, kapora veya satış içeren ilan yayınlanmaz.",
+      "review": "Her ilan yayından önce ekip tarafından incelenir; yalnız onaylanan ilanlar yayında görünür.",
+      "phone": "Telefon numaraları varsayılan olarak gizlidir; iletişim site içi mesajlaşmayla kurulur.",
+      "region": "İlanlar Türkiye'nin 81 iline ve ilçelerine göre listelenir; arayüz dili Türkçedir."
+    },
+    "contact": "İletişim: {email}",
+    "pagesTitle": "Önemli sayfalar",
+    "pages": {
+      "home": {
+        "name": "Anasayfa",
+        "note": "en yeni ilanlar, topluluk soruları ve blog yazıları"
+      },
+      "listings": {
+        "name": "İlanlar",
+        "note": "tür, şehir, ilan tipi (sahiplendirme, geçici yuva, kayıp, bulunan), yaş ve cinsiyete göre süzülebilen yayındaki ilanlar"
+      },
+      "community": {
+        "name": "Topluluk",
+        "note": "hayvan sahiplerinin soru-cevap alanı; veteriner hekim hesaplarının cevapları işaretlenir"
+      },
+      "blog": {
+        "name": "Blog",
+        "note": "sahiplenme, sağlık, bakım, beslenme ve davranış üzerine rehber yazılar"
+      },
+      "news": {
+        "name": "Haberler",
+        "note": "Türkiye'den ve dünyadan hayvan hakları ve refahı haberleri, duyurular ve etkinlikler"
+      },
+      "faq": {
+        "name": "Sık sorulan sorular",
+        "note": "platformun işleyişi, ilan kuralları, güvenlik ve hesap soruları"
+      },
+      "about": {
+        "name": "Hakkımızda",
+        "note": "projenin amacı ve ilkeleri"
+      },
+      "social": {
+        "name": "Sosyal sorumluluk",
+        "note": "gelir modeli olmayan bir proje olarak taahhütlerimiz"
+      },
+      "contact": {
+        "name": "İletişim",
+        "note": "iletişim formu ve diğer kanallar"
+      }
+    },
+    "speciesTitle": "İlan kategorileri",
+    "speciesItem": "{name} ilanları",
+    "communityTitle": "Topluluk kategorileri",
+    "blogTitle": "Son blog yazıları",
+    "newsTitle": "Son haberler",
+    "optionalTitle": "Optional",
+    "sitemap": "Site haritası (tüm herkese açık sayfalar)"
   }
 }

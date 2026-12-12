@@ -66,6 +66,8 @@ const postDetailSchema = postCardSchema
     tags: z.array(named),
     sourceUrl: z.string().nullable(),
     coverCredit: photoCreditSchema.nullable(),
+    /** Son düzenleme (yapılandırılmış verideki `dateModified`; okunma sayacı değiştirmez). */
+    updatedAt: z.iso.datetime(),
     /** Benzer içerikler (aynı tür, en fazla 8): önce aynı kategori en yeniden, sonra diğerleri rastgele. */
     related: z.array(postCardSchema),
   })

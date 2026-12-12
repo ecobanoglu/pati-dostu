@@ -13,8 +13,19 @@ export function postHref(post: Pick<PostCardData, "type" | "slug">) {
     : ({ pathname: "/news/[slug]", params: { slug: post.slug } } as const)
 }
 
-/** Kapak görseli; yoksa marka işaretli gri yer tutucu. */
-export function PostCover({ post, className }: { post: PostCardData; className?: string }) {
+/**
+ * Kapak görseli; yoksa marka işaretli gri yer tutucu. Kartlarda tembel yüklenir ve alt metni boştur (başlık hemen
+ * yanında, bağlantının adı); yazı sayfasında `priority` ile hemen ve öncelikli yüklenir (LCP), alt metin başlıktır.
+ */
+export function PostCover({
+  post,
+  className,
+  priority,
+}: {
+  post: PostCardData
+  className?: string
+  priority?: boolean
+}) {
   if (!post.coverUrl)
     return (
       <div aria-hidden="true" className={cn("flex items-center justify-center bg-smoke-2", className)}>
@@ -23,7 +34,13 @@ export function PostCover({ post, className }: { post: PostCardData; className?:
     )
   return (
     // eslint-disable-next-line @next/next/no-img-element -- depo adresi (R2/RustFS); next/image uzak yükleyici yayına çıkarken ayarlanacak
-    <img src={post.coverUrl} alt="" loading="lazy" className={cn("bg-smoke-2 object-cover", className)} />
+    <img
+      src={post.coverUrl}
+      alt={priority ? post.title : ""}
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
+      className={cn("bg-smoke-2 object-cover", className)}
+    />
   )
 }
 

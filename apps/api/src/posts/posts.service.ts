@@ -116,6 +116,7 @@ export class PostsService {
         sourceUrl: post.sourceUrl,
         coverCredit: post.coverCredit,
         categoryId: post.categoryId,
+        updatedAt: post.updatedAt,
       })
       .from(post)
       .innerJoin(user, eq(user.id, post.authorId))
@@ -148,6 +149,7 @@ export class PostsService {
       coverUrl: this.coverUrl(row.coverUrl, "large"),
       sourceUrl: row.sourceUrl,
       coverCredit: row.coverCredit,
+      updatedAt: row.updatedAt.toISOString(),
       tags,
       related: related.map((r) => this.toCard(r, locale)),
     }
@@ -155,12 +157,13 @@ export class PostsService {
 
   /**
    * Okunma sayısını 1 artırır (web oturum başına bir kez çağırır). Yalnız yayındaki yazıda; yazarın kendi bakışı
-   * sayılmaz.
+   * sayılmaz. `updatedAt` korunur (sitemap'teki son değişiklik ve yapılandırılmış verideki `dateModified` okunmayla
+   * değişmesin).
    */
   async view(id: string, meId: string | null): Promise<void> {
     await this.db
       .update(post)
-      .set({ viewCount: sql`${post.viewCount} + 1` })
+      .set({ viewCount: sql`${post.viewCount} + 1`, updatedAt: sql`${post.updatedAt}` })
       .where(and(eq(post.id, id), visible, meId ? ne(post.authorId, meId) : undefined))
   }
 

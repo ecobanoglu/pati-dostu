@@ -50,6 +50,8 @@ export type PostDetailData = PostCardData & {
   tags: Named[]
   sourceUrl: string | null
   coverCredit: PhotoCreditData | null
+  /** Son düzenleme (ISO). */
+  updatedAt: string
   related: PostCardData[]
 }
 

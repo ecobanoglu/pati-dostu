@@ -15,9 +15,9 @@ import { getListing, getSimilarListings, type ListingDetailData } from "@/lib/li
 import { apiServer } from "@/lib/server-api"
 import { defaultTemplate, shareImagePath } from "@/lib/share-image"
 import { getCurrentUser } from "@/lib/session"
-import { localizedUrl, pageAlternates } from "@/lib/seo"
+import { localizedUrl, pageAlternates, SITE_URL } from "@/lib/seo"
 import { JsonLd } from "@/components/seo/json-ld"
-import { breadcrumbLd } from "@/lib/structured-data"
+import { breadcrumbLd, plainText, publisherLd } from "@/lib/structured-data"
 
 import { ContactCard, ContactCardCompact, type ContactProps } from "./contact-card"
 import { Gallery } from "./gallery"
@@ -145,8 +145,38 @@ export async function ListingDetailView({ params }: { params: Promise<{ slug: st
     { name: title, url: localizedUrl({ pathname: "/listing/[slug]", params: { slug: canonical } }, locale) },
   ]
 
+  // İlan sayfası (ItemPage): ürün / teklif şeması kullanılmaz (satış yok); konum yalnız il / ilçe düzeyinde.
+  const pageLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemPage",
+    "@id": crumbs[crumbs.length - 1]!.url,
+    url: crumbs[crumbs.length - 1]!.url,
+    name: title,
+    description: plainText(listing.description ?? "").slice(0, 300) || [title, place].filter(Boolean).join(" · "),
+    inLanguage: locale,
+    datePublished: date.toISOString(),
+    ...(listing.images[0] ? { primaryImageOfPage: { "@type": "ImageObject", url: listing.images[0].url } } : {}),
+    ...(listing.city
+      ? {
+          contentLocation: {
+            "@type": "Place",
+            name: place,
+            address: {
+              "@type": "PostalAddress",
+              addressLocality: listing.district ?? listing.city.name,
+              addressRegion: listing.city.name,
+              addressCountry: "TR",
+            },
+          },
+        }
+      : {}),
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+    publisher: publisherLd(),
+  }
+
   return (
     <>
+      {!preview && <JsonLd data={pageLd} />}
       {!preview && <JsonLd data={breadcrumbLd(crumbs)} />}
       <MobileTopBar title={title} type={listing.type} listingNo={listing.listingNo} canFavorite={contact.canFavorite} />
       {!preview && <ViewTracker storageKey={String(listing.listingNo)} path={`/listings/${listing.listingNo}/views`} />}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { getLocale } from "next-intl/server"
+import { getLocale, getTranslations } from "next-intl/server"
 import { Suspense } from "react"
 
 import { JsonLd } from "@/components/seo/json-ld"
@@ -20,12 +20,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Kuruluş ve site araması (yapılandırılmış veri — karar, 6. aşama 2). */
 async function HomeStructuredData() {
-  const locale = (await getLocale()) as Locale
+  const [locale, t] = await Promise.all([getLocale() as Promise<Locale>, getTranslations("Metadata")])
   return (
     <JsonLd
       data={{
         "@context": "https://schema.org",
-        "@graph": [organizationLd(), websiteLd(getPathname({ href: "/listings", locale }), locale)],
+        "@graph": [organizationLd(t("description")), websiteLd(getPathname({ href: "/listings", locale }), locale)],
       }}
     />
   )

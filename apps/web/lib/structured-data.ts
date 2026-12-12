@@ -11,15 +11,43 @@ export function plainText(markdown: string): string {
     .trim()
 }
 
-/** Kuruluş (Organization): ad, adres, logo, iletişim e-postası, sosyal hesaplar. */
-export function organizationLd() {
+/** Kuruluş logosu: Google logo için PNG / JPG ister (SVG kabul etmez); 512 px kare (`public/logo.png`). */
+export function logoLd() {
+  return { "@type": "ImageObject", url: absoluteUrl("/logo.png"), width: 512, height: 512 }
+}
+
+/** Yazı ve sayfalarda yayıncı: anasayfadaki tam kuruluş kaydına `@id` ile bağlanan kısa kayıt. */
+export function publisherLd() {
   return {
     "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
     name: "Pati Dostu",
     url: SITE_URL,
-    logo: absoluteUrl("/icon.svg"),
+    logo: logoLd(),
+  }
+}
+
+/**
+ * Kuruluş (Organization): ad, tanım, logo (PNG), iletişim e-postası, hizmet bölgesi ve sosyal hesaplar. Anasayfada
+ * tam hâliyle; diğer sayfalar `@id` ile bağlanır.
+ */
+export function organizationLd(description: string) {
+  return {
+    "@type": "Organization",
+    "@id": `${SITE_URL}/#organization`,
+    name: "Pati Dostu",
+    url: SITE_URL,
+    description,
+    logo: logoLd(),
+    image: absoluteUrl("/logo.png"),
     email: site.email,
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      email: site.email,
+      availableLanguage: ["tr"],
+    },
+    areaServed: { "@type": "Country", name: "Türkiye" },
     sameAs: site.social.map((s) => s.href),
   }
 }

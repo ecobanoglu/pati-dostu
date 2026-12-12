@@ -47,8 +47,32 @@ function entries(href: Href, extra: Omit<Entry, "url" | "alternates"> = {}): Ent
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const data = await getSiteMapData()
   const at = (iso: string) => new Date(iso)
+  // Liste sayfalarının son değişikliği: içindeki en yeni kaydınki (sabit metin sayfalarında tarih verilmez).
+  const latest = (items: Array<{ updatedAt: string }> | undefined) =>
+    items?.length ? at(items.reduce((a, b) => (b.updatedAt > a ? b.updatedAt : a), items[0]!.updatedAt)) : undefined
+  const listModified: Partial<Record<string, Date>> = {
+    "/listings": latest(data?.listings),
+    "/community": latest(data?.topics),
+    "/blog": latest(data?.posts.filter((p) => p.type === "blog")),
+    "/news": latest(data?.posts.filter((p) => p.type === "news")),
+  }
+  listModified["/"] = [
+    listModified["/listings"],
+    listModified["/community"],
+    listModified["/blog"],
+    listModified["/news"],
+  ]
+    .filter((d): d is Date => !!d)
+    .sort((a, b) => b.getTime() - a.getTime())[0]
   return [
-    ...STATIC.flatMap((s) => entries(s.href, { priority: s.priority, changeFrequency: s.changeFrequency })),
+    ...STATIC.flatMap((s) => {
+      const lastModified = typeof s.href === "string" ? listModified[s.href] : undefined
+      return entries(s.href, {
+        priority: s.priority,
+        changeFrequency: s.changeFrequency,
+        ...(lastModified ? { lastModified } : {}),
+      })
+    }),
     ...(data?.listingCategories ?? []).flatMap((c) =>
       entries(
         c.city

@@ -2693,5 +2693,62 @@
       "read": "Message marked as read.",
       "replied": "Message marked as replied."
     }
+  },
+  "LlmsTxt": {
+    "summary": "Pati Dostu (patidostu.org) is a free, purely non-profit platform in Türkiye that brings together adoption, foster home, lost and found pet listings, a community Q&A, and blog posts and news on pet care.",
+    "facts": {
+      "free": "Posting listings, messaging and creating an organization profile are free; there are no ads, paid listings or donation brokering.",
+      "noSale": "Selling animals is forbidden: listings with a fee, deposit or sale are not published.",
+      "review": "Every listing is reviewed by the team before publishing; only approved listings are shown.",
+      "phone": "Phone numbers are hidden by default; contact happens through on-site messaging.",
+      "region": "Listings are organized by Türkiye's 81 provinces and their districts; the interface language is Turkish."
+    },
+    "contact": "Contact: {email}",
+    "pagesTitle": "Key pages",
+    "pages": {
+      "home": {
+        "name": "Home",
+        "note": "latest listings, community questions and blog posts"
+      },
+      "listings": {
+        "name": "Listings",
+        "note": "published listings filterable by species, city, listing type (adoption, foster home, lost, found), age and gender"
+      },
+      "community": {
+        "name": "Community",
+        "note": "Q&A for pet owners; answers from veterinary clinic accounts are marked"
+      },
+      "blog": {
+        "name": "Blog",
+        "note": "guides on adoption, health, care, nutrition and behavior"
+      },
+      "news": {
+        "name": "News",
+        "note": "animal rights and welfare news from Türkiye and the world, announcements and events"
+      },
+      "faq": {
+        "name": "Frequently asked questions",
+        "note": "how the platform works, listing rules, safety and account questions"
+      },
+      "about": {
+        "name": "About us",
+        "note": "the project's purpose and principles"
+      },
+      "social": {
+        "name": "Social responsibility",
+        "note": "our commitments as a project with no revenue model"
+      },
+      "contact": {
+        "name": "Contact",
+        "note": "contact form and other channels"
+      }
+    },
+    "speciesTitle": "Listing categories",
+    "speciesItem": "{name} listings",
+    "communityTitle": "Community categories",
+    "blogTitle": "Latest blog posts",
+    "newsTitle": "Latest news",
+    "optionalTitle": "Optional",
+    "sitemap": "Sitemap (all public pages)"
   }
 }

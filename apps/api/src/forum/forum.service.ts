@@ -284,7 +284,7 @@ export class ForumService {
   async view(topicId: string, meId: string | null): Promise<void> {
     await this.db
       .update(forumTopic)
-      .set({ viewCount: sql`${forumTopic.viewCount} + 1` })
+      .set({ viewCount: sql`${forumTopic.viewCount} + 1`, updatedAt: sql`${forumTopic.updatedAt}` })
       .where(and(eq(forumTopic.id, topicId), visibleTopic, meId ? ne(forumTopic.authorId, meId) : undefined))
   }
 

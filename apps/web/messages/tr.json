@@ -1252,7 +1252,10 @@
     "tags": "Etiketler",
     "ctaTitle": "Hazır mısınız?",
     "ctaText": "Yuva bekleyen dostları görün",
-    "related": "İlgili yazılar",
+    "related": "Benzer yazılar",
+    "relatedNews": "Benzer haberler",
+    "relatedPrev": "Önceki içerikler",
+    "relatedNext": "Sonraki içerikler",
     "otherNews": "Diğer haberler",
     "whatsapp": "WhatsApp",
     "x": "X"

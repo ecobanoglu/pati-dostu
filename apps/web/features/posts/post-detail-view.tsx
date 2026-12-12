@@ -14,6 +14,7 @@ import { JsonLd } from "@/components/seo/json-ld"
 import { breadcrumbLd } from "@/lib/structured-data"
 
 import { BlogCard, CategoryBadge, PostCover, postHref, RegionLabel } from "./post-cards"
+import { RELATED_SLIDE, RelatedSlider } from "./related-slider"
 import { ShareBox } from "./share-box"
 import { TableOfContents } from "./table-of-contents"
 
@@ -87,7 +88,7 @@ async function CoverCredit({ credit }: { credit: PhotoCreditData }) {
  * Blog yazısı / haber detayı (tasarım 03-icerik/02, 04, 11, 13): yol izi, rozetler, başlık, yazar · tarih · okuma
  * süresi, kapak, Tiptap içeriği; masaüstünde sağda İçindekiler + Paylaş + "Hazır mısınız?" (blog) ya da "Diğer
  * haberler" (haber), mobilde İçindekiler içeriğin üstünde açılır kutu. Blogda etiketler (yalnız gösterim — karar) ve
- * "İlgili yazılar"; haberde "Kaynak" bağlantısı. Yanlış türün adresinden gelinirse doğru adrese kalıcı yönlendirir.
+ * sonda benzer içerikler (kaydırmalı); haberde "Kaynak" bağlantısı. Yanlış türün adresinden gelinirse doğru adrese kalıcı yönlendirir.
  */
 export async function PostDetailView({ type, params }: { type: PostType; params: Params }) {
   const { slug } = await params
@@ -285,7 +286,7 @@ export async function PostDetailView({ type, params }: { type: PostType; params:
                       {t("otherNews")}
                     </h2>
                     <ul className="divide-y divide-border">
-                      {post.related.map((r) => (
+                      {post.related.slice(0, 4).map((r) => (
                         <li key={r.id} className="py-3">
                           <p className="text-xs text-primary">
                             {[
@@ -309,19 +310,14 @@ export async function PostDetailView({ type, params }: { type: PostType; params:
           </aside>
         </div>
 
-        {isBlog && post.related.length > 0 && (
-          <section aria-labelledby="related-title" className="mt-10 border-t border-border pt-8">
-            <h2 id="related-title" className="text-h3 font-extrabold text-heading">
-              {t("related")}
-            </h2>
-            <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-              {post.related.map((r) => (
-                <li key={r.id} className="grid">
-                  <BlogCard post={r} headingLevel={3} />
-                </li>
-              ))}
-            </ul>
-          </section>
+        {post.related.length > 0 && (
+          <RelatedSlider title={t(isBlog ? "related" : "relatedNews")}>
+            {post.related.map((r) => (
+              <li key={r.id} className={RELATED_SLIDE}>
+                <BlogCard post={r} headingLevel={3} />
+              </li>
+            ))}
+          </RelatedSlider>
         )}
       </article>
     </>

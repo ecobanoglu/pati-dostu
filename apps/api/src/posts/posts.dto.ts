@@ -66,7 +66,7 @@ const postDetailSchema = postCardSchema
     tags: z.array(named),
     sourceUrl: z.string().nullable(),
     coverCredit: photoCreditSchema.nullable(),
-    /** İlgili yazılar (aynı tür, aynı kategori önce; en fazla 3). */
+    /** Benzer içerikler (aynı tür, en fazla 8): önce aynı kategori en yeniden, sonra diğerleri rastgele. */
     related: z.array(postCardSchema),
   })
   .meta({ id: "PostDetail" })

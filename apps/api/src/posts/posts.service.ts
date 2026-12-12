@@ -11,6 +11,9 @@ import type { PostCard, PostDetail, PostPage } from "./posts.dto.js"
 
 type Locale = "tr" | "en"
 
+/** Yazı sayfasının altındaki "benzer içerikler" kaydırmalı listesinde en fazla kaç yazı. */
+const RELATED_LIMIT = 8
+
 /**
  * Yayındaki yazı: durumu "published" ya da zamanı gelmiş "scheduled" (planlı yayın — ayrı bir iş gerekmeden, saati
  * gelince görünür), silinmemiş.
@@ -101,7 +104,10 @@ export class PostsService {
     }
   }
 
-  /** Detay (slug ile): içerik, etiketler, kaynak ve ilgili yazılar (aynı tür; aynı kategori önce). Yoksa 404. */
+  /**
+   * Detay (slug ile): içerik, etiketler, kaynak ve benzer içerikler (aynı türden en fazla 8: önce aynı kategoridekiler
+   * en yeniden eskiye, yetmezse diğerleri rastgele). Yoksa 404.
+   */
   async detail(slug: string, locale: Locale): Promise<PostDetail> {
     const [row] = await this.db
       .select({
@@ -126,8 +132,12 @@ export class PostsService {
         .orderBy(asc(tag.name)),
       this.cardQuery()
         .where(and(visible, eq(post.type, row.type), ne(post.id, row.id)))
-        .orderBy(desc(sameCategory), desc(post.publishedAt))
-        .limit(3),
+        .orderBy(
+          desc(sameCategory),
+          sql`case when ${sameCategory} then ${post.publishedAt} end desc nulls last`,
+          sql`random()`
+        )
+        .limit(RELATED_LIMIT),
     ])
     return {
       ...this.toCard(row, locale),

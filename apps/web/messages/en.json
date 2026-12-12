@@ -1252,7 +1252,10 @@
     "tags": "Tags",
     "ctaTitle": "Ready?",
     "ctaText": "Meet the animals waiting for a home",
-    "related": "Related posts",
+    "related": "Similar posts",
+    "relatedNews": "Similar news",
+    "relatedPrev": "Previous items",
+    "relatedNext": "Next items",
     "otherNews": "Other news",
     "whatsapp": "WhatsApp",
     "x": "X"

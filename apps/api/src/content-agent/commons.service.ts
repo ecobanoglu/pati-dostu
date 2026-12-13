@@ -6,8 +6,8 @@ import { AppException, ErrorCode } from "../common/errors.js"
 import { coverSearchQueries, type ImageInfo, isUsablePhoto, photoCredit } from "./commons-license.js"
 
 const API = "https://commons.wikimedia.org/w/api.php"
-/** Fotoğraf dosyaları yalnız bu sunucudan indirilir. */
-const FILE_HOST = "upload.wikimedia.org"
+/** Fotoğraf dosyaları yalnız bu sunuculardan indirilir; `/photos` da yalnız bunlardaki önizlemeleri döndürür. */
+const FILE_HOSTS: ReadonlySet<string> = new Set(["upload.wikimedia.org", "thumb.wikimedia.org"])
 const USER_AGENT = "AdoptionSiteCms/1.0 (cover photo import)"
 const TIMEOUT_MS = 12_000
 
@@ -29,6 +29,16 @@ const fileName = (title: string) =>
     .replace(/^File:/i, "")
     .replace(/_/g, " ")
     .trim()
+
+/** Adres izinli bir Commons dosya sunucusunda (https) mı; bozuk adreste false. */
+const isFileHost = (url: string) => {
+  try {
+    const { protocol, hostname } = new URL(url)
+    return protocol === "https:" && FILE_HOSTS.has(hostname)
+  } catch {
+    return false
+  }
+}
 
 /** Geçersiz fotoğraf hatası. */
 const invalid = (reason: string) =>
@@ -62,7 +72,7 @@ export class CommonsService {
         const file = fileName(page.title)
         if (seen.has(file)) return []
         seen.add(file)
-        if (!info?.thumburl || exclude.has(file) || !isUsablePhoto(file, info)) return []
+        if (!info?.thumburl || !isFileHost(info.thumburl) || exclude.has(file) || !isUsablePhoto(file, info)) return []
         const { author, license } = photoCredit(file, info)
         return [{ file, previewUrl: info.thumburl, width: info.width, height: info.height, author, license }]
       })
@@ -75,7 +85,7 @@ export class CommonsService {
     const info = page?.imageinfo?.[0]
     const file = fileName(page?.title ?? requested)
     if (!info?.thumburl || !isUsablePhoto(file, info)) throw invalid("license")
-    if (new URL(info.thumburl).host !== FILE_HOST) throw invalid("host")
+    if (!isFileHost(info.thumburl)) throw invalid("host")
     const body = new Uint8Array(await (await this.get(info.thumburl)).arrayBuffer())
     if (body.length === 0 || body.length > MAX_IMAGE_UPLOAD_BYTES) throw invalid("size")
     return { body, credit: photoCredit(file, info) }

@@ -7,7 +7,7 @@
     "studio": "remotion studio",
     "render:mp4": "remotion render HeroStory out/hero.mp4 --codec=h264 --crf=26",
     "render:webm": "remotion render HeroStory out/hero.webm --codec=vp9 --crf=36",
-    "still": "remotion still HeroStory",
+    "still": "remotion still",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json"
   },

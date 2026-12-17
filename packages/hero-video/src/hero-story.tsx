@@ -3,6 +3,7 @@ import { ThreeCanvas } from "@remotion/three"
 import { useLayoutEffect } from "react"
 import { Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion"
 
+import { Stage } from "./stage"
 import { COLORS } from "./theme"
 
 /** Patinin yürüdüğü yolun başı ve sonu (x ekseni). */
@@ -34,26 +35,6 @@ function CameraRig({ second }: { second: number }) {
     camera.lookAt(x, 1.1, 0)
   }, [camera, x, zoom])
   return null
-}
-
-/** Işıklar: yumuşak ortam ışığı ve gölge düşüren güneş. */
-function Lights() {
-  return (
-    <>
-      <hemisphereLight args={[COLORS.white, COLORS.ground, 2]} />
-      <directionalLight
-        position={[-4, 7, 5]}
-        intensity={2.2}
-        castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-radius={6}
-        shadow-camera-left={-7}
-        shadow-camera-right={7}
-        shadow-camera-top={7}
-        shadow-camera-bottom={-7}
-      />
-    </>
-  )
 }
 
 /** Logodaki pati işareti (üç boyutlu): mor taban ve dört turuncu parmak. Deneme sahnesinde köpeğin yerini tutar. */
@@ -143,14 +124,8 @@ export function HeroStory() {
   const second = useCurrentFrame() / fps
   return (
     <ThreeCanvas width={width} height={height} shadows="soft" flat camera={{ fov: 35, position: [0, 3.4, 9.2] }}>
-      <color attach="background" args={[COLORS.smoke]} />
-      <fog attach="fog" args={[COLORS.smoke, 11, 20]} />
+      <Stage />
       <CameraRig second={second} />
-      <Lights />
-      <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[60, 60]} />
-        <meshStandardMaterial color={COLORS.ground} roughness={1} />
-      </mesh>
       <Trail second={second} />
       <House second={second} />
       <Paw second={second} />

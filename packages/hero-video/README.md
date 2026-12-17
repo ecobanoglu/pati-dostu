@@ -9,7 +9,8 @@ Vercel'de ve CI'da video üretilmez (betiklerin adı bilerek `build` değil).
 | Komut | Ne yapar |
 |---|---|
 | `pnpm studio` | Tarayıcıda canlı önizleme; kareler arasında gezilir |
-| `pnpm still out/kare.png --frame=220` | Tek kare (PNG) |
+| `pnpm still HeroStory out/kare.png --frame=220` | Videodan tek kare (PNG) |
+| `pnpm still Models out/model.png --frame=1` | Modelleri inceleme çizelgesi: 0 hepsi, 1 köpek, 2 kedi, 3 insan, 4 telefon ve kart, 5 ev, 6 kalp / mesaj / iz |
 | `pnpm render:mp4` | `out/hero.mp4` (H.264) |
 | `pnpm render:webm` | `out/hero.webm` (VP9) |
 

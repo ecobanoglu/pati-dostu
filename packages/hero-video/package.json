@@ -1,0 +1,33 @@
+{
+  "name": "@pati-dostu/hero-video",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio",
+    "render:mp4": "remotion render HeroStory out/hero.mp4 --codec=h264 --crf=26",
+    "render:webm": "remotion render HeroStory out/hero.webm --codec=vp9 --crf=36",
+    "still": "remotion still HeroStory",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/cli": "4.0.550",
+    "@remotion/three": "4.0.550",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "4.0.550",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@pati-dostu/eslint-config": "workspace:*",
+    "@pati-dostu/tsconfig": "workspace:*",
+    "@types/node": "^24",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "eslint": "^10.15.0",
+    "typescript": "~6.0.3"
+  }
+}

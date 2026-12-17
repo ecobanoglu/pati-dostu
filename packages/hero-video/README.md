@@ -1,0 +1,29 @@
+# Anasayfa hero videosu
+
+Anasayfadaki görsel alanında oynayacak kısa hikâye (köpeğin / kedinin yuva yolculuğu). three.js ile çizilir, Remotion ile
+kare kare videoya dönüştürülür. Bu paketin kodu ve bağımlılıkları siteye **girmez**; siteye yalnız çıkan video eklenir.
+Vercel'de ve CI'da video üretilmez (betiklerin adı bilerek `build` değil).
+
+## Komutlar (bu klasörde)
+
+| Komut | Ne yapar |
+|---|---|
+| `pnpm studio` | Tarayıcıda canlı önizleme; kareler arasında gezilir |
+| `pnpm still out/kare.png --frame=220` | Tek kare (PNG) |
+| `pnpm render:mp4` | `out/hero.mp4` (H.264) |
+| `pnpm render:webm` | `out/hero.webm` (VP9) |
+
+`out/` git dışıdır. Remotion ilk üretimde kendi Chrome'unu indirir; indirmeden bilgisayardakini kullanmak için (PowerShell):
+
+```powershell
+$env:HERO_VIDEO_CHROME = "C:\Program Files\Google\Chrome\Application\chrome.exe"
+```
+
+## Kurallar
+
+- Hareket yalnız kare numarasından hesaplanır (`useCurrentFrame`); `useFrame`, saat ya da `Math.random` kullanılmaz —
+  yoksa kareler her üretimde farklı çıkar.
+- Videoda yazı olmaz; metinler sitede videonun üstünde HTML olarak durur (çoklu dil).
+- Renkler `src/theme.ts`'te; `apps/web/app/globals.css` değişirse orası da güncellenir.
+- Bütün Remotion paketleri aynı sürümde tutulur (`remotion`, `@remotion/cli`, `@remotion/three`).
+- Lisans: Remotion bireyler, en çok 3 çalışanlı şirketler ve kâr amacı gütmeyen kuruluşlar için ücretsizdir.

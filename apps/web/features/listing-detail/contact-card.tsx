@@ -171,7 +171,7 @@ function PhoneBlock({ listingNo, title, contact, viewer, next, compact }: Contac
         </p>
       )}
       {phone && (
-        <div className={cn("grid gap-2.5", compact && "grid-cols-2")}>
+        <div className="grid gap-2.5">
           <a href={`tel:+${digits}`} className={buttonVariants({ variant: "outline-primary" })}>
             <Phone aria-hidden="true" />
             {t("call")}

@@ -1,16 +1,16 @@
 import { getLocale, getTranslations } from "next-intl/server"
 
-import { PdMark } from "@/components/brand/logo"
 import type { Locale } from "@/i18n/routing"
 import { getCities, getSpecies } from "@/lib/dictionary"
 
 import { HeroSearch } from "./hero-search"
+import { HeroVideo } from "./hero-video"
 import { QuickSearch } from "./quick-search"
 
 /**
  * Anasayfa hero'su (tasarım 01, 16): rozet, başlık, açıklama ve arama. Masaüstünde 4 alanlı arama formu ve sağda
- * görsel alanı; mobilde tek arama kutusu + hızlı bağlantı çipleri. Şehir ve tür listeleri önbellekli sözlükten.
- * Görsel alanı şimdilik marka işaretiyle süslenmiş bir yer tutucu (gerçek fotoğraf gelince değişecek).
+ * "yuva yolculuğu" videosu; mobilde tek arama kutusu + hızlı bağlantı çipleri. Şehir ve tür listeleri önbellekli
+ * sözlükten.
  */
 export async function Hero() {
   const locale = (await getLocale()) as Locale
@@ -38,14 +38,7 @@ export async function Hero() {
           </div>
         </div>
 
-        <div
-          aria-hidden="true"
-          className="relative hidden aspect-[8/7] items-center justify-center overflow-hidden rounded-dialog bg-background/60 lg:flex"
-        >
-          <PdMark className="size-56 opacity-90" />
-          <PdMark className="absolute -right-6 -bottom-8 size-40 rotate-12 opacity-15" />
-          <PdMark className="absolute top-8 left-8 size-20 -rotate-12 opacity-20" />
-        </div>
+        <HeroVideo />
       </div>
     </section>
   )

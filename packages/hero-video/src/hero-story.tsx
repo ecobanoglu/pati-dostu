@@ -39,8 +39,8 @@ function CameraRig({ t }: { t: number }) {
   const camera = useThree((state) => state.camera)
   const x = keys(t, [
     [0, 0],
-    [CUES.cardOut, 0.12],
-    [CUES.personStop - 0.3, 0.35],
+    [CUES.cardIn, 0.05],
+    [CUES.cardIn + 1, 0.34],
     [CUES.walk, 0.4],
     [CUES.arrive, 5.75],
   ])

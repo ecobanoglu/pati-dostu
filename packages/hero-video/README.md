@@ -14,6 +14,7 @@ Vercel'de ve CI'da video üretilmez (betiklerin adı bilerek `build` değil).
 | `pnpm render:mp4` | `out/hero.mp4` (H.264) |
 | `pnpm render:webm` | `out/hero.webm` (VP9; denemelerde MP4'ten büyük çıktı, sitede kullanılmıyor) |
 | `pnpm web:about` | Hakkımızda sayfasının görseli (köpek turu, evin önü) → `about-home-v1.webp` |
+| `pnpm web:step1` … `web:step4` | Hakkımızda › "Nasıl çalışır?" sahneleri (kedi turu) → `about-step-{1..4}-v1.webp` |
 | `pnpm web:video`, `pnpm web:start`, `pnpm web:end` | Sitedeki video, kapak (0,4. sn — açılış geçişi bitince) ve evin önündeki kare → `apps/web/public/hero/` |
 
 `out/` git dışıdır. Remotion ilk üretimde kendi Chrome'unu indirir; indirmeden bilgisayardakini kullanmak için (PowerShell):

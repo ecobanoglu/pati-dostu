@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 
+import { SpeechBubble } from "@/components/brand/speech-bubble"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
@@ -34,20 +35,6 @@ type Caption = (typeof CAPTIONS)[number]
 function captionAt(seconds: number): Caption | null {
   const t = seconds % ROUND_SECONDS
   return CAPTIONS.find(({ from, to }) => t >= from && t < to) ?? null
-}
-
-/** Konuşma balonu: kuyruğunun ucu verilen noktada, o noktadan büyüyerek belirir. */
-function SpeechBubble({ caption }: { caption: Caption }) {
-  const t = useTranslations("HomePage")
-  return (
-    <div className="absolute" style={{ left: `${caption.x}%`, top: `${caption.y}%` }}>
-      <div className="absolute bottom-2.5 left-0 -translate-x-1/2">
-        <p className="relative origin-bottom animate-in rounded-2xl bg-background px-4 py-2.5 text-sm font-extrabold whitespace-nowrap text-primary drop-shadow-md duration-300 fade-in zoom-in-50 after:absolute after:-bottom-1.5 after:left-1/2 after:size-4 after:-translate-x-1/2 after:rotate-45 after:rounded-xs after:bg-background motion-reduce:animate-none xl:text-base">
-          {t(caption.key)}
-        </p>
-      </div>
-    </div>
-  )
 }
 
 /** Medya sorgusunu izler; sunucuda ve ilk çizimde `false` (hidrasyon uyuşsun). */
@@ -180,7 +167,11 @@ export function HeroVideo() {
             />
           )}
         </div>
-        {visibleCaption && <SpeechBubble key={visibleCaption.key} caption={visibleCaption} />}
+        {visibleCaption && (
+          <SpeechBubble key={visibleCaption.key} x={visibleCaption.x} y={visibleCaption.y}>
+            {t(visibleCaption.key)}
+          </SpeechBubble>
+        )}
       </div>
       {desktop && !failed && (
         <Button

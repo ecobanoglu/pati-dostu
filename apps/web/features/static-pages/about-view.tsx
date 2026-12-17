@@ -1,4 +1,4 @@
-import { ArrowRight, Check, MessageCircle } from "lucide-react"
+import { ArrowRight, Handshake, Heart, LockKeyhole, MessageCircle, PawPrint } from "lucide-react"
 import type { Metadata } from "next"
 import { getFormatter, getTranslations } from "next-intl/server"
 
@@ -9,8 +9,15 @@ import { getSiteStats } from "@/lib/site-stats"
 import { cn } from "@/lib/utils"
 import { pageAlternates } from "@/lib/seo"
 
-const STEPS = ["post", "review", "message", "home"] as const
-const VALUES = ["free", "welfare", "privacy", "together"] as const
+import { AboutSteps } from "./about-steps"
+
+/** Değerler ve ikonları. */
+const VALUES = [
+  { key: "free", Icon: Heart },
+  { key: "welfare", Icon: PawPrint },
+  { key: "privacy", Icon: LockKeyhole },
+  { key: "together", Icon: Handshake },
+] as const
 
 /** Sayı bandı, üç sayının da en az bu kadar olmasıyla görünür ("0 yuvaya kavuşan dost" yazmasın — karar). */
 const MIN_STAT = 10
@@ -22,9 +29,10 @@ export async function aboutMetadata(): Promise<Metadata> {
 }
 
 /**
- * Hakkımızda (tasarım 06-genel-sayfalar/03, 09): mor şerit; projenin hikâyesi (kullanıcının metni) + hero videosundan bir kare; gerçek sayılar (yuvaya
- * kavuşan dost, aktif ilan, doğrulanmış kurum — saatlik önbellek; sayılar düşükken ya da API'ye ulaşılamazsa bant gizli); "Nasıl
- * çalışır?" 4 adım; "Değerlerimiz"; "Klinik veya barınak mısınız?" (Kurumsal başvuru, Bize yazın).
+ * Hakkımızda (tasarım 06-genel-sayfalar/03, 09): mor şerit; projenin hikâyesi (kullanıcının metni) + hero videosundan
+ * bir kare; gerçek sayılar (yuvaya kavuşan dost, aktif ilan, doğrulanmış kurum — saatlik önbellek; sayılar düşükken ya
+ * da API'ye ulaşılamazsa bant gizli); "Nasıl çalışır?" seçilebilen 4 adım ve sahneleri (`AboutSteps`); "Değerlerimiz";
+ * "Klinik veya barınak mısınız?" (Kurumsal başvuru, Bize yazın).
  */
 export async function AboutView() {
   const [t, format, stats] = await Promise.all([getTranslations("StaticPages.about"), getFormatter(), getSiteStats()])
@@ -71,39 +79,27 @@ export async function AboutView() {
           <h2 id="how-title" className="text-h3 font-extrabold text-heading">
             {t("howTitle")}
           </h2>
-          <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {STEPS.map((step, i) => (
-              <li key={step} className="grid content-start gap-3 rounded-card border border-border bg-background p-5">
-                <span
-                  aria-hidden="true"
-                  className="grid size-10 place-items-center rounded-full bg-primary font-extrabold text-primary-foreground"
-                >
-                  {i + 1}
-                </span>
-                <h3 className="text-lg font-extrabold text-heading">{t(`steps.${step}.title`)}</h3>
-                <p className="text-[15px] leading-6 text-body">{t(`steps.${step}.text`)}</p>
-              </li>
-            ))}
-          </ol>
+          <AboutSteps />
         </section>
 
         <section aria-labelledby="values-title" className="grid gap-5">
           <h2 id="values-title" className="text-h3 font-extrabold text-heading">
             {t("valuesTitle")}
           </h2>
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {VALUES.map((value) => (
-              <li key={value} className="flex gap-3">
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {VALUES.map(({ key, Icon }) => (
+              <li
+                key={key}
+                className="group grid content-start gap-3 rounded-card border border-border bg-background p-5 transition duration-200 hover:shadow-pop motion-safe:hover:-translate-y-1"
+              >
                 <span
                   aria-hidden="true"
-                  className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground"
+                  className="grid size-12 place-items-center rounded-full bg-secondary text-secondary-foreground transition-transform duration-200 motion-safe:group-hover:scale-110 motion-safe:group-hover:-rotate-12"
                 >
-                  <Check className="size-4" strokeWidth={3} />
+                  <Icon className="size-6" />
                 </span>
-                <div className="grid content-start gap-1">
-                  <h3 className="text-base font-extrabold text-heading lg:text-lg">{t(`values.${value}.title`)}</h3>
-                  <p className="text-[15px] leading-6 text-body">{t(`values.${value}.text`)}</p>
-                </div>
+                <h3 className="text-lg font-extrabold text-heading">{t(`values.${key}.title`)}</h3>
+                <p className="text-[15px] leading-6 text-body">{t(`values.${key}.text`)}</p>
               </li>
             ))}
           </ul>

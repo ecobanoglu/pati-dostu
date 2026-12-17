@@ -11,6 +11,10 @@
     "web:video": "remotion render HeroStory ../../apps/web/public/hero/home-journey-v3.mp4 --codec=h264 --crf=28",
     "web:start": "remotion still HeroStory ../../apps/web/public/hero/home-journey-v3-start.webp --image-format=webp --frame=12",
     "web:about": "remotion still HeroStory ../../apps/web/public/hero/about-home-v1.webp --image-format=webp --frame=494",
+    "web:step1": "remotion still HeroStory ../../apps/web/public/hero/about-step-1-v1.webp --image-format=webp --frame=558",
+    "web:step2": "remotion still HeroStory ../../apps/web/public/hero/about-step-2-v1.webp --image-format=webp --frame=720",
+    "web:step3": "remotion still HeroStory ../../apps/web/public/hero/about-step-3-v1.webp --image-format=webp --frame=822",
+    "web:step4": "remotion still HeroStory ../../apps/web/public/hero/about-step-4-v1.webp --image-format=webp --frame=990",
     "web:end": "remotion still HeroStory ../../apps/web/public/hero/home-journey-v3-end.webp --image-format=webp --frame=1004",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json"

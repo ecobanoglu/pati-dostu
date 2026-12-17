@@ -2436,19 +2436,23 @@
       "steps": {
         "post": {
           "title": "İlan ver",
-          "text": "Sahiplendirme, geçici yuva, kayıp veya bulunan dostunuz için ücretsiz ilan açın."
+          "text": "Sahiplendirme, geçici yuva, kayıp veya bulunan dostunuz için ücretsiz ilan açın.",
+          "imageAlt": "Bir telefon kedinin fotoğrafını çekiyor (çizim)"
         },
         "review": {
           "title": "Onay",
-          "text": "Her ilan yayından önce ekibimiz tarafından incelenir; satış ve ücret talebi yasaktır."
+          "text": "Her ilan yayından önce ekibimiz tarafından incelenir; satış ve ücret talebi yasaktır.",
+          "imageAlt": "Kedinin ilan kartında yeşil onay işareti (çizim)"
         },
         "message": {
           "title": "Mesajlaş",
-          "text": "Telefonunuz gizli kalır; sahiplenmek isteyenlerle site içinden konuşursunuz."
+          "text": "Telefonunuz gizli kalır; sahiplenmek isteyenlerle site içinden konuşursunuz.",
+          "imageAlt": "Kedi, kendisine el sallayan bir kadınla tanışıyor (çizim)"
         },
         "home": {
           "title": "Yuva",
-          "text": "Dostunuz yuvasına kavuşunca ilanınızı \"Sahiplendirildi\" olarak işaretleyin."
+          "text": "Dostunuz yuvasına kavuşunca ilanınızı \"Sahiplendirildi\" olarak işaretleyin.",
+          "imageAlt": "Kedi ve sahiplenen kadın yeni evlerinin önünde (çizim)"
         }
       },
       "valuesTitle": "Değerlerimiz",

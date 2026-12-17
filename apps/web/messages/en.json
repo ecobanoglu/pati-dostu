@@ -2436,19 +2436,23 @@
       "steps": {
         "post": {
           "title": "Post a listing",
-          "text": "Create a free listing for adoption, foster care, or a lost or found pet."
+          "text": "Create a free listing for adoption, foster care, or a lost or found pet.",
+          "imageAlt": "A phone taking a photo of a cat (illustration)"
         },
         "review": {
           "title": "Review",
-          "text": "Every listing is reviewed by our team before it goes live; selling and asking for fees is forbidden."
+          "text": "Every listing is reviewed by our team before it goes live; selling and asking for fees is forbidden.",
+          "imageAlt": "A green approval badge on the cat's listing card (illustration)"
         },
         "message": {
           "title": "Message",
-          "text": "Your phone number stays hidden; you talk with adopters on the site."
+          "text": "Your phone number stays hidden; you talk with adopters on the site.",
+          "imageAlt": "The cat meeting a woman who is waving (illustration)"
         },
         "home": {
           "title": "Home",
-          "text": "When your friend finds a home, mark your listing as \"Adopted\"."
+          "text": "When your friend finds a home, mark your listing as \"Adopted\".",
+          "imageAlt": "The cat and the woman who adopted it in front of their home (illustration)"
         }
       },
       "valuesTitle": "Our values",

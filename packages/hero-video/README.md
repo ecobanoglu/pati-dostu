@@ -30,7 +30,7 @@ modeller `src/models/`'te. Video sitede sürekli döner; turlar zemin renginden 
 ## Siteye alma
 
 Dosyalar tarayıcıda bir yıl önbellekte kalır. Video değişince `package.json`'daki `web:*` betiklerinde ve
-`apps/web/features/home/hero-video.tsx › ASSET`'te sürümü artır (`v2` → `v3`), üç betiği çalıştır, eski dosyaları sil.
+`apps/web/features/home/hero-video.tsx › ASSET`'te sürümü artır (`v3` → `v4`), üç betiği çalıştır, eski dosyaları sil.
 `CUES` ya da `VIDEO.seconds` değişirse aynı dosyadaki `CAPTIONS` ve `ROUND_SECONDS` da güncellenir.
 
 ## Kurallar

@@ -21,7 +21,7 @@ async function seek(page: Page, seconds: number) {
 
 test.describe("anasayfa hero videosu", () => {
   test("kendiliğinden oynar, sürekli döner, tıklayınca ve klavyeyle durur", async ({ page }) => {
-    const requested = page.waitForRequest((request) => request.url().endsWith("/hero/home-journey-v2.mp4"))
+    const requested = page.waitForRequest((request) => request.url().endsWith("/hero/home-journey-v3.mp4"))
     await page.goto("/")
     await requested
     // Playwright'ın Chromium'unda (CI) H.264 yok; orada yalnız kapak görseli ve hatasız düşüş denenir.
@@ -38,7 +38,7 @@ test.describe("anasayfa hero videosu", () => {
     const play = page.getByRole("button", { name: "Animasyonu oynat" })
     await expect.poll(paused).toBe(false)
     await seek(page, 4.5)
-    await expect(page.getByText("İlanını oluştur", { exact: true })).toBeVisible()
+    await expect(page.getByText("İlanımı oluştur", { exact: true })).toBeVisible()
 
     // Sonuna gelince baştan sürer.
     await seek(page, 33.8)
@@ -56,7 +56,7 @@ test.describe("anasayfa hero videosu", () => {
 
     // Düğme yalnız klavyeyle gelince görünür.
     await expect(play).toHaveCSS("opacity", "0")
-    await page.getByRole("button", { name: "Ara", exact: true }).focus()
+    await page.getByRole("link", { name: "Ankara sahiplendirme" }).focus()
     await page.keyboard.press("Tab")
     await expect(play).toBeFocused()
     await expect(play).toHaveCSS("opacity", "1")
@@ -79,10 +79,10 @@ test.describe("anasayfa hero videosu", () => {
     const play = page.getByRole("button", { name: "Animasyonu oynat" })
     await expect(page.getByText("Yuvasını buldu!", { exact: true })).toBeVisible()
     await page.waitForTimeout(1500)
-    expect(files).toEqual(["home-journey-v2-end.webp"])
+    expect(files).toEqual(["home-journey-v3-end.webp"])
     await play.focus()
     await page.keyboard.press("Enter")
-    await expect.poll(() => files).toContain("home-journey-v2.mp4")
+    await expect.poll(() => files).toContain("home-journey-v3.mp4")
   })
 
   test("mobilde görünmez ve hiçbir dosyası inmez", async ({ page }) => {

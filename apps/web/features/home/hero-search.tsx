@@ -15,7 +15,8 @@ const AGES = ["puppy", "young", "adult", "senior"] as const
 
 /**
  * Arama çubuğunun tek bölümü: solda ikon, üstte küçük etiket, altında çerçevesiz açılır liste. Liste bölümün tamamını
- * kaplar, yani etikete ya da ikona tıklamak da listeyi açar. Dar masaüstünde ikon gizlenir.
+ * kaplar, yani etikete ya da ikona tıklamak da listeyi açar. Zemini beyaz kalmalı: tarayıcı açılan listeyi de bu renkle
+ * çizer. Dar masaüstünde ikon gizlenir.
  */
 function Segment({
   label,
@@ -32,14 +33,14 @@ function Segment({
 }) {
   const id = useId()
   return (
-    <div className="relative min-w-0 flex-1">
+    <div className="group relative min-w-0 flex-1">
       <Icon
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-3 size-5.5 -translate-y-1/2 text-primary max-xl:hidden"
+        className="pointer-events-none absolute z-10 top-1/2 left-3 size-5.5 -translate-y-1/2 text-primary max-xl:hidden"
       />
       <label
         htmlFor={id}
-        className="pointer-events-none absolute top-2 left-2 text-[13px] font-extrabold text-heading xl:left-11"
+        className="pointer-events-none absolute z-10 top-2 left-2 text-[13px] font-extrabold text-heading xl:left-11"
       >
         {label}
       </label>
@@ -47,7 +48,7 @@ function Segment({
         id={id}
         name={name}
         defaultValue=""
-        className="h-15 w-full cursor-pointer appearance-none truncate rounded-lg bg-transparent pt-6 pr-5.5 pb-1.5 pl-2 text-[15px] text-body hover:bg-smoke/60 focus-visible:outline-2 focus-visible:outline-ring xl:pl-11"
+        className="h-15 w-full cursor-pointer appearance-none truncate rounded-lg bg-background pt-6 pr-5.5 pb-1.5 pl-2 text-[15px] text-body focus-visible:outline-2 focus-visible:outline-ring xl:pl-11"
       >
         <option value="">{emptyLabel}</option>
         {options.map((option) => (
@@ -56,7 +57,10 @@ function Segment({
           </option>
         ))}
       </select>
-      <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-1 bottom-2.5 size-4 text-body" />
+      <ChevronDown
+        aria-hidden="true"
+        className="pointer-events-none absolute z-10 right-1 bottom-2.5 size-4 text-body group-hover:text-primary"
+      />
     </div>
   )
 }

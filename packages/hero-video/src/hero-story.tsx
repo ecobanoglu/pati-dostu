@@ -6,7 +6,7 @@ import { AbsoluteFill, Easing, useCurrentFrame, useVideoConfig } from "remotion"
 import { House } from "./models/house"
 import { Person } from "./models/person"
 import { Pet, type Species } from "./models/pet"
-import { ApprovalStamp, Heart, ListingCard, MessageBubble, PawPrint, Phone } from "./models/props"
+import { ApprovalStamp, Heart, ListingCard, PawPrint, Phone } from "./models/props"
 import { Stage } from "./stage"
 import { COLORS, ROUNDS, VIDEO } from "./theme"
 import { blinkAt, CUES, keys, mix, pop, popInOut, ramp, stridePhase } from "./timeline"
@@ -261,16 +261,13 @@ function Adopter({ t, species }: SceneProps) {
   )
 }
 
-/** Tanışmada yükselen mesaj balonları ve kalp; eve varınca beliren ve son karede kalan kalpler. */
+/** Tanışmada yükselen kalpler (konuşma balonu sitede HTML); eve varınca beliren ve son karede kalan kalpler. */
 function Feelings({ t }: { t: number }) {
   const leave = CUES.walk + 0.2
   const rise = (start: number) => (t - start) * 0.1
   const beat = 1 + Math.sin(t * 7) * 0.04
   return (
     <>
-      <group position={[0.62, 2.15 + rise(CUES.message), 0.2]} scale={popInOut(t, CUES.message, leave) * 0.72}>
-        <MessageBubble color={COLORS.purple} />
-      </group>
       <group
         position={[-0.95, 1.72 + rise(CUES.heart), 0.2]}
         rotation={[0, 0.15, 0.12]}

@@ -10,27 +10,44 @@ import { cn } from "@/lib/utils"
  * Dosyalar `packages/hero-video`'dan üretilir (`pnpm web:video`, `web:start`, `web:end`). Adres bir yıl önbellekte
  * kaldığı için (next.config.ts) video değişince sürüm numarası artırılmalı.
  */
-const ASSET = "/hero/home-journey-v2"
+const ASSET = "/hero/home-journey-v3"
 const EMPTY_IMAGE = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
 
 /** Bir turun süresi (köpek, sonra kedi) — `packages/hero-video/src/theme.ts › VIDEO.seconds`. */
 const ROUND_SECONDS = 17
 /** İlk oynatma buradan başlar: kapak görseli de bu kare, böylece videoya geçiş fark edilmez (öncesi açılış geçişi). */
 const FIRST_SECOND = 0.4
-/** Sahne metinleri ve görünür oldukları saniyeler; anlar `packages/hero-video/src/timeline.ts › CUES` ile aynı. */
+/**
+ * Konuşma balonları: göründükleri saniyeler (`packages/hero-video/src/timeline.ts › CUES` ile aynı) ve kuyruğun ucunun
+ * yeri — konuşanın başının hemen üstü, video alanının yüzdesi olarak. Kamera değişirse yerler de güncellenmeli.
+ */
 const CAPTIONS = [
-  { key: "heroStepPhoto", from: 0.4, to: 3.1 },
-  { key: "heroStepListing", from: 3.3, to: 6.2 },
-  { key: "heroStepApproved", from: 6.5, to: 8.2 },
-  { key: "heroStepMeet", from: 9, to: 11.4 },
-  { key: "heroStepHome", from: 14.4, to: ROUND_SECONDS - 0.4 },
+  { key: "heroStepPhoto", from: 0.4, to: 3.1, x: 32, y: 34 },
+  { key: "heroStepListing", from: 3.8, to: 6.2, x: 26, y: 37 },
+  { key: "heroStepApproved", from: 6.6, to: 8.2, x: 26, y: 35 },
+  { key: "heroStepMeet", from: 9.7, to: 11.4, x: 67, y: 28 },
+  { key: "heroStepHome", from: 14.5, to: ROUND_SECONDS - 0.4, x: 29, y: 41 },
 ] as const
-type CaptionKey = (typeof CAPTIONS)[number]["key"]
+type Caption = (typeof CAPTIONS)[number]
 
 /** Videonun verilen anında gösterilecek metin; sahne aralarında yok. */
-function captionAt(seconds: number): CaptionKey | null {
+function captionAt(seconds: number): Caption | null {
   const t = seconds % ROUND_SECONDS
-  return CAPTIONS.find(({ from, to }) => t >= from && t < to)?.key ?? null
+  return CAPTIONS.find(({ from, to }) => t >= from && t < to) ?? null
+}
+
+/** Konuşma balonu: kuyruğunun ucu verilen noktada, o noktadan büyüyerek belirir. */
+function SpeechBubble({ caption }: { caption: Caption }) {
+  const t = useTranslations("HomePage")
+  return (
+    <div className="absolute" style={{ left: `${caption.x}%`, top: `${caption.y}%` }}>
+      <div className="absolute bottom-2.5 left-0 -translate-x-1/2">
+        <p className="relative origin-bottom animate-in rounded-2xl bg-background px-4 py-2.5 text-sm font-extrabold whitespace-nowrap text-primary drop-shadow-md duration-300 fade-in zoom-in-50 after:absolute after:-bottom-1.5 after:left-1/2 after:size-4 after:-translate-x-1/2 after:rotate-45 after:rounded-xs after:bg-background motion-reduce:animate-none xl:text-base">
+          {t(caption.key)}
+        </p>
+      </div>
+    </div>
+  )
 }
 
 /** Medya sorgusunu izler; sunucuda ve ilk çizimde `false` (hidrasyon uyuşsun). */
@@ -68,7 +85,7 @@ function whenPageIsIdle(callback: () => void): () => void {
 /**
  * Anasayfa görsel alanı: "Bir dostun yuva yolculuğu" videosu (sessiz, sürekli döner; yalnız masaüstünde görünür). Önce
  * küçük bir görsel çizilir; video sayfa yüklendikten sonra ve alan ekrandayken iner, ekrandan çıkınca durur. "Hareketi
- * azalt" ya da veri tasarrufu açıksa kendiliğinden başlamaz. Metinler videoya gömülü değil, üstünde HTML.
+ * azalt" ya da veri tasarrufu açıksa kendiliğinden başlamaz. Konuşma balonları videoya gömülü değil, üstünde HTML.
  * Görünen oynatma düğmesi yok (karar); durdurulabilmesi için (WCAG 2.2.2) videoya tıklamak duraklatır / sürdürür ve
  * klavyeyle gelindiğinde aynı işi yapan düğme belirir.
  */
@@ -81,7 +98,7 @@ export function HeroVideo() {
   const [failed, setFailed] = useState(false)
   const [started, setStarted] = useState(false)
   const [playing, setPlaying] = useState(false)
-  const [caption, setCaption] = useState<CaptionKey | null>(null)
+  const [caption, setCaption] = useState<Caption | null>(null)
   const desktop = useMediaQuery("(min-width: 1024px)")
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)")
 
@@ -124,7 +141,7 @@ export function HeroVideo() {
     else void element.play().catch(() => {})
   }
 
-  const visibleCaption = started ? caption : reducedMotion ? "heroStepHome" : null
+  const visibleCaption = started ? caption : reducedMotion ? CAPTIONS[4] : null
 
   return (
     <div ref={box} className="relative hidden aspect-[8/7] overflow-hidden rounded-dialog lg:block">
@@ -163,14 +180,7 @@ export function HeroVideo() {
             />
           )}
         </div>
-        {visibleCaption && (
-          <span
-            key={visibleCaption}
-            className="absolute top-5 left-5 rounded-full bg-background px-4 py-2 font-extrabold text-primary shadow-sm animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none"
-          >
-            {t(visibleCaption)}
-          </span>
-        )}
+        {visibleCaption && <SpeechBubble key={visibleCaption.key} caption={visibleCaption} />}
       </div>
       {desktop && !failed && (
         <Button

@@ -1,5 +1,11 @@
-/** Video ölçüleri: hero görsel alanının oranı (8:7), ekranda yaklaşık 560 px — iki kat yoğunlukta net görünür. */
-export const VIDEO = { width: 1120, height: 980, fps: 30, seconds: 16 } as const
+/**
+ * Video ölçüleri: hero görsel alanının oranı (8:7), ekranda yaklaşık 560 px — iki kat yoğunlukta net görünür.
+ * `seconds` bir turun süresi.
+ */
+export const VIDEO = { width: 1120, height: 980, fps: 30, seconds: 17 } as const
+
+/** Turlar sırayla oynar; her turun kahramanı. */
+export const ROUNDS = ["dog", "cat"] as const
 
 /** Marka renkleri — `apps/web/app/globals.css` ile aynı tutulur (video CSS değişkenlerini okuyamaz). */
 export const COLORS = {

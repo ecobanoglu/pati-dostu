@@ -20,6 +20,12 @@ Vercel'de ve CI'da video üretilmez (betiklerin adı bilerek `build` değil).
 $env:HERO_VIDEO_CHROME = "C:\Program Files\Google\Chrome\Application\chrome.exe"
 ```
 
+## Hikâye
+
+"Bir dostun yuva yolculuğu": fotoğraf → ilan → onay → tanışma → yuva. Bir tur 17 saniye; ilk turda köpek, ikincisinde
+kedi (`src/theme.ts › ROUNDS`). Sahnelerin anları `src/timeline.ts › CUES`'ta, hareketler `src/hero-story.tsx`'te,
+modeller `src/models/`'te. Video son karede (evin önü) durur.
+
 ## Kurallar
 
 - Hareket yalnız kare numarasından hesaplanır (`useCurrentFrame`); `useFrame`, saat ya da `Math.random` kullanılmaz —

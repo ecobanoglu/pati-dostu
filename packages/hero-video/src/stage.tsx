@@ -1,21 +1,33 @@
+import { useMemo } from "react"
+import { Object3D } from "three"
+
 import { COLORS } from "./theme"
 
-/** Işıklar: yumuşak ortam ışığı ve gölge düşüren güneş. */
+/** Gölge alanının ortası (x): hikâyenin başladığı yerle evin ortası. */
+const CENTER = 3
+
+/**
+ * Işıklar: yumuşak ortam ışığı ve gölge düşüren güneş. Güneş kamerayı izlemez, bütün yolu birden kapsar — izleseydi
+ * gölge kenarları yürüyüş boyunca titrerdi.
+ */
 function Lights() {
+  const target = useMemo(() => new Object3D(), [])
   return (
     <>
       <hemisphereLight args={[COLORS.white, COLORS.ground, 2]} />
+      <primitive object={target} position={[CENTER, 0, 0]} />
       <directionalLight
-        position={[-4, 7, 5]}
+        target={target}
+        position={[CENTER - 4, 7, 5]}
         intensity={2.2}
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[4096, 4096]}
         shadow-radius={6}
         shadow-normalBias={0.04}
-        shadow-camera-left={-7}
-        shadow-camera-right={7}
-        shadow-camera-top={7}
-        shadow-camera-bottom={-7}
+        shadow-camera-left={-9}
+        shadow-camera-right={9}
+        shadow-camera-top={9}
+        shadow-camera-bottom={-9}
       />
     </>
   )

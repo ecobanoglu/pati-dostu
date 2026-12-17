@@ -26,6 +26,7 @@ import { ContactCard, ContactCardCompact, type ContactProps } from "./contact-ca
 import { Gallery } from "./gallery"
 import { Comments, type CommentPage } from "./comments"
 import { ListingDescription } from "./listing-description"
+import { ListingShare } from "./listing-share"
 import { FeaturesTable, FeatureTiles, SafeAdoptionNote } from "./listing-features"
 import { MobileActionBar, MobileTopBar } from "./mobile-bars"
 import { SimilarListingsAside, SimilarListingsStrip } from "./similar-listings"
@@ -289,6 +290,11 @@ export async function ListingDetailView({ params }: { params: Promise<{ species?
                   <ListingDescription text={listing.description} />
                 </section>
               )}
+              {!preview && (
+                <div className="lg:hidden">
+                  <ListingShare listingNo={listing.listingNo} title={title} type={listing.type} />
+                </div>
+              )}
               {comments && (
                 <Comments
                   listingNo={listing.listingNo}
@@ -332,6 +338,7 @@ export async function ListingDetailView({ params }: { params: Promise<{ species?
           {/* Sağ sütun: ilan sahibi + benzer ilanlar */}
           <div className="hidden gap-6 lg:grid">
             <ContactCard {...contact} />
+            {!preview && <ListingShare listingNo={listing.listingNo} title={title} type={listing.type} />}
             <SimilarListingsAside items={similar} />
           </div>
         </div>

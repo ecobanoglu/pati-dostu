@@ -14,7 +14,6 @@ import { cn } from "@/lib/utils"
 
 import { FavoriteButton } from "@/components/listing/favorite-button"
 import { ReportButton } from "@/components/dialog/report-dialog"
-import { ShareDialog } from "@/components/listing/share-dialog"
 
 export type ContactProps = {
   listingNo: number
@@ -206,7 +205,7 @@ export function PrimaryAction({ listingId, listingNo, viewer, className }: Conta
   )
 }
 
-/** Masaüstü ilan sahibi kartı (tasarım 03, sağ sütun): sahip, telefon, mesaj, favori, paylaş ve şikâyet. */
+/** Masaüstü ilan sahibi kartı (tasarım 03, sağ sütun): sahip, telefon, mesaj, favori ve şikâyet. */
 export function ContactCard(props: ContactProps) {
   return (
     <section aria-labelledby="owner-name" className="grid gap-4 rounded-card border border-border p-5">
@@ -216,19 +215,9 @@ export function ContactCard(props: ContactProps) {
       <OwnerHeading owner={props.owner} size="lg" />
       <PhoneBlock {...props} />
       <PrimaryAction {...props} />
-      <div
-        className={cn(
-          "grid gap-2",
-          [props.canFavorite, props.viewer !== "owner"].filter(Boolean).length === 2
-            ? "grid-cols-3"
-            : props.canFavorite || props.viewer !== "owner"
-              ? "grid-cols-2"
-              : undefined
-        )}
-      >
-        {props.canFavorite && <FavoriteButton listingNo={props.listingNo} title={props.title} variant="full" />}
-        <ShareDialog listingNo={props.listingNo} title={props.title} type={props.type} variant="full" />
-        {props.viewer !== "owner" && (
+      {props.viewer !== "owner" && (
+        <div className={cn("grid gap-2", props.canFavorite && "grid-cols-2")}>
+          {props.canFavorite && <FavoriteButton listingNo={props.listingNo} title={props.title} variant="full" />}
           <ReportButton
             target="listing"
             id={String(props.listingNo)}
@@ -237,8 +226,8 @@ export function ContactCard(props: ContactProps) {
             signedIn={props.viewer !== "guest"}
             next={props.next}
           />
-        )}
-      </div>
+        </div>
+      )}
     </section>
   )
 }

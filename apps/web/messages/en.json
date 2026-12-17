@@ -501,7 +501,19 @@
       "senior": "Senior"
     }
   },
+  "Share": {
+    "title": "Share",
+    "facebook": "Facebook",
+    "facebookLabel": "Share on Facebook",
+    "x": "X",
+    "xLabel": "Share on X",
+    "whatsapp": "WhatsApp",
+    "whatsappLabel": "Share on WhatsApp",
+    "copyLink": "Copy link",
+    "copied": "Link copied"
+  },
   "ShareDialog": {
+    "openInstagram": "Share on Instagram",
     "title": "Share image",
     "open": "Share",
     "close": "Close",
@@ -1250,10 +1262,6 @@
     "suggestTitle": "Suggest news",
     "suggestText": "Send campaigns or events in your area to <email></email>.",
     "toc": "Contents",
-    "share": "Share",
-    "copyLink": "Copy link",
-    "copied": "Link copied",
-    "shareOnX": "Share on X",
     "tags": "Tags",
     "ctaTitle": "Ready?",
     "ctaText": "Meet the animals waiting for a home",
@@ -1261,9 +1269,7 @@
     "relatedNews": "Similar news",
     "relatedPrev": "Previous items",
     "relatedNext": "Next items",
-    "otherNews": "Other news",
-    "whatsapp": "WhatsApp",
-    "x": "X"
+    "otherNews": "Other news"
   },
   "Admin": {
     "badge": "Admin",

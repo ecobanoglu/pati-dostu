@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { getFormatter, getLocale, getTranslations } from "next-intl/server"
 
+import { ShareBox } from "@/components/share/share-box"
 import { PdMark } from "@/components/brand/logo"
 import { extractToc, TiptapContent } from "@/components/content/tiptap"
 import { ViewTracker } from "@/components/tracking/view-tracker"
@@ -15,7 +16,6 @@ import { breadcrumbLd, publisherLd } from "@/lib/structured-data"
 
 import { BlogCard, CategoryBadge, PostCover, postHref, RegionLabel } from "./post-cards"
 import { RELATED_SLIDE, RelatedSlider } from "./related-slider"
-import { ShareBox } from "./share-box"
 import { TableOfContents } from "./table-of-contents"
 
 type PostType = "blog" | "news"
@@ -281,7 +281,7 @@ export async function PostDetailView({ type, params }: { type: PostType; params:
             )}
             {isBlog ? (
               <>
-                <ShareBox title={post.title} />
+                <ShareBox text={post.title} />
                 <Link
                   href="/listings"
                   className="group grid gap-1 rounded-card bg-primary px-5 py-4 text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -322,7 +322,7 @@ export async function PostDetailView({ type, params }: { type: PostType; params:
                     </ul>
                   </section>
                 )}
-                <ShareBox title={post.title} />
+                <ShareBox text={post.title} />
               </>
             )}
           </aside>

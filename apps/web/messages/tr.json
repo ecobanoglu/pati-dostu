@@ -501,7 +501,19 @@
       "senior": "Yaşlı"
     }
   },
+  "Share": {
+    "title": "Paylaş",
+    "facebook": "Facebook",
+    "facebookLabel": "Facebook'ta paylaş",
+    "x": "X",
+    "xLabel": "X'te paylaş",
+    "whatsapp": "WhatsApp",
+    "whatsappLabel": "WhatsApp'ta paylaş",
+    "copyLink": "Bağlantıyı kopyala",
+    "copied": "Bağlantı kopyalandı"
+  },
   "ShareDialog": {
+    "openInstagram": "Instagram'da paylaş",
     "title": "Paylaşım görseli",
     "open": "Paylaş",
     "close": "Kapat",
@@ -1250,10 +1262,6 @@
     "suggestTitle": "Haber önerin",
     "suggestText": "Bölgenizdeki kampanya veya etkinlikleri <email></email> adresine iletin.",
     "toc": "İçindekiler",
-    "share": "Paylaş",
-    "copyLink": "Bağlantıyı kopyala",
-    "copied": "Bağlantı kopyalandı",
-    "shareOnX": "X'te paylaş",
     "tags": "Etiketler",
     "ctaTitle": "Hazır mısınız?",
     "ctaText": "Yuva bekleyen dostları görün",
@@ -1261,9 +1269,7 @@
     "relatedNews": "Benzer haberler",
     "relatedPrev": "Önceki içerikler",
     "relatedNext": "Sonraki içerikler",
-    "otherNews": "Diğer haberler",
-    "whatsapp": "WhatsApp",
-    "x": "X"
+    "otherNews": "Diğer haberler"
   },
   "Admin": {
     "badge": "Admin",

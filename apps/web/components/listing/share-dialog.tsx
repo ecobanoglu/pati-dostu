@@ -23,10 +23,10 @@ type Props = {
   /** İlan türü: kayıp/bulunanda "Afiş" varsayılan seçilir. */
   type: string
   /**
-   * full: çerçeveli "Paylaş" butonu (detay kartı) · icon: mobil üst çubuktaki ikon · image: "Paylaşım görseli"
+   * instagram: "Instagram'da paylaş" butonu (detaydaki paylaş kutusu) · icon: mobil üst çubuktaki ikon · image: "Paylaşım görseli"
    * butonu (İlanlarım).
    */
-  variant: "full" | "icon" | "image"
+  variant: "instagram" | "icon" | "image"
   /**
    * İlanın adresi (`listingHref`). Verilirse bağlantı kopyala / WhatsApp / X ilanın adresini paylaşır;
    * verilmezse bulunulan sayfanın adresi (ilan detayı) kullanılır.
@@ -138,10 +138,10 @@ export function ShareDialog({ listingNo, title, type, variant, href }: Props) {
 
   return (
     <>
-      {variant === "full" ? (
-        <Button variant="outline" size="sm" onClick={show}>
-          <Share2 aria-hidden="true" />
-          {t("open")}
+      {variant === "instagram" ? (
+        <Button variant="outline-primary" onClick={show} className="w-full">
+          <ImageIcon aria-hidden="true" />
+          {t("openInstagram")}
         </Button>
       ) : variant === "image" ? (
         <Button variant="outline" size="sm" onClick={show}>

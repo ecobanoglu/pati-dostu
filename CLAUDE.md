@@ -54,7 +54,7 @@ Bir özelliğe başlamadan önce: taslaktaki ilgili sayfa bölümünü, API sat�
 - **Telefon numarası varsayılan gizli** (`showPhone`); açılırsa profildeki ya da ilana özel numara (`listing.contactPhone`, yalnız `showPhone` açıkken saklanır) gösterilir; iletişim site içi mesajlaşmayla. Paylaşım görsellerinde telefon asla yer almaz.
 - **İçerik filtresi:** yorum, topluluk konusu/cevabı ve iletişim formu admin onayı beklemez; `ModerationService` (kalıp kuralları: telefon, e-posta, URL, IBAN, fiyat ifadesi, tekrar + yasaklı kelimeler) eşleşirse içerik **kaydedilmez** ve kullanıcıya nedeni gösterilir, eşleşmezse anında yayınlanır. "Admin'e düşür" seçeneği yoktur. Engellenen metin saklanmaz.
 - **Satış yasak:** ücret, kapora veya satış içeren ilan yayınlanmaz.
-- **Yaş grupları:** Yavru (0–6 ay), Genç (6 ay–2 yaş), Yetişkin (2–7 yaş), Yaşlı (7+). İlanın ayrı bir başlık alanı vardır. Kayıp/bulunan ilanında tarih otomatik, son görülme konumu alanları var.
+- **Yaş grupları:** Yavru (0–6 ay), Genç (6 ay–2 yaş), Yetişkin (2–7 yaş), Yaşlı (7+), Bilinmiyor (filtrelerde yok). Boyut isteğe bağlı. İlanın ayrı bir başlık alanı vardır. Kayıp/bulunan ilanında tarih otomatik, son görülme konumu alanları var.
 - **Kurumsal başvuru belgesizdir** (vergi/kütük no, adres, konum, hizmetler, çalışma saatleri); admin onayıyla rol `clinic` / `shelter` olur.
 - **Çalışma saatleri:** `org_hours` (gün başına birden çok aralık), `organization.is24h`, `org_closures` (özel günler); "şu an açık" Europe/Istanbul saatine göre.
 - **Kampanyalar** kodlanır ama `campaigns` özellik bayrağı v1.1'e kadar kapalı (menü, profil kutusu, randevu formundaki seçim gizli).

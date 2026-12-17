@@ -239,7 +239,7 @@ export function ListingForm({
   const completed = useMemo<Record<SectionKey, boolean>>(
     () => ({
       type: Boolean(values.type),
-      animal: values.title.trim().length >= TITLE_MIN && Boolean(values.speciesId && values.ageGroup && values.size),
+      animal: values.title.trim().length >= TITLE_MIN && Boolean(values.speciesId && values.ageGroup),
       location: Boolean(values.cityId && values.districtId),
       photos: values.images.length > 0,
       description: values.description.trim().length >= DESCRIPTION_MIN,
@@ -443,7 +443,7 @@ export function ListingForm({
                 {(c) => (
                   <Select {...c} {...register("ageGroup")}>
                     <option value="">{t("select")}</option>
-                    {(["puppy", "young", "adult", "senior"] as const).map((a) => (
+                    {(["puppy", "young", "adult", "senior", "unknown"] as const).map((a) => (
                       <option key={a} value={a}>
                         {tl(`ageGroup.${a}`)}
                       </option>
@@ -462,7 +462,7 @@ export function ListingForm({
                   </Select>
                 )}
               </Field>
-              <Field id="size" label={t("size")} required error={fieldError("size")}>
+              <Field id="size" label={t("size")} error={fieldError("size")}>
                 {(c) => (
                   <Select {...c} {...register("size")}>
                     <option value="">{t("select")}</option>

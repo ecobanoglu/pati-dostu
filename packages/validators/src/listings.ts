@@ -8,7 +8,8 @@ import { MAX_LISTING_IMAGES } from "./uploads.js"
 
 export const listingTypes = ["adoption", "foster", "lost", "found"] as const
 export const genders = ["unknown", "male", "female"] as const
-export const ageGroups = ["puppy", "young", "adult", "senior"] as const
+/** `unknown` = "Bilinmiyor" (sokakta bulunan hayvan…); seçilmemiş yaş ise null — onaya gönderirken hata. */
+export const ageGroups = ["puppy", "young", "adult", "senior", "unknown"] as const
 export const sizes = ["small", "medium", "large"] as const
 export const listingSources = ["foster_home", "street", "shelter", "clinic"] as const
 export const listingStatuses = [
@@ -76,7 +77,7 @@ const fields = {
   name: optionalText(40, C.NAME_TOO_LONG),
   gender: z.enum(genders).default("unknown"),
   ageGroup: z.enum(ageGroups, C.REQUIRED),
-  size: z.enum(sizes, C.REQUIRED),
+  size: z.enum(sizes).nullable().optional(),
   vaccinated: z.boolean().default(false),
   neutered: z.boolean().default(false),
   microchipped: z.boolean().default(false),
@@ -142,7 +143,7 @@ export const draftListingSchema = z
     name: fields.name,
     gender: fields.gender,
     ageGroup: fields.ageGroup.nullable().optional(),
-    size: fields.size.nullable().optional(),
+    size: fields.size,
     vaccinated: fields.vaccinated,
     neutered: fields.neutered,
     microchipped: fields.microchipped,

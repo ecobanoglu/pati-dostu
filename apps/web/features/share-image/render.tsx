@@ -15,7 +15,7 @@ import { SHARE_FORMATS, type ShareFormat, type ShareTemplate } from "@/lib/share
 import { BRAND, type ShareData, ShareImage } from "./templates"
 
 /** "Melez / Bilinmiyor" ırkı görselde yazılmaz (bilgi vermez). */
-const MIXED_BREED_SLUG = "melez-bilinmiyor"
+const MIXED_BREED_SLUG = "melez"
 
 type Font = { name: string; data: Buffer; weight: 400 | 800; style: "normal" }
 let fontsPromise: Promise<Font[]> | null = null
@@ -81,22 +81,18 @@ async function buildData(
     getTranslations({ locale, namespace: "Listing" }),
   ])
   const upper = (s: string) => s.toLocaleUpperCase(locale)
-  const age = listing.ageGroup ? t(`ageShort.${listing.ageGroup}`) : null
+  const age = listing.ageGroup && listing.ageGroup !== "unknown" ? t(`ageShort.${listing.ageGroup}`) : null
   const breed = listing.breed && listing.breed.slug !== MIXED_BREED_SLUG ? listing.breed.name : null
   const place = listing.district ?? listing.city?.name ?? null
   const gender = listing.gender === "unknown" ? null : tl(`gender.${listing.gender}`)
   const statusText = t(`status.${listing.type}`)
 
+  // QR kısa adresi taşır (asıl adrese 308): kısa metin = iri kareler, küçük basımda da okunur.
   const shortPath = getPathname({
     href: { pathname: "/listing-link/[slug]", params: { slug: `PD-${listing.listingNo}` } },
     locale,
   })
-  const fullPath = getPathname({
-    href: { pathname: "/listing-link/[slug]", params: { slug: `${listing.slug}-${listing.listingNo}` } },
-    locale,
-  })
-  const host = new URL(origin).host.replace(/^www\./, "")
-  const qrSvg = await QRCode.toString(`${origin}${fullPath}`, { type: "svg", margin: 0, color: { dark: BRAND.ink } })
+  const qrSvg = await QRCode.toString(`${origin}${shortPath}`, { type: "svg", margin: 0, color: { dark: BRAND.ink } })
 
   const lostOrFound = listing.type === "lost" || listing.type === "found"
   const date = new Date(listing.publishedAt ?? listing.createdAt)
@@ -116,7 +112,6 @@ async function buildData(
     badge: upper(statusText),
     status: [statusText, place].filter(Boolean).join(" · "),
     tagline: t(`tagline.${listing.type}`),
-    cta: t(`cta.${listing.type}`),
     breedLine: [
       breed ? `${breed} ${listing.species?.name.toLocaleLowerCase(locale) ?? ""}`.trim() : listing.species?.name,
       age,
@@ -136,8 +131,7 @@ async function buildData(
     // Orijinal JPEG: sayfadaki 1080 px kopya WebP, Satori onu okuyamaz.
     photo: await photoDataUrl(listing.images[0]?.originalUrl),
     qr: `data:image/svg+xml;base64,${Buffer.from(qrSvg).toString("base64")}`,
-    link: `${host}${shortPath}`,
-    host,
+    no: `PD-${listing.listingNo}`,
     logo: logoDataUrl("light"),
     logoDark: logoDataUrl("dark"),
   }

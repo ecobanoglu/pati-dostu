@@ -197,13 +197,13 @@ Sayfalar üç route grubunda toplanır: herkese açık `(public)`, giriş gerekt
 - **Hayvan türü:** Kedi, Köpek, Kuş, Tavşan
 - **Irk:** Seçilen türe göre listelenir (seed verisi), "Melez / Bilinmiyor" seçeneğiyle
 - **Ad:** Bulunan hayvan ilanlarında isteğe bağlı
-- **Yaş grubu:** Yavru (0–6 aylık), Genç (6 aylık – 2 yaş), Yetişkin (2–7 yaş), Yaşlı (7 yaş ve üzeri)
+- **Yaş grubu:** Yavru (0–6 aylık), Genç (6 aylık – 2 yaş), Yetişkin (2–7 yaş), Yaşlı (7 yaş ve üzeri), Bilinmiyor
 - **Cinsiyet:** Belirtilmemiş, Erkek, Dişi
 - **Şehir, İlçe, Açıklama**
 - **Son görüldüğü / bulunduğu konum (yalnız Kayıp ve Bulunan):** Mahalle veya adres tarifi + haritada işaret (isteğe bağlı)
 - **Fotoğraflar:** En fazla 5 adet
 - **Özellikler (çoklu seçim):** Aşılı, Kısır, Mikroçipli (seçiliyse çip numarası alanı açılır; numara yalnız admin görür), Çocuk dostu
-- **Boyut:** Küçük, Orta, Büyük
+- **Boyut (isteğe bağlı):** Küçük, Orta, Büyük
 - **Kimden:** Geçici evinden, Sokaktan, Barınaktan, Veteriner kliniğinden
 - **Telefonumu göster:** Varsayılan kapalı. Açılınca profildeki numara ya da yalnız bu ilana özel farklı bir cep numarası seçilir; profilinde telefon olmayan numarayı doğrudan ilana yazar
 - **Onaya gönder butonu:** İlan admin onayına gider; ilan tarihi otomatik oluşturulur

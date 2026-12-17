@@ -72,7 +72,7 @@ export const listingSourceEnum = pgEnum("listing_source", ["foster_home", "stree
 export const genderEnum = pgEnum("gender", ["unknown", "male", "female"])
 
 /** Yavru 0–6 ay, Genç 6 ay–2 yaş, Yetişkin 2–7 yaş, Yaşlı 7+. */
-export const ageGroupEnum = pgEnum("age_group", ["puppy", "young", "adult", "senior"])
+export const ageGroupEnum = pgEnum("age_group", ["puppy", "young", "adult", "senior", "unknown"])
 
 export const sizeEnum = pgEnum("size", ["small", "medium", "large"])
 

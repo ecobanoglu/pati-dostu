@@ -14,7 +14,7 @@ export type OwnListing = {
   breedId: string | null
   name: string | null
   gender: "unknown" | "male" | "female"
-  ageGroup: "puppy" | "young" | "adult" | "senior" | null
+  ageGroup: "puppy" | "young" | "adult" | "senior" | "unknown" | null
   size: "small" | "medium" | "large" | null
   vaccinated: boolean
   neutered: boolean
@@ -43,7 +43,7 @@ export type FormValues = {
   breedId: string
   name: string
   gender: "unknown" | "male" | "female"
-  ageGroup: "" | "puppy" | "young" | "adult" | "senior"
+  ageGroup: "" | "puppy" | "young" | "adult" | "senior" | "unknown"
   size: "" | "small" | "medium" | "large"
   vaccinated: boolean
   neutered: boolean

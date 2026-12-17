@@ -50,7 +50,7 @@ export type ListingDetailData = ListingCardData & {
   description: string | null
   breed: { name: string; slug: string } | null
   name: string | null
-  ageGroup: "puppy" | "young" | "adult" | "senior" | null
+  ageGroup: "puppy" | "young" | "adult" | "senior" | "unknown" | null
   size: "small" | "medium" | "large" | null
   microchipped: boolean
   childFriendly: boolean

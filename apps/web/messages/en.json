@@ -226,7 +226,8 @@
       "puppy": "Baby (0–6 months)",
       "young": "Young (6 months–2 years)",
       "adult": "Adult (2–7 years)",
-      "senior": "Senior (7+ years)"
+      "senior": "Senior (7+ years)",
+      "unknown": "Unknown"
     },
     "size": {
       "small": "Small",
@@ -484,12 +485,6 @@
       "lost": "Have you seen me?",
       "found": "I'm looking for my family!"
     },
-    "cta": {
-      "adoption": "To adopt:",
-      "foster": "To foster:",
-      "lost": "If you've seen me:",
-      "found": "If you know the owner:"
-    },
     "lastSeen": {
       "lost": "Last seen:",
       "found": "Found at:"
@@ -543,7 +538,7 @@
     "x": "X",
     "shareText": "A listing on Pati Dostu: {title}",
     "instagramHint": "Image downloaded. You can share it as a post or story on Instagram.",
-    "note": "The phone number never appears on the image; the QR code and link lead to the listing."
+    "note": "The phone number never appears on the image; the QR code leads to the listing."
   },
   "Account": {
     "breadcrumb": "My account",

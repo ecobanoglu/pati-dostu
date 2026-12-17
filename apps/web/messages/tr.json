@@ -226,7 +226,8 @@
       "puppy": "Yavru (0–6 ay)",
       "young": "Genç (6 ay–2 yaş)",
       "adult": "Yetişkin (2–7 yaş)",
-      "senior": "Yaşlı (7+ yaş)"
+      "senior": "Yaşlı (7+ yaş)",
+      "unknown": "Bilinmiyor"
     },
     "size": {
       "small": "Küçük",
@@ -484,12 +485,6 @@
       "lost": "Beni gördünüz mü?",
       "found": "Ailemi arıyorum!"
     },
-    "cta": {
-      "adoption": "Yuva olmak için:",
-      "foster": "Geçici yuva olmak için:",
-      "lost": "Gördüyseniz:",
-      "found": "Sahibini tanıyorsanız:"
-    },
     "lastSeen": {
       "lost": "Son görülme:",
       "found": "Bulunduğu yer:"
@@ -543,7 +538,7 @@
     "x": "X",
     "shareText": "Pati Dostu'da bir ilan: {title}",
     "instagramHint": "Görsel indirildi. Instagram'da gönderi ya da hikâye olarak paylaşabilirsiniz.",
-    "note": "Görselde telefon numarası yer almaz; QR kod ve bağlantı ilana yönlendirir."
+    "note": "Görselde telefon numarası yer almaz; QR kod ilana yönlendirir."
   },
   "Account": {
     "breadcrumb": "Hesabım",

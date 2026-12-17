@@ -28,8 +28,6 @@ export type ShareData = {
   status: string
   /** Polaroid alt yazısı: "Bir yuva arıyorum!" */
   tagline: string
-  /** Afiş: "Gördüyseniz:" */
-  cta: string
   /** Afiş: "Tekir kedi · Yavru" */
   breedLine: string
   /** Afiş: "Son görülme:" + yer · tarih (kayıp/bulunan) */
@@ -41,10 +39,8 @@ export type ShareData = {
   photo: string | null
   /** İlan adresinin QR kodu (SVG data: adresi). */
   qr: string
-  /** "patidostu.org/ilan/PD-100040" */
-  link: string
-  /** "patidostu.org" */
-  host: string
+  /** İlan numarası: "PD-100040" (görselde adres yazmaz; ilana QR kod götürür). */
+  no: string
   /** PD logosu (açık / koyu zemin), SVG data: adresi. */
   logo: string
   logoDark: string
@@ -81,6 +77,23 @@ function Qr({ src, size, background = BRAND.white }: { src: string; size: number
   )
 }
 
+/** Site logosu ve ilan numarası; `stacked`: numara logonun altında (dar yerler için). */
+function Brand({ logo, no, color, stacked = false }: { logo: string; no: string; color: string; stacked?: boolean }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: stacked ? "column" : "row",
+        alignItems: "center",
+        gap: stacked ? 2 : 18,
+      }}
+    >
+      <img src={logo} alt="" width={76} height={76} />
+      <div style={{ display: "flex", color, fontSize: stacked ? 28 : 36, fontWeight: 800 }}>{no}</div>
+    </div>
+  )
+}
+
 /** Özellik çipleri (açık mor zemin, mor yazı). */
 function Chips({ items, size = 30 }: { items: string[]; size?: number }) {
   if (items.length === 0) return null
@@ -106,7 +119,7 @@ function Chips({ items, size = 30 }: { items: string[]; size?: number }) {
   )
 }
 
-/** Klasik: üstte fotoğraf ve turuncu rozet, altta mor bant (ad, bilgiler, bağlantı, QR). */
+/** Klasik: üstte fotoğraf ve turuncu rozet, altta mor bant (ad, bilgiler, logo + ilan no, QR). */
 function Classic({ data, story }: Props) {
   return (
     <div style={{ display: "flex", flexDirection: "column", width: "100%", height: "100%", background: BRAND.purple }}>
@@ -152,11 +165,8 @@ function Classic({ data, story }: Props) {
           </div>
         )}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 24 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-            <img src={data.logoDark} alt="" width={76} height={76} />
-            <div style={{ display: "flex", color: BRAND.white, fontSize: 34, fontWeight: 800 }}>{data.link}</div>
-          </div>
-          <Qr src={data.qr} size={story ? 200 : 170} />
+          <Brand logo={data.logoDark} no={data.no} color={BRAND.white} />
+          <Qr src={data.qr} size={story ? 160 : 136} />
         </div>
       </div>
     </div>
@@ -215,15 +225,15 @@ function Polaroid({ data, story }: Props) {
           {data.tagline}
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          <img src={data.logo} alt="" width={84} height={84} />
-          <Qr src={data.qr} size={story ? 190 : 150} />
+          <Brand logo={data.logo} no={data.no} color={BRAND.ink} stacked />
+          <Qr src={data.qr} size={story ? 152 : 120} />
         </div>
       </div>
     </div>
   )
 }
 
-/** Afiş: bordo çerçeve, üstte büyük "KAYIP" başlığı, fotoğraf + bilgiler, altta "Gördüyseniz: bağlantı" ve QR. */
+/** Afiş: bordo çerçeve, üstte büyük "KAYIP" başlığı, fotoğraf + bilgiler, altta logo + ilan no ve QR. */
 function Poster({ data, story }: Props) {
   return (
     <div
@@ -299,12 +309,8 @@ function Poster({ data, story }: Props) {
           gap: 24,
         }}
       >
-        <div
-          style={{ display: "flex", flexWrap: "wrap", color: BRAND.white, fontSize: story ? 40 : 32, fontWeight: 800 }}
-        >
-          {`${data.cta} ${data.link}`}
-        </div>
-        <Qr src={data.qr} size={story ? 190 : 140} />
+        <Brand logo={data.logoDark} no={data.no} color={BRAND.white} />
+        <Qr src={data.qr} size={story ? 152 : 112} />
       </div>
     </div>
   )
@@ -324,7 +330,14 @@ function Minimal({ data, story }: Props) {
         gap: story ? 56 : 40,
       }}
     >
-      <Photo src={data.photo} logo={data.logo} style={{ width: "100%", flexGrow: 1, borderRadius: 48 }} />
+      {/* Fotoğraf mutlak konumlu: akışta olsa kendi boyu kadar yer kaplar, alttaki ad ve QR görselin dışına taşar. */}
+      <div style={{ display: "flex", position: "relative", flex: 1, overflow: "hidden", borderRadius: 48 }}>
+        <Photo
+          src={data.photo}
+          logo={data.logo}
+          style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%" }}
+        />
+      </div>
       <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 24 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 8, flex: 1 }}>
           <div
@@ -346,8 +359,8 @@ function Minimal({ data, story }: Props) {
           )}
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <img src={data.logo} alt="" width={84} height={84} />
-          <Qr src={data.qr} size={story ? 180 : 150} background={BRAND.smoke} />
+          <Brand logo={data.logo} no={data.no} color={BRAND.ink} stacked />
+          <Qr src={data.qr} size={story ? 144 : 120} background={BRAND.smoke} />
         </div>
       </div>
     </div>
@@ -411,15 +424,15 @@ function Orange({ data, story }: Props) {
           )}
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <img src={data.logoDark} alt="" width={84} height={84} />
-          <Qr src={data.qr} size={story ? 180 : 150} />
+          <Brand logo={data.logoDark} no={data.no} color={BRAND.white} stacked />
+          <Qr src={data.qr} size={story ? 144 : 120} />
         </div>
       </div>
     </div>
   )
 }
 
-/** Karakter: solda fotoğraf, sağda rozet, ad, bilgiler ve özellik çipleri; altta logo ve site adı. */
+/** Karakter: solda fotoğraf, sağda rozet, ad, bilgiler ve özellik çipleri; altta logo + ilan no ve QR. */
 function Character({ data, story }: Props) {
   return (
     <div
@@ -465,11 +478,8 @@ function Character({ data, story }: Props) {
         </div>
         <div style={{ display: "flex", flexGrow: 1 }} />
         <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <img src={data.logo} alt="" width={72} height={72} />
-            <div style={{ display: "flex", color: BRAND.ink, fontSize: 30, fontWeight: 800 }}>{data.host}</div>
-          </div>
-          <Qr src={data.qr} size={story ? 180 : 130} background={BRAND.smoke} />
+          <Brand logo={data.logo} no={data.no} color={BRAND.ink} />
+          <Qr src={data.qr} size={story ? 144 : 104} background={BRAND.smoke} />
         </div>
       </div>
     </div>

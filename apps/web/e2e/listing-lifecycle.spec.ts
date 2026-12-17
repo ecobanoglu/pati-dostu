@@ -54,7 +54,6 @@ test("kayıt, ilan ver, onay, favori ve sahiplendirme", async ({ page, browser }
     await page.selectOption("#speciesId", { label: "Kedi" })
     await page.selectOption("#ageGroup", "puppy")
     await page.selectOption("#gender", "female")
-    await page.selectOption("#size", "small")
     // Tür seçimi ırk listesini yüklerken form yeniden çizilir; şehir seçimi tutana ve ilçeler gelene kadar yinelenir.
     await expect(async () => {
       await page.selectOption("#cityId", { label: "İzmir" })

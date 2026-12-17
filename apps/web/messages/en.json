@@ -2,7 +2,7 @@
   "Metadata": {
     "title": "Pati Dostu",
     "titleTemplate": "%s · Pati Dostu",
-    "description": "Adoption, foster, lost and found pet listings; community, vet and shelter directory. A purely non-profit, social responsibility project.",
+    "description": "Free adoption, foster, lost and found pet listings, a Q&A community and pet care guides. No sales, no ads.",
     "ogTagline": "A free community platform for adoption, foster, lost and found pet listings."
   },
   "Common": {
@@ -2424,9 +2424,10 @@
       "title": "About us",
       "subtitle": "A free, safe and community-supported adoption platform.",
       "heroTitle": "We believe every friend deserves a home",
-      "heroText": "Pati Dostu is a non-profit social responsibility project that brings adoption, foster, lost and found pet listings together in one safe place.",
-      "story": "We bring together people posting listings, people who want to adopt, veterinary clinics and shelters so that every animal waiting on the street, in a shelter or in a foster home can meet the right family.",
-      "imageCaption": "Volunteers and friends",
+      "heroText": "Pati Dostu is a non-profit social responsibility project that brings adoption, foster, lost and found pet listings together in one place.",
+      "story": "We started this project after the 2024 amendment to Türkiye's Animal Protection Law No. 5199, so that our four-legged friends can find a family without ever going to a shelter, or by leaving one. We connect animals waiting on the street and in shelters with people who want to open their homes to them.",
+      "team": "Behind the project are animal lovers who have devoted themselves to this cause.",
+      "imageAlt": "A happy dog in front of its new home with the person who adopted it (illustration)",
       "statsLabel": "Pati Dostu today",
       "statAdopted": "friends found a home",
       "statActive": "active listings",
@@ -2652,7 +2653,7 @@
     "social": "Instagram, X, Facebook, YouTube:",
     "responseTime": "We're a volunteer team, so we don't have a phone line. We usually reply within 2 business days.",
     "urgentTitle": "Is it an emergency?",
-    "urgentText": "For an injured or endangered animal, contact <link>the nearest vet</link> or your municipality's veterinary services.",
+    "urgentText": "For an injured or endangered animal, contact the nearest vet or your municipality's veterinary services.",
     "faq": "Frequently asked questions"
   },
   "AdminContact": {

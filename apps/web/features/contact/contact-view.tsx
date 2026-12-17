@@ -59,15 +59,7 @@ export async function ContactView() {
             <h2 id="urgent-title" className="text-lg font-extrabold text-heading">
               {t("urgentTitle")}
             </h2>
-            <p className="text-sm leading-6 text-heading">
-              {t.rich("urgentText", {
-                link: (chunks) => (
-                  <Link href="/veterinarians" className="font-extrabold text-primary underline">
-                    {chunks}
-                  </Link>
-                ),
-              })}
-            </p>
+            <p className="text-sm leading-6 text-heading">{t("urgentText")}</p>
           </section>
 
           <Link

@@ -2,7 +2,7 @@
   "Metadata": {
     "title": "Pati Dostu",
     "titleTemplate": "%s · Pati Dostu",
-    "description": "Sahiplendirme, geçici yuva, kayıp ve bulunan hayvan ilanları; topluluk, veteriner ve barınak dizini. Tamamen sosyal sorumluluk amaçlı.",
+    "description": "Ücretsiz sahiplendirme, geçici yuva, kayıp ve bulunan hayvan ilanları; soru-cevap topluluğu ve bakım rehberleri. Satış ve reklam yok.",
     "ogTagline": "Sahiplendirme, geçici yuva, kayıp ve bulunan hayvan ilanları için ücretsiz topluluk platformu."
   },
   "Common": {
@@ -2424,9 +2424,10 @@
       "title": "Hakkımızda",
       "subtitle": "Ücretsiz, güvenli ve topluluk destekli sahiplendirme platformu.",
       "heroTitle": "Her dostun bir yuvayı hak ettiğine inanıyoruz",
-      "heroText": "Pati Dostu; sahiplendirme, geçici yuva, kayıp ve bulunan hayvan ilanlarını tek bir güvenli yerde toplayan, gelir amacı gütmeyen bir sosyal sorumluluk projesidir.",
-      "story": "Sokakta, barınakta ya da geçici bir evde yuva bekleyen her hayvanın doğru aileyle buluşması için ilan verenleri, sahiplenmek isteyenleri, veteriner kliniklerini ve barınakları aynı yerde bir araya getiriyoruz.",
-      "imageCaption": "Gönüllüler ve dostlar",
+      "heroText": "Pati Dostu; sahiplendirme, geçici yuva, kayıp ve bulunan hayvan ilanlarını tek bir yerde toplayan, gelir amacı gütmeyen bir sosyal sorumluluk projesidir.",
+      "story": "5199 sayılı Hayvanları Koruma Kanunu'nda 2024'te yapılan değişikliğin ardından bu projeyi, patili dostlarımızın barınağa hiç gitmeden ya da barınaktan çıkarak bir aileye kavuşması için kurduk. Sokakta ve barınakta yuva bekleyen dostlarımızı, onlara evini açmak isteyenlerle buluşturuyoruz.",
+      "team": "Projenin arkasında kendini bu işe adamış hayvanseverler var.",
+      "imageAlt": "Yeni evinin önünde mutlu bir köpek ve onu sahiplenen kişi (çizim)",
       "statsLabel": "Pati Dostu'nda bugün",
       "statAdopted": "yuvaya kavuşan dost",
       "statActive": "aktif ilan",
@@ -2652,7 +2653,7 @@
     "social": "Instagram, X, Facebook, YouTube:",
     "responseTime": "Gönüllü bir ekip olduğumuz için telefon hattımız yok. Genellikle 2 iş günü içinde yanıtlıyoruz.",
     "urgentTitle": "Acil bir durum mu?",
-    "urgentText": "Yaralı veya tehlikedeki bir hayvan için <link>en yakın veterinere</link> ya da belediyenizin veteriner işleri müdürlüğüne başvurun.",
+    "urgentText": "Yaralı veya tehlikedeki bir hayvan için en yakın veterinere ya da belediyenizin veteriner işleri müdürlüğüne başvurun.",
     "faq": "Sık sorulan sorular"
   },
   "AdminContact": {

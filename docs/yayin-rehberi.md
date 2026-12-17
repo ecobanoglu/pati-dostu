@@ -192,7 +192,7 @@ Sonraki sürümlerde yeni migration varsa: önce `pnpm db:migrate` (yukarıdaki 
       adres, süreler, yetkili mahkeme ve "teyit edilecek" notları dolduruldu, metinler hukuki incelemeden geçti (hizmet
       sağlayıcı listesinde Supabase ve Upstash için bölge "AB — Frankfurt" yazılı; başka bölge seçersen düzelt). Sonra
       taslak notu kaldırılır ve sürüm / tarih girilir.
-- [ ] **Hakkımızda** hikâye paragrafı ve görseli, **anasayfa hero görseli** gerçek içerikle değiştirildi.
+- [x] **Hakkımızda** hikâye paragrafı ve görseli, **anasayfa hero görseli** gerçek içerikle değiştirildi.
 - [ ] Supabase **Data API kapalı** (2. adım).
 - [ ] R2: CORS, `tmp/` engelleme kuralı ve 1 günlük silme kuralı (3. adım).
 - [ ] `NEXT_PUBLIC_SITE_ENV=production` yalnız web projesinin Production ortamında.

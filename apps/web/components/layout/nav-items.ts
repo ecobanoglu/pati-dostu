@@ -1,11 +1,12 @@
 import type { AppPathname } from "@/i18n/routing"
+import { SHOW_DIRECTORY } from "@/lib/site"
 
 /** Ana menü (masaüstü üst menü ve mobil menü). `key`, messages › Nav altındaki çeviri anahtarıdır. */
 export const mainNav = [
   { href: "/", key: "home" },
   { href: "/listings", key: "listings" },
   { href: "/community", key: "community" },
-  { href: "/veterinarians", key: "veterinarians" },
+  ...(SHOW_DIRECTORY ? [{ href: "/veterinarians", key: "veterinarians" } as const] : []),
   { href: "/blog", key: "blog" },
   { href: "/news", key: "news" },
 ] as const satisfies ReadonlyArray<{ href: AppPathname; key: string }>

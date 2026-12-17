@@ -5,7 +5,7 @@ import { Suspense } from "react"
 import { JsonLd } from "@/components/seo/json-ld"
 
 import { BlogHighlights, BlogHighlightsFallback } from "@/features/home/blog-highlights"
-import { CommunityQuestions, CommunityQuestionsFallback } from "@/features/home/community-questions"
+import { CommunityQuestions } from "@/features/home/community-questions"
 import { Hero } from "@/features/home/hero"
 import { LatestListings, LatestListingsFallback } from "@/features/home/latest-listings"
 import { getPathname } from "@/i18n/navigation"
@@ -43,7 +43,8 @@ export default function HomePage() {
       <Suspense fallback={<LatestListingsFallback />}>
         <LatestListings />
       </Suspense>
-      <Suspense fallback={<CommunityQuestionsFallback />}>
+      {/* Bölüm gizli olabildiği için iskelet yok: görünüp kaybolması sayfayı kaydırırdı. */}
+      <Suspense fallback={null}>
         <CommunityQuestions />
       </Suspense>
       <Suspense fallback={<BlogHighlightsFallback />}>

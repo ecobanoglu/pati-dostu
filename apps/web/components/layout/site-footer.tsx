@@ -4,7 +4,7 @@ import { Suspense } from "react"
 
 import { Logo } from "@/components/brand/logo"
 import { Link } from "@/i18n/navigation"
-import { site } from "@/lib/site"
+import { SHOW_DIRECTORY, site } from "@/lib/site"
 
 import { LocaleSwitcher } from "./locale-switcher"
 
@@ -64,16 +64,20 @@ export async function SiteFooter() {
                   {t("listings")}
                 </Link>
               </li>
-              <li>
-                <Link href="/veterinarians" className={linkClass}>
-                  {t("veterinarians")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/shelters" className={linkClass}>
-                  {t("shelters")}
-                </Link>
-              </li>
+              {SHOW_DIRECTORY && (
+                <>
+                  <li>
+                    <Link href="/veterinarians" className={linkClass}>
+                      {t("veterinarians")}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/shelters" className={linkClass}>
+                      {t("shelters")}
+                    </Link>
+                  </li>
+                </>
+              )}
               <li>
                 <Link href="/community" className={linkClass}>
                   {t("community")}

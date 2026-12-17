@@ -20,6 +20,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { Link } from "@/i18n/navigation"
 import type { Me } from "@/lib/api"
+import { SHOW_DIRECTORY } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 import { UserAvatar } from "./user-avatar"
@@ -31,7 +32,7 @@ const rowClass =
 /** Alt menüde olmayan site bölümleri (Anasayfa ve İlanlar alt menüde). */
 const sections = [
   { href: "/community", key: "community", icon: MessageCircle },
-  { href: "/veterinarians", key: "veterinarians", icon: Stethoscope },
+  ...(SHOW_DIRECTORY ? [{ href: "/veterinarians", key: "veterinarians", icon: Stethoscope } as const] : []),
   { href: "/blog", key: "blog", icon: BookOpen },
   { href: "/news", key: "news", icon: Newspaper },
 ] as const

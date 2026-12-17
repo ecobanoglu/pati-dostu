@@ -15,8 +15,8 @@ const AGES = ["puppy", "young", "adult", "senior"] as const
 
 /**
  * Arama çubuğunun tek bölümü: solda ikon, üstte küçük etiket, altında çerçevesiz açılır liste. Liste bölümün tamamını
- * kaplar, yani etikete ya da ikona tıklamak da listeyi açar. Zemini beyaz kalmalı: tarayıcı açılan listeyi de bu renkle
- * çizer. Dar masaüstünde ikon gizlenir.
+ * kaplar, yani etikete ya da ikona tıklamak da listeyi açar. Üzerine gelince açık mor olur; tarayıcı açılan
+ * listeyi de kutunun rengiyle çizdiği için seçeneklerin zemini ayrıca beyaz verilir. Dar masaüstünde ikon gizlenir.
  */
 function Segment({
   label,
@@ -48,11 +48,13 @@ function Segment({
         id={id}
         name={name}
         defaultValue=""
-        className="h-15 w-full cursor-pointer appearance-none truncate rounded-lg bg-background pt-6 pr-5.5 pb-1.5 pl-2 text-[15px] text-body focus-visible:outline-2 focus-visible:outline-ring xl:pl-11"
+        className="h-15 w-full cursor-pointer appearance-none truncate rounded-lg bg-background transition-colors hover:bg-smoke pt-6 pr-5.5 pb-1.5 pl-2 text-[15px] text-body focus-visible:outline-2 focus-visible:outline-ring xl:pl-11"
       >
-        <option value="">{emptyLabel}</option>
+        <option value="" className="bg-background">
+          {emptyLabel}
+        </option>
         {options.map((option) => (
-          <option key={option.value} value={option.value}>
+          <option key={option.value} value={option.value} className="bg-background">
             {option.label}
           </option>
         ))}

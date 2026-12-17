@@ -10,20 +10,20 @@ const POPULAR_SPECIES = ["kopek", "kedi"]
 const POPULAR_CITIES = ["istanbul", "izmir", "ankara"]
 
 /**
- * Arama alanının altındaki "Popüler aramalar" bağlantıları (/kedi-sahiplendirme, /izmir-sahiplendirme…): ziyaretçiye
+ * Arama alanının altındaki virgülle ayrılmış popüler arama bağlantıları (/kedi-sahiplendirme, /izmir-sahiplendirme…): ziyaretçiye
  * kısayol, arama motorlarına anasayfadan açıklayıcı metinli iç bağlantı. Mobilde türler gizlenir — hemen üstteki
- * çipler aynı sayfalara gider.
+ * çipler aynı sayfalara gider. Başlık görünmez, yalnız ekran okuyucuya söylenir (karar).
  */
 export function PopularSearches({ cities, species }: { cities: City[]; species: Species[] }) {
   const t = useTranslations("HomePage")
   const links = [
     ...POPULAR_SPECIES.flatMap((slug) => species.filter((s) => s.slug === slug)).map((s) => ({
-      name: s.name,
+      label: t("popularSpecies", { name: s.name }),
       href: filtersHref({ ...emptyFilters, species: s.slug }),
       desktopOnly: true,
     })),
     ...POPULAR_CITIES.flatMap((slug) => cities.filter((c) => c.slug === slug)).map((c) => ({
-      name: c.name,
+      label: t("popularCity", { name: c.name }),
       href: filtersHref({ ...emptyFilters, city: c.slug }),
       desktopOnly: false,
     })),
@@ -31,19 +31,14 @@ export function PopularSearches({ cities, species }: { cities: City[]; species: 
   if (links.length === 0) return null
 
   return (
-    <nav aria-labelledby="popular-searches" className="text-[15px] lg:flex lg:items-baseline lg:gap-4">
-      <p id="popular-searches" className="shrink-0 font-extrabold text-heading">
-        {t("popularSearches")}
-      </p>
-      <ul className="flex flex-wrap gap-x-5">
-        {links.map((link) => (
-          <li key={link.name} className={cn(link.desktopOnly && "max-lg:hidden")}>
-            <Link
-              href={link.href}
-              className="inline-flex min-h-tap items-center text-body underline-offset-4 hover:text-primary hover:underline"
-            >
-              {t("popularSearch", { name: link.name })}
+    <nav aria-label={t("popularSearches")} className="text-[15px] leading-7 text-body">
+      <ul>
+        {links.map((link, i) => (
+          <li key={link.label} className={cn("inline", link.desktopOnly && "max-lg:hidden")}>
+            <Link href={link.href} className="underline-offset-4 hover:text-primary hover:underline">
+              {link.label}
             </Link>
+            {i < links.length - 1 && ", "}
           </li>
         ))}
       </ul>

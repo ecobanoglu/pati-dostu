@@ -20,8 +20,8 @@ async function seek(page: Page, seconds: number) {
 }
 
 test.describe("anasayfa hero videosu", () => {
-  test("kendiliğinden oynar, duraklatılır, biter ve yeniden oynatılır", async ({ page }) => {
-    const requested = page.waitForRequest((request) => request.url().endsWith("/hero/home-journey-v1.mp4"))
+  test("kendiliğinden oynar, sürekli döner, tıklayınca ve klavyeyle durur", async ({ page }) => {
+    const requested = page.waitForRequest((request) => request.url().endsWith("/hero/home-journey-v2.mp4"))
     await page.goto("/")
     await requested
     // Playwright'ın Chromium'unda (CI) H.264 yok; orada yalnız kapak görseli ve hatasız düşüş denenir.
@@ -33,35 +33,43 @@ test.describe("anasayfa hero videosu", () => {
       await expect(page.locator("video")).toHaveCount(0)
       return
     }
+    const paused = () => page.locator("video").evaluate((video: HTMLVideoElement) => video.paused)
     const pause = page.getByRole("button", { name: "Animasyonu duraklat" })
-    await expect(pause).toBeVisible()
+    const play = page.getByRole("button", { name: "Animasyonu oynat" })
+    await expect.poll(paused).toBe(false)
     await seek(page, 4.5)
     await expect(page.getByText("İlanını oluştur", { exact: true })).toBeVisible()
 
-    // Duraklatılan video, ekrandan çıkıp dönünce kendiliğinden başlamaz.
-    await pause.click()
-    const play = page.getByRole("button", { name: "Animasyonu oynat" })
-    await expect(play).toBeVisible()
+    // Sonuna gelince baştan sürer.
+    await seek(page, 33.8)
+    await expect.poll(() => page.locator("video").evaluate((v: HTMLVideoElement) => v.currentTime)).toBeLessThan(10)
+    expect(await paused()).toBe(false)
+
+    // Videoya tıklamak durdurur; ekrandan çıkıp dönünce kendiliğinden başlamaz.
+    await page.locator("video").click({ position: { x: 60, y: 300 } })
+    await expect.poll(paused).toBe(true)
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
     await page.waitForTimeout(400)
     await page.evaluate(() => window.scrollTo(0, 0))
     await page.waitForTimeout(400)
-    await expect(play).toBeVisible()
+    expect(await paused()).toBe(true)
 
-    await play.click()
-    await expect(pause).toBeVisible()
+    // Düğme yalnız klavyeyle gelince görünür.
+    await expect(play).toHaveCSS("opacity", "0")
+    await page.getByRole("button", { name: "Ara", exact: true }).focus()
+    await page.keyboard.press("Tab")
+    await expect(play).toBeFocused()
+    await expect(play).toHaveCSS("opacity", "1")
+    expect((await play.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+    await page.keyboard.press("Enter")
+    await expect(pause).toBeFocused()
+    await expect.poll(paused).toBe(false)
+
     // Oynarken ekrandan çıkınca durur, dönünce sürer.
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
-    await expect.poll(() => page.locator("video").evaluate((v: HTMLVideoElement) => v.paused)).toBe(true)
+    await expect.poll(paused).toBe(true)
     await page.evaluate(() => window.scrollTo(0, 0))
-    await expect(pause).toBeVisible()
-
-    await seek(page, 33.8)
-    const replay = page.getByRole("button", { name: "Animasyonu tekrar oynat" })
-    await expect(replay).toBeVisible()
-    await expect(page.getByText("Yuvasını buldu!", { exact: true })).toBeVisible()
-    await replay.click()
-    await expect(pause).toBeVisible()
+    await expect.poll(paused).toBe(false)
   })
 
   test("hareketi azalt açıkken yalnız son kare; istenirse oynatılır", async ({ page }) => {
@@ -69,12 +77,12 @@ test.describe("anasayfa hero videosu", () => {
     const files = trackHeroFiles(page)
     await page.goto("/")
     const play = page.getByRole("button", { name: "Animasyonu oynat" })
-    await expect(play).toBeVisible()
     await expect(page.getByText("Yuvasını buldu!", { exact: true })).toBeVisible()
     await page.waitForTimeout(1500)
-    expect(files).toEqual(["home-journey-v1-end.webp"])
-    await play.click()
-    await expect.poll(() => files).toContain("home-journey-v1.mp4")
+    expect(files).toEqual(["home-journey-v2-end.webp"])
+    await play.focus()
+    await page.keyboard.press("Enter")
+    await expect.poll(() => files).toContain("home-journey-v2.mp4")
   })
 
   test("mobilde görünmez ve hiçbir dosyası inmez", async ({ page }) => {

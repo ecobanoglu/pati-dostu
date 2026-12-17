@@ -32,6 +32,7 @@ export const NATURE = {
   nose: "#33262b",
   skin: "#f2c4a0",
   hair: "#4b3230",
+  hairLong: "#7b4427",
   wall: "#fffaf3",
   trim: "#e6d8f5",
   leaf: "#7fae5a",

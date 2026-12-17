@@ -88,7 +88,7 @@ export function QuickSearch({ cities, species, locale }: { cities: City[]; speci
             type="search"
             enterKeyHint="search"
             placeholder={t("quickSearch")}
-            className="h-13 w-full rounded-xl border border-input bg-background pr-4 pl-12 text-base text-heading placeholder:text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="h-13 w-full rounded-xl bg-background pr-4 pl-12 shadow-lg shadow-primary/10 text-base text-heading placeholder:text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           />
         </div>
         <Link

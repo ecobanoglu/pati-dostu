@@ -8,9 +8,9 @@
     "render:mp4": "remotion render HeroStory out/hero.mp4 --codec=h264 --crf=26",
     "render:webm": "remotion render HeroStory out/hero.webm --codec=vp9 --crf=36",
     "still": "remotion still",
-    "web:video": "remotion render HeroStory ../../apps/web/public/hero/home-journey-v1.mp4 --codec=h264 --crf=28",
-    "web:start": "remotion still HeroStory ../../apps/web/public/hero/home-journey-v1-start.webp --image-format=webp --frame=0",
-    "web:end": "remotion still HeroStory ../../apps/web/public/hero/home-journey-v1-end.webp --image-format=webp --frame=-1",
+    "web:video": "remotion render HeroStory ../../apps/web/public/hero/home-journey-v2.mp4 --codec=h264 --crf=28",
+    "web:start": "remotion still HeroStory ../../apps/web/public/hero/home-journey-v2-start.webp --image-format=webp --frame=12",
+    "web:end": "remotion still HeroStory ../../apps/web/public/hero/home-journey-v2-end.webp --image-format=webp --frame=1004",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json"
   },

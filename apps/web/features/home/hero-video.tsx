@@ -1,6 +1,5 @@
 "use client"
 
-import { Pause, Play, RotateCcw } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 
@@ -11,26 +10,25 @@ import { cn } from "@/lib/utils"
  * Dosyalar `packages/hero-video`'dan üretilir (`pnpm web:video`, `web:start`, `web:end`). Adres bir yıl önbellekte
  * kaldığı için (next.config.ts) video değişince sürüm numarası artırılmalı.
  */
-const ASSET = "/hero/home-journey-v1"
+const ASSET = "/hero/home-journey-v2"
 const EMPTY_IMAGE = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
 
 /** Bir turun süresi (köpek, sonra kedi) — `packages/hero-video/src/theme.ts › VIDEO.seconds`. */
 const ROUND_SECONDS = 17
+/** İlk oynatma buradan başlar: kapak görseli de bu kare, böylece videoya geçiş fark edilmez (öncesi açılış geçişi). */
+const FIRST_SECOND = 0.4
 /** Sahne metinleri ve görünür oldukları saniyeler; anlar `packages/hero-video/src/timeline.ts › CUES` ile aynı. */
 const CAPTIONS = [
   { key: "heroStepPhoto", from: 0.4, to: 3.1 },
   { key: "heroStepListing", from: 3.3, to: 6.2 },
   { key: "heroStepApproved", from: 6.5, to: 8.2 },
   { key: "heroStepMeet", from: 9, to: 11.4 },
-  { key: "heroStepHome", from: 14.4, to: ROUND_SECONDS - 0.3 },
+  { key: "heroStepHome", from: 14.4, to: ROUND_SECONDS - 0.4 },
 ] as const
 type CaptionKey = (typeof CAPTIONS)[number]["key"]
 
-type Status = "idle" | "playing" | "paused" | "ended"
-
-/** Videonun verilen anında gösterilecek metin; sahne aralarında yok, videonun sonunda son metin kalır. */
-function captionAt(seconds: number, ended: boolean): CaptionKey | null {
-  if (ended) return "heroStepHome"
+/** Videonun verilen anında gösterilecek metin; sahne aralarında yok. */
+function captionAt(seconds: number): CaptionKey | null {
   const t = seconds % ROUND_SECONDS
   return CAPTIONS.find(({ from, to }) => t >= from && t < to)?.key ?? null
 }
@@ -68,9 +66,11 @@ function whenPageIsIdle(callback: () => void): () => void {
 }
 
 /**
- * Anasayfa görsel alanı: "Bir dostun yuva yolculuğu" videosu (sessiz; yalnız masaüstünde görünür). Önce küçük bir
- * görsel çizilir; video sayfa yüklendikten sonra ve alan ekrandayken iner, ekrandan çıkınca durur. "Hareketi azalt" ya
- * da veri tasarrufu açıksa kendiliğinden başlamaz, butonla oynatılabilir. Metinler videoya gömülü değil, üstünde HTML.
+ * Anasayfa görsel alanı: "Bir dostun yuva yolculuğu" videosu (sessiz, sürekli döner; yalnız masaüstünde görünür). Önce
+ * küçük bir görsel çizilir; video sayfa yüklendikten sonra ve alan ekrandayken iner, ekrandan çıkınca durur. "Hareketi
+ * azalt" ya da veri tasarrufu açıksa kendiliğinden başlamaz. Metinler videoya gömülü değil, üstünde HTML.
+ * Görünen oynatma düğmesi yok (karar); durdurulabilmesi için (WCAG 2.2.2) videoya tıklamak duraklatır / sürdürür ve
+ * klavyeyle gelindiğinde aynı işi yapan düğme belirir.
  */
 export function HeroVideo() {
   const t = useTranslations("HomePage")
@@ -79,7 +79,8 @@ export function HeroVideo() {
   const stoppedByUser = useRef(false)
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
-  const [status, setStatus] = useState<Status>("idle")
+  const [started, setStarted] = useState(false)
+  const [playing, setPlaying] = useState(false)
   const [caption, setCaption] = useState<CaptionKey | null>(null)
   const desktop = useMediaQuery("(min-width: 1024px)")
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)")
@@ -94,7 +95,7 @@ export function HeroVideo() {
         ([entry]) => {
           if (!entry?.isIntersecting) video.current?.pause()
           else if (!video.current) setLoaded(true)
-          else if (!stoppedByUser.current && !video.current.ended) void video.current.play().catch(() => {})
+          else if (!stoppedByUser.current) void video.current.play().catch(() => {})
         },
         { threshold: 0.3 }
       )
@@ -106,32 +107,29 @@ export function HeroVideo() {
     }
   }, [desktop, reducedMotion])
 
-  // Video öğesi sayfaya eklenince oynat. Tarayıcı izin vermezse (ör. düşük güç modu) kapak ve "Oynat" butonu kalır.
+  // Video öğesi sayfaya eklenince oynat. Tarayıcı izin vermezse (ör. düşük güç modu) kapak görseli kalır.
   useEffect(() => {
-    if (loaded) void video.current?.play().catch(() => {})
+    const element = video.current
+    if (!loaded || !element) return
+    element.currentTime = FIRST_SECOND
+    void element.play().catch(() => {})
   }, [loaded])
 
-  /** Tek buton: oynarken duraklatır, duruyorsa sürdürür, bittiyse baştan başlatır. */
+  /** Oynuyorsa duraklatır, duruyorsa sürdürür; kullanıcının durdurduğu video kendiliğinden başlamaz. */
   function toggle() {
     const element = video.current
     if (!element) return setLoaded(true)
-    stoppedByUser.current = status === "playing"
-    if (status === "playing") element.pause()
+    stoppedByUser.current = playing
+    if (playing) element.pause()
     else void element.play().catch(() => {})
   }
 
-  const visibleCaption = status === "idle" ? (reducedMotion ? "heroStepHome" : null) : caption
-  const action =
-    status === "playing"
-      ? { label: t("heroPause"), Icon: Pause }
-      : status === "ended"
-        ? { label: t("heroReplay"), Icon: RotateCcw }
-        : { label: t("heroPlay"), Icon: Play }
+  const visibleCaption = started ? caption : reducedMotion ? "heroStepHome" : null
 
   return (
     <div ref={box} className="relative hidden aspect-[8/7] overflow-hidden rounded-dialog lg:block">
       <p className="sr-only">{t("heroDescription")}</p>
-      <div aria-hidden="true" className="absolute inset-0">
+      <div aria-hidden="true" className="absolute inset-0" onClick={toggle}>
         {/* Yan kenarlar zemine karışır: gölgeler ve sahneye giren kişi kutunun kenarında kesilmiş görünmez. */}
         <div className="absolute inset-0 [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]">
           {/* Mobilde alan gizli olduğu için görsel de inmez (boş 1 px). */}
@@ -149,20 +147,18 @@ export function HeroVideo() {
               ref={video}
               src={`${ASSET}.mp4`}
               muted
+              loop
               playsInline
               disablePictureInPicture
               preload="auto"
               tabIndex={-1}
-              className={cn("absolute inset-0 size-full object-cover", status === "idle" && "opacity-0")}
-              onPlaying={() => setStatus("playing")}
-              onPause={(event) => setStatus(event.currentTarget.ended ? "ended" : "paused")}
-              onEnded={() => {
-                setStatus("ended")
-                setCaption(captionAt(0, true))
+              className={cn("absolute inset-0 size-full object-cover", !started && "opacity-0")}
+              onPlaying={() => {
+                setStarted(true)
+                setPlaying(true)
               }}
-              onTimeUpdate={(event) =>
-                setCaption(captionAt(event.currentTarget.currentTime, event.currentTarget.ended))
-              }
+              onPause={() => setPlaying(false)}
+              onTimeUpdate={(event) => setCaption(captionAt(event.currentTarget.currentTime))}
               onError={() => setFailed(true)}
             />
           )}
@@ -179,13 +175,10 @@ export function HeroVideo() {
       {desktop && !failed && (
         <Button
           variant="outline"
-          size="icon"
-          aria-label={action.label}
-          title={action.label}
           onClick={toggle}
-          className="absolute right-4 bottom-4 rounded-full"
+          className="pointer-events-none absolute right-4 bottom-4 opacity-0 focus-visible:opacity-100"
         >
-          <action.Icon aria-hidden="true" />
+          {playing ? t("heroPause") : t("heroPlay")}
         </Button>
       )}
     </div>

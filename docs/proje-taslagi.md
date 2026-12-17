@@ -180,7 +180,7 @@ Sayfalar üç route grubunda toplanır: herkese açık `(public)`, giriş gerekt
 ### Anasayfa
 
 - **Header:** Logo (sol); Anasayfa, İlanlar, Topluluk, Veteriner, Blog, Haberler; sağda Kayıt ol / Giriş yap (girişte avatar menüsü + "İlan Ver" butonu önerilir). Mobilde Sheet menü.
-- **Hero:** Arama alanı: Şehir, Tür, Cinsiyet, Yaş + Ara butonu → `/ilanlar?sehir=&tur=&cinsiyet=&yas=`.
+- **Hero:** Arama alanı: Şehir, Tür, Yaş + Ara butonu → `/ilanlar?sehir=&tur=&yas=` (cinsiyet kaldırıldı; ilan listesindeki filtrelerde durur).
 - **İlan listesi (en yeniler):** Kart: ilan görseli, başlık, ilan türü, tarih, şehir ve ilçe.
 - **Topluluk yazıları:** Kart: konu görseli, başlık, kısa açıklama, cevap/yorum sayısı.
 - **Blog yazıları (en yeniler):** Kart: görsel, başlık, kısa açıklama, kategori, detay butonu.

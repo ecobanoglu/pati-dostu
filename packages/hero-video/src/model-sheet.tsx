@@ -72,17 +72,17 @@ export const MODEL_VIEWS: ModelView[] = [
   // 1 — köpek, 2 — kedi
   { camera: [0, 1.5, 5.6], target: [0, 0.72, 0], content: <PetPoses species="dog" /> },
   { camera: [0, 1.5, 5.6], target: [0, 0.72, 0], content: <PetPoses species="cat" /> },
-  // 3 — insan: selam veren ve yürüyen
+  // 3 — kadın: selam veren ve yürüyen (erkek 0. karede)
   {
     camera: [0, 1.7, 6.4],
     target: [0, 1, 0],
     content: (
       <>
         <group position={[-0.8, 0, 0]} rotation={[0, 0.2, 0]}>
-          <Person pose={{ right: { shoulder: [0, 0, 2.5], elbow: -0.3 } }} />
+          <Person look="woman" sweater={COLORS.orange} pose={{ right: { shoulder: [0, 0, 2.5], elbow: -0.3 } }} />
         </group>
         <group position={[0.85, 0, 0]} rotation={[0, -0.8, 0]}>
-          <Person sweater={COLORS.orange} pose={{ stride: 1.2 }} />
+          <Person look="woman" sweater={COLORS.orange} pose={{ stride: 1.2 }} />
         </group>
       </>
     ),

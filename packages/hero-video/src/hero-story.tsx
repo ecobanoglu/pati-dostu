@@ -205,7 +205,7 @@ function Listing({ t, species }: SceneProps) {
   )
 }
 
-/** Sahiplenen kişi: sağdan gelir, el sallar, hayvanla birlikte eve yürür. */
+/** Sahiplenen kişi (köpekte erkek, kedide kadın): sağdan gelir, el sallar, hayvanla birlikte eve yürür. */
 function Adopter({ t, species }: SceneProps) {
   if (t < CUES.personIn) return null
   const arrive = ramp(t, CUES.personIn, CUES.personStop, Easing.out(Easing.quad))
@@ -233,6 +233,7 @@ function Adopter({ t, species }: SceneProps) {
       ]}
     >
       <Person
+        look={species === "dog" ? "man" : "woman"}
         sweater={species === "dog" ? COLORS.purple : COLORS.orange}
         pose={{
           stride:
@@ -337,16 +338,16 @@ function Round({ t, species }: SceneProps) {
 }
 
 /**
- * Anasayfa hero videosu: "Bir dostun yuva yolculuğu". İlk turda köpek, ikincisinde kedi; turlar arasında zemin rengine
- * kısa bir geçiş var. Son karede (evin önü) durur — sitede "hareketi azalt" açıkken gösterilecek görsel de bu kare.
+ * Anasayfa hero videosu: "Bir dostun yuva yolculuğu". İlk turda köpek, ikincisinde kedi. Her tur zemin renginden açılıp
+ * zemin rengine kapanır; video sitede kesintisiz döndüğü için sonundan başına geçiş de böyle yumuşak olur.
  */
 export function HeroStory() {
   const { width, height, fps } = useVideoConfig()
   const second = useCurrentFrame() / fps
   const round = Math.min(Math.floor(second / VIDEO.seconds), ROUNDS.length - 1)
   const t = second - round * VIDEO.seconds
-  const fadeIn = round > 0 ? 1 - ramp(t, 0, 0.4) : 0
-  const fadeOut = round < ROUNDS.length - 1 ? ramp(t, VIDEO.seconds - 0.4, VIDEO.seconds - 0.04) : 0
+  const fadeIn = 1 - ramp(t, 0, 0.4)
+  const fadeOut = ramp(t, VIDEO.seconds - 0.4, VIDEO.seconds - 0.04)
   return (
     <AbsoluteFill>
       <ThreeCanvas width={width} height={height} shadows="soft" flat camera={{ fov: 35, position: [0, 1.75, 6.2] }}>

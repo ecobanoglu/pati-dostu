@@ -13,7 +13,7 @@ Vercel'de ve CI'da video üretilmez (betiklerin adı bilerek `build` değil).
 | `pnpm still Models out/model.png --frame=1` | Modelleri inceleme çizelgesi: 0 hepsi, 1 köpek, 2 kedi, 3 insan, 4 telefon ve kart, 5 ev, 6 kalp / mesaj / iz |
 | `pnpm render:mp4` | `out/hero.mp4` (H.264) |
 | `pnpm render:webm` | `out/hero.webm` (VP9; denemelerde MP4'ten büyük çıktı, sitede kullanılmıyor) |
-| `pnpm web:video`, `pnpm web:start`, `pnpm web:end` | Sitedeki video, ilk kare ve son kare → `apps/web/public/hero/` |
+| `pnpm web:video`, `pnpm web:start`, `pnpm web:end` | Sitedeki video, kapak (0,4. sn — açılış geçişi bitince) ve evin önündeki kare → `apps/web/public/hero/` |
 
 `out/` git dışıdır. Remotion ilk üretimde kendi Chrome'unu indirir; indirmeden bilgisayardakini kullanmak için (PowerShell):
 
@@ -25,12 +25,12 @@ $env:HERO_VIDEO_CHROME = "C:\Program Files\Google\Chrome\Application\chrome.exe"
 
 "Bir dostun yuva yolculuğu": fotoğraf → ilan → onay → tanışma → yuva. Bir tur 17 saniye; ilk turda köpek, ikincisinde
 kedi (`src/theme.ts › ROUNDS`). Sahnelerin anları `src/timeline.ts › CUES`'ta, hareketler `src/hero-story.tsx`'te,
-modeller `src/models/`'te. Video son karede (evin önü) durur.
+modeller `src/models/`'te. Video sitede sürekli döner; turlar zemin renginden açılıp zemin rengine kapanır.
 
 ## Siteye alma
 
 Dosyalar tarayıcıda bir yıl önbellekte kalır. Video değişince `package.json`'daki `web:*` betiklerinde ve
-`apps/web/features/home/hero-video.tsx › ASSET`'te sürümü artır (`v1` → `v2`), üç betiği çalıştır, eski dosyaları sil.
+`apps/web/features/home/hero-video.tsx › ASSET`'te sürümü artır (`v2` → `v3`), üç betiği çalıştır, eski dosyaları sil.
 `CUES` ya da `VIDEO.seconds` değişirse aynı dosyadaki `CAPTIONS` ve `ROUND_SECONDS` da güncellenir.
 
 ## Kurallar

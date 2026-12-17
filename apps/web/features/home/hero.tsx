@@ -8,7 +8,7 @@ import { HeroVideo } from "./hero-video"
 import { QuickSearch } from "./quick-search"
 
 /**
- * Anasayfa hero'su (tasarım 01, 16): rozet, başlık, açıklama ve arama. Masaüstünde 4 alanlı arama formu ve sağda
+ * Anasayfa hero'su (tasarım 01, 16): rozet, başlık, açıklama ve arama. Masaüstünde tek satır arama çubuğu ve sağda
  * "yuva yolculuğu" videosu; mobilde tek arama kutusu + hızlı bağlantı çipleri. Şehir ve tür listeleri önbellekli
  * sözlükten.
  */

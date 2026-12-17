@@ -67,7 +67,8 @@ export type ListingDetailData = ListingCardData & {
     memberSince: string
     activeListings: number
   }
-  contact: { showPhone: boolean; phoneMasked: string | null }
+  /** guestPhone: üye olmayanlar da robot kontrolüyle görebilir. */
+  contact: { showPhone: boolean; phoneMasked: string | null; guestPhone: boolean }
   microchipNumber: string | null
 }
 

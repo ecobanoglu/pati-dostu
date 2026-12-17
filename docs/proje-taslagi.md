@@ -231,7 +231,7 @@ Teknik olarak `POST /ai/listing-assist/identify` görsel destekli bir modele fot
 - **Sol:** Başlık; şehir, ilçe, ilan no, tarih; görsel galerisi (lightbox); açıklama; yorumlar.
 - **Orta:** Özellik tablosu (tür, ırk, yaş, cinsiyet, boyut, aşı, kısırlaştırma, çip, ilan tarihi).
 - **Sağ:** İlan sahibi kartı (fotoğraf, ad soyad, kurumsal ise klinik/barınak rozeti); iletişim butonları; benzer ilanlar (aynı tür/şehirden rastgele 4).
-- **Telefon gizliliği:** Telefon numarası varsayılan olarak gizlidir ve varsayılan iletişim yolu "Mesaj gönder"dir. İlan sahibi ilan formunda "Telefonumu göster" seçeneğini açarsa, giriş yapmış kullanıcılara "Ara" ve "WhatsApp ile yaz" (`wa.me` + hazır mesaj) butonları da görünür.
+- **Telefon gizliliği:** Telefon numarası varsayılan olarak gizlidir ve varsayılan iletişim yolu "Mesaj gönder"dir. İlan sahibi ilan formunda "Telefonumu göster" seçeneğini açarsa, giriş yapmış kullanıcılara "Ara" ve "WhatsApp ile yaz" (`wa.me` + hazır mesaj) butonları da görünür. Formdaki "Üye olmayanlar da numaramı görebilsin" seçeneği (yeni ilanda açık başlar) açıksa misafirler de robot kontrolünden sonra görür: bilgisayarda QR kod, telefonda Turnstile.
 - Ek: Favorile, Paylaş, Şikayet et, görüntülenme sayısı.
 
 ### Topluluk
@@ -597,6 +597,7 @@ Her aşama sonunda çalışan bir sürüm preview ortamına çıkar; v1.1 ve son
 - Klinik rolünün yetkileri önerildiği gibi onaylandı.
 - Barınaklar klinikle aynı yetkilere sahip ayrı bir rolle temsil edilir: `shelter` (arayüzde "Barınak").
 - Telefon numarası varsayılan olarak gizlidir; ilan sahibi isterse gösterir. Gösterilecek numara profildeki ya da ilana özel farklı bir numara olabilir (`listing.contact_phone`); gösterim kapatılınca ilana özel numara saklanmaz.
+- Üye olmayanlara telefon numarası (Aralık 2026): "Numarayı göster" bilgisayarda QR kod açar (3 dakika, tek kullanımlık; telefonda Turnstile geçince pencere kendiliğinden kapanır ve numara görünür), telefonda doğrudan Turnstile. İlan sahibi formda kapatabilir (`listing.phone_public`; yeni ilanda açık, özellikten önceki ilanlarda kapalı — numaralar yalnız üyeler için paylaşılmıştı). IP başına günde 30 numara.
 - Her ilan yayın öncesi admin onayından geçer.
 - Teknolojiler Kasım 2026 itibarıyla son sürümleriyle kullanılır.
 - Kapsam dışı: favori karşılaştırma, uyum testi, dijital pet pasaportu.

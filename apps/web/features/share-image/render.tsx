@@ -12,7 +12,7 @@ import type { Locale } from "@/i18n/routing"
 import type { ListingDetailData } from "@/lib/listings"
 import { SHARE_FORMATS, type ShareFormat, type ShareTemplate } from "@/lib/share-image"
 
-import { BRAND, type ShareData, ShareImage } from "./templates"
+import { BRAND, FONT_FAMILY, type ShareData, ShareImage } from "./templates"
 
 /** "Melez / Bilinmiyor" ırkı görselde yazılmaz (bilgi vermez). */
 const MIXED_BREED_SLUG = "melez"
@@ -22,13 +22,13 @@ let fontsPromise: Promise<Font[]> | null = null
 
 /**
  * Nunito (latin + latin-ext: Türkçe ğ, ş, ı, İ) — assets/fonts altındaki woff dosyaları, süreç başına bir kez okunur.
- * Satori bir harfi ilk fontta bulamazsa listedeki sonrakine bakar; bu yüzden iki alt küme aynı adla verilir.
+ * İki alt kümenin adı farklıdır (`FONT_FAMILY`): harf ilkinde yoksa aynı kalınlıkta ikincisinden alınır.
  */
 function loadFonts(): Promise<Font[]> {
   fontsPromise ??= Promise.all(
     (["latin", "latin-ext"] as const).flatMap((subset) =>
       ([400, 800] as const).map(async (weight) => ({
-        name: "Nunito",
+        name: subset === "latin" ? "Nunito" : "NunitoExt",
         data: await readFile(join(process.cwd(), "assets", "fonts", `nunito-${subset}-${weight}-normal.woff`)),
         weight,
         style: "normal" as const,
@@ -173,7 +173,7 @@ export async function renderSiteImage(opts: { tagline: string; host: string }): 
         padding: "80px 96px",
         background: BRAND.purple,
         color: BRAND.white,
-        fontFamily: "Nunito",
+        fontFamily: FONT_FAMILY,
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 28 }}>

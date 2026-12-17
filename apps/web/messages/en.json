@@ -312,8 +312,10 @@
     "phoneSourceProfile": "From my profile: {phone}",
     "phoneSourceOther": "A different number",
     "contactPhone": "Phone shown on the listing",
-    "contactPhoneHint": "Shown only on this listing, to signed-in users; your profile doesn't change. If the number belongs to someone else, make sure you have their permission.",
+    "contactPhoneHint": "Shown only on this listing; your profile doesn't change. If the number belongs to someone else, make sure you have their permission.",
     "contactPhonePlaceholder": "05xx xxx xx xx",
+    "phonePublic": "Let non-members see my number",
+    "phonePublicHint": "Visitors see the number after confirming they're not a robot. When off, only signed-in users can see it.",
     "confirmNoFee": "I confirm this listing is free and I won't ask for any fee for the animal.",
     "acceptTerms": "I have read and accept the <kvkk>Privacy Notice (KVKK)</kvkk> and the <terms>Terms of Use</terms>.",
     "saveDraft": "Save as draft",
@@ -654,7 +656,7 @@
     "emailHint": "Your email address can't be changed for now.",
     "phone": "Phone",
     "phonePlaceholder": "05xx xxx xx xx",
-    "phoneHint": "Your number is hidden on listings by default; it's only shown to signed-in users on listings where you turn it on.",
+    "phoneHint": "Your number is hidden on listings by default; it's only shown on listings where you turn it on. You choose on each listing whether non-members can see it.",
     "passwordTitle": "Password",
     "currentPassword": "Current password",
     "newPassword": "New password",
@@ -1097,6 +1099,8 @@
     "ACCOUNT_BANNED": "Your account has been suspended.",
     "NOT_FOUND": "We couldn't find what you were looking for.",
     "TOO_MANY_REQUESTS": "Too many attempts. Please try again in a moment.",
+    "CAPTCHA_FAILED": "Verification failed. Please try again.",
+    "CHALLENGE_EXPIRED": "The QR code has expired. Get a new one.",
     "INTERNAL_ERROR": "Something went wrong. Please try again.",
     "TERMS_NOT_ACCEPTED": "You must accept the Privacy Notice and the Terms of Use.",
     "PASSWORD_WEAK": "Password must be at least 8 characters and contain letters and numbers.",
@@ -2576,7 +2580,7 @@
         },
         "phone": {
           "q": "Is my phone number visible?",
-          "a": "Not by default; communication happens through on-site messaging. If you turn on \"Show my phone\" on a listing, only signed-in users can see your number. Phone numbers never appear on share images."
+          "a": "Not by default; communication happens through on-site messaging. If you turn on \"Show my phone\" on a listing, signed-in users can see your number. If \"Let non-members see my number\" is on, visitors can also see it after confirming they're not a robot; you can turn this off in the listing form. Phone numbers never appear on share images."
         },
         "report": {
           "q": "How do I report a suspicious listing or message?",
@@ -2699,6 +2703,23 @@
       "read": "Message marked as read.",
       "replied": "Message marked as replied."
     }
+  },
+  "GuestPhone": {
+    "title": "Verify to see the number",
+    "close": "Close",
+    "qrText": "Scan the QR code with your phone's camera. After a quick check on your phone, the number appears here.",
+    "qrAlt": "Verification QR code to scan with your phone",
+    "preparing": "Preparing the QR code…",
+    "waiting": "Waiting for your phone…",
+    "newCode": "Get a new QR code",
+    "touchText": "The number appears once we've checked that you're not a robot.",
+    "retry": "Try again",
+    "signIn": "Or <a>sign in</a> to see the number right away.",
+    "checkTitle": "Number verification",
+    "checkText": "We're checking that you're not a robot. If a box appears, tap it.",
+    "doneTitle": "Verified",
+    "doneText": "The phone number is now shown on your computer. You can close this page.",
+    "expiredText": "This code has expired or has already been used. Get a new QR code on your computer."
   },
   "LlmsTxt": {
     "summary": "Pati Dostu (patidostu.org) is a free, purely non-profit platform in Türkiye that brings together adoption, foster home, lost and found pet listings, a community Q&A, and blog posts and news on pet care.",

@@ -5,6 +5,7 @@ import { ZodResponse } from "nestjs-zod"
 
 import type { AuthSession } from "../auth/auth.js"
 import { CurrentSession, Public, Roles } from "../auth/decorators.js"
+import { clientIp } from "../common/client-ip.js"
 import {
   AdminContactDetailDto,
   AdminContactPageDto,
@@ -13,7 +14,7 @@ import {
   ContactIdParamDto,
   UpdateContactDto,
 } from "./contact.dto.js"
-import { clientIp, ContactService } from "./contact.service.js"
+import { ContactService } from "./contact.service.js"
 
 /** İletişim formu (herkese açık; üye ise mesaj hesabına bağlanır). */
 @ApiTags("contact")

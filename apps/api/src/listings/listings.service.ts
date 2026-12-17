@@ -26,6 +26,7 @@ import { and, asc, count, desc, eq, inArray, isNull, ne, type SQL, sql } from "d
 import type { AuthSession } from "../auth/auth.js"
 import { AppException, ErrorCode } from "../common/errors.js"
 import { InjectDb } from "../database/database.module.js"
+import { TurnstileService } from "./turnstile.service.js"
 import { ModerationService } from "../moderation/moderation.service.js"
 import { NotificationsService } from "../notifications/notifications.service.js"
 import { RateLimitService } from "../redis/rate-limit.service.js"
@@ -97,6 +98,7 @@ const cardColumns = {
 export class ListingsService {
   constructor(
     @InjectDb() private readonly db: Database,
+    private readonly turnstile: TurnstileService,
     private readonly images: ListingImagesService,
     private readonly moderation: ModerationService,
     private readonly storage: StorageService,
@@ -263,6 +265,7 @@ export class ListingsService {
       districtId: row.l.districtId,
       microchipNumber: row.l.microchipNumber,
       showPhone: row.l.showPhone,
+      phonePublic: row.l.phonePublic,
       contactPhone: row.l.contactPhone,
       images: keys.map((key) => ({ key, url: this.storage.imageUrl(key, "thumb") })),
       reviewNote: row.l.reviewNote,
@@ -341,7 +344,11 @@ export class ListingsService {
         memberSince: row.owner.createdAt.toISOString(),
         activeListings: active?.value ?? 0,
       },
-      contact: { showPhone, phoneMasked: showPhone ? maskPhone(phone ?? "") : null },
+      contact: {
+        showPhone,
+        phoneMasked: showPhone ? maskPhone(phone ?? "") : null,
+        guestPhone: showPhone && row.l.phonePublic && this.turnstile.enabled,
+      },
       microchipNumber: isAdmin ? row.l.microchipNumber : null,
     }
   }
@@ -366,6 +373,29 @@ export class ListingsService {
     const phone = row?.contactPhone ?? row?.ownerPhone
     if (!row || !phone || (!privileged && (row.status !== "active" || !row.showPhone))) throw this.notFound()
     return { phone }
+  }
+
+  /**
+   * Misafire gösterilebilecek telefon (GuestPhoneService; robot kontrolünü çağıran yapar): yayındaki ilan, "Telefonumu
+   * göster" ve "Üye olmayanlar da görebilsin" açık, Turnstile ayarlı. Aksi hâlde 404.
+   */
+  async guestPhone(ref: string): Promise<{ listingId: string; phone: string }> {
+    const [row] = await this.db
+      .select({ listingId: listing.id, contactPhone: listing.contactPhone, ownerPhone: user.phone })
+      .from(listing)
+      .innerJoin(user, eq(user.id, listing.ownerId))
+      .where(
+        and(
+          this.refCondition(ref),
+          eq(listing.status, "active"),
+          eq(listing.showPhone, true),
+          eq(listing.phonePublic, true),
+          isNull(listing.deletedAt)
+        )
+      )
+    const phone = row?.contactPhone ?? row?.ownerPhone
+    if (!row || !phone || !this.turnstile.enabled) throw this.notFound()
+    return { listingId: row.listingId, phone }
   }
 
   /** Görüntülenme sayısını artırır (yalnızca yayındaki ilan; sahibinin kendi bakışı sayılmaz). */
@@ -625,6 +655,7 @@ export class ListingsService {
       lastSeenLat: hasLocation ? (body.lastSeenLat ?? null) : null,
       lastSeenLng: hasLocation ? (body.lastSeenLng ?? null) : null,
       showPhone: body.showPhone,
+      phonePublic: body.showPhone && body.phonePublic,
       contactPhone: body.showPhone ? (body.contactPhone ?? null) : null,
     }
   }

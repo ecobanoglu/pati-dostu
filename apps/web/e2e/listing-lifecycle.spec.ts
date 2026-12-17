@@ -186,7 +186,11 @@ test("ilana özel iletişim telefonu", async ({ page, context, browser }) => {
     const admin = await Api.signIn((await createUser({ admin: true })).email)
     const item = await createListing(api, { approver: admin, showPhone: true, contactPhone: "0555 000 01 11" })
     const detail = await (await fetch(`${API_URL}/api/v1/listings/${item.listingNo}?locale=tr`)).text()
-    expect(JSON.parse(detail).contact).toEqual({ showPhone: true, phoneMasked: "0555 *** ** 11" })
+    expect(JSON.parse(detail).contact).toEqual({
+      showPhone: true,
+      phoneMasked: "0555 *** ** 11",
+      guestPhone: false,
+    })
     expect(detail).not.toContain("5550000111")
     expect((await fetch(`${API_URL}/api/v1/listings/${item.listingNo}/phone`)).status).toBe(401)
 

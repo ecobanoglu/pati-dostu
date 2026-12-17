@@ -82,6 +82,8 @@ export default defineConfig({
         UPSTASH_REDIS_REST_TOKEN: "",
         RESEND_API_KEY: "",
         CONTACT_INBOX_EMAIL: "iletisim-e2e@example.com",
+        // Cloudflare'in herkese açık "her zaman geçer" deneme anahtarı
+        TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA",
         CONTENT_AGENT_TOKEN: "e2e-icerik-ajani-anahtari-0123456789",
       },
     },
@@ -104,6 +106,7 @@ export default defineConfig({
         BETTER_AUTH_URL: API_URL,
         NEXT_PUBLIC_SITE_ENV: "",
         NEXT_PUBLIC_MAINTENANCE_WINDOW: "",
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
       },
     },
   ],

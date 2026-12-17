@@ -1,5 +1,8 @@
 import {
   ageGroups,
+  confirmPhoneChallengeSchema,
+  guestPhoneSchema,
+  phoneChallengePollSchema,
   genders,
   listingImagesSchema,
   listingOwnerStatusSchema,
@@ -134,7 +137,12 @@ export class ListingDetailDto extends createZodDto(
        * kullanıcıya, ayrı uçtan (GET /listings/{ref}/phone) verilir; böylece detay herkese açık önbelleğe alınabilir
        * ve numara sayfa kaynağında yer almaz.
        */
-      contact: z.object({ showPhone: z.boolean(), phoneMasked: z.string().nullable() }),
+      contact: z.object({
+        showPhone: z.boolean(),
+        phoneMasked: z.string().nullable(),
+        /** Üye olmayanlar da (robot kontrolüyle) görebilir: POST /listings/{ref}/phone/guest ya da …/challenge. */
+        guestPhone: z.boolean(),
+      }),
       /** Yalnızca admin görür; diğerlerine null. */
       microchipNumber: z.string().nullable(),
     })
@@ -152,6 +160,8 @@ export class OwnListingDto extends createZodDto(
       districtId: z.uuid().nullable(),
       microchipNumber: z.string().nullable(),
       showPhone: z.boolean(),
+      /** Üye olmayanlar da robot kontrolüyle görebilir. */
+      phonePublic: z.boolean(),
       /** İlana özel telefon (E.164); null = profildeki numara. */
       contactPhone: z.string().nullable(),
       images: z.array(z.object({ key: z.string(), url: z.string() })),
@@ -264,4 +274,23 @@ export class ReviewInfoDto extends createZodDto(reviewInfoSchema) {}
 
 export class RejectionReasonListDto extends createZodDto(
   z.array(z.object({ id: z.uuid(), slug: z.string(), label: z.string() })).meta({ id: "RejectionReasonList" })
+) {}
+
+/** Telefondaki misafirin isteği: Turnstile yanıtı. */
+export class GuestPhoneDto extends createZodDto(guestPhoneSchema) {}
+
+/** QR'ı okutan telefonun onayı. */
+export class ConfirmPhoneChallengeDto extends createZodDto(confirmPhoneChallengeSchema) {}
+
+/** Bilgisayarın onay sorgusu. */
+export class PhoneChallengePollDto extends createZodDto(phoneChallengePollSchema) {}
+
+/** Başlatılan doğrulama: `token` QR koda, `secret` yalnız isteyen tarayıcıya. */
+export class PhoneChallengeDto extends createZodDto(
+  z.object({ token: z.string(), secret: z.string(), expiresAt: z.iso.datetime() }).meta({ id: "PhoneChallenge" })
+) {}
+
+/** Doğrulamanın durumu: onaylanana kadar `phone` null. */
+export class PhoneChallengeStatusDto extends createZodDto(
+  z.object({ phone: z.string().nullable() }).meta({ id: "PhoneChallengeStatus" })
 ) {}

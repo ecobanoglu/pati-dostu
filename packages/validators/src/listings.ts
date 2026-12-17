@@ -97,6 +97,8 @@ const fields = {
   lastSeenLat: z.number().min(-90).max(90).nullable().optional(),
   lastSeenLng: z.number().min(-180).max(180).nullable().optional(),
   showPhone: z.boolean().default(false),
+  /** Üye olmayanlar da (robot kontrolüyle) görebilsin; gönderilmezse kapalı. showPhone kapalıyken anlamsız. */
+  phonePublic: z.boolean().default(false),
   /** İlana özel cep telefonu (05xx…; +90… olarak saklanır). Boşsa ve showPhone açıksa profildeki numara gösterilir. */
   contactPhone: z
     .string()
@@ -156,6 +158,7 @@ export const draftListingSchema = z
     lastSeenLat: fields.lastSeenLat,
     lastSeenLng: fields.lastSeenLng,
     showPhone: fields.showPhone,
+    phonePublic: fields.phonePublic,
     contactPhone: fields.contactPhone,
     images: fields.images,
     confirmNoFee: z.boolean().optional(),
@@ -187,6 +190,20 @@ export const listingOwnerStatusSchema = z.object({
 export const listingImagesSchema = z.object({
   images: fields.images,
 })
+
+// --- Misafire telefon numarası ------------------------------------------------
+
+/** Turnstile yanıtı (Cloudflare en fazla 2048 karakter üretir). */
+const captcha = z.string().min(1).max(2048)
+/** Doğrulama anahtarları: 24 bayt, base64url. */
+const challengeKey = z.string().regex(/^[\w-]{32}$/)
+
+/** POST /listings/{ref}/phone/guest */
+export const guestPhoneSchema = z.object({ captcha })
+/** POST /phone-challenges/confirm (QR'ı okutan telefon) */
+export const confirmPhoneChallengeSchema = z.object({ token: challengeKey, captcha })
+/** POST /phone-challenges/poll (QR'ı gösteren bilgisayar) */
+export const phoneChallengePollSchema = z.object({ secret: challengeKey })
 
 // --- Listeleme ---------------------------------------------------------------
 

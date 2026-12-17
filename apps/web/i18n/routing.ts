@@ -39,6 +39,8 @@ export const routing = defineRouting({
     // (proxy.ts). /ilan/{slug}-{ilanNo} kısa kalıcı bağlantıdır (e-posta, bildirim, QR), asıl adrese yönlenir.
     "/listing/[species]/[slug]": { tr: "/[species]-sahiplendirme/[slug]", en: "/[species]-adoption/[slug]" },
     "/listing-link/[slug]": { tr: "/ilan/[slug]", en: "/listing/[slug]" },
+    // QR kodla telefon numarası doğrulaması (telefonun açtığı sayfa; anahtar adresin # bölümünde).
+    "/phone-check": { tr: "/numara-dogrula", en: "/phone-check" },
     "/post-listing": { tr: "/ilan-ver", en: "/post-listing" },
     "/community": { tr: "/topluluk", en: "/community" },
     "/community/ask": { tr: "/topluluk/soru-sor", en: "/community/ask" },

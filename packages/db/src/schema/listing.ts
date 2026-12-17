@@ -76,6 +76,8 @@ export const listing = pgTable(
     // İletişim
     /** Varsayılan gizli; açıksa giriş yapmış kullanıcılara Ara / WhatsApp görünür. */
     showPhone: boolean().notNull().default(false),
+    /** Üye olmayanlar da robot kontrolüyle (QR / Turnstile) görebilir. Formda açık başlar; eski ilanlarda kapalı. */
+    phonePublic: boolean().notNull().default(false),
     /** İlana özel telefon (E.164); boşsa ilan sahibinin profilindeki numara gösterilir. Yalnız showPhone açıkken dolu. */
     contactPhone: text(),
 
@@ -127,6 +129,28 @@ export const listingImage = pgTable(
     ...timestamps,
   },
   (t) => [index().on(t.listingId), index().on(t.imageHash)]
+)
+
+/**
+ * Misafirin bilgisayarda QR kodla telefon numarası doğrulaması (~3 dk). Anahtarların yalnız özeti saklanır; numara
+ * verilince satır silinir, süresi geçenler yeni doğrulama başlarken temizlenir (yumuşak silme yok).
+ */
+export const phoneChallenge = pgTable(
+  "phone_challenge",
+  {
+    id: id(),
+    listingId: uuid()
+      .notNull()
+      .references(() => listing.id, { onDelete: "cascade" }),
+    /** QR koddaki anahtar (telefon onaylar). */
+    tokenHash: text().notNull().unique(),
+    /** İsteyen tarayıcının anahtarı (numarayı alır). */
+    secretHash: text().notNull().unique(),
+    confirmedAt: timestamp({ withTimezone: true }),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index().on(t.expiresAt)]
 )
 
 export const listingShareImage = pgTable(

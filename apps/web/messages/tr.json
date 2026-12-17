@@ -312,8 +312,10 @@
     "phoneSourceProfile": "Profilimdeki: {phone}",
     "phoneSourceOther": "Farklı bir numara",
     "contactPhone": "İlanda gösterilecek telefon",
-    "contactPhoneHint": "Yalnızca bu ilanda, giriş yapmış kullanıcılara gösterilir; profiliniz değişmez. Numara başkasına aitse iznini aldığınızdan emin olun.",
+    "contactPhoneHint": "Yalnızca bu ilanda gösterilir; profiliniz değişmez. Numara başkasına aitse iznini aldığınızdan emin olun.",
     "contactPhonePlaceholder": "05xx xxx xx xx",
+    "phonePublic": "Üye olmayanlar da numaramı görebilsin",
+    "phonePublicHint": "Ziyaretçiler numarayı robot olmadıklarını doğruladıktan sonra görür. Kapalıyken yalnızca giriş yapmış kullanıcılar görür.",
     "confirmNoFee": "Bu ilanın ücretsiz olduğunu, hayvan için ücret talep etmeyeceğimi onaylıyorum.",
     "acceptTerms": "<kvkk>KVKK Aydınlatma Metni</kvkk>'ni ve <terms>Kullanım Şartları</terms>'nı okudum, kabul ediyorum.",
     "saveDraft": "Taslak olarak kaydet",
@@ -654,7 +656,7 @@
     "emailHint": "E-posta adresi şimdilik değiştirilemez.",
     "phone": "Telefon",
     "phonePlaceholder": "05xx xxx xx xx",
-    "phoneHint": "Numaranız ilanlarda varsayılan olarak gizlidir; yalnızca açtığınız ilanlarda giriş yapmış kullanıcılara gösterilir.",
+    "phoneHint": "Numaranız ilanlarda varsayılan olarak gizlidir; yalnızca açtığınız ilanlarda gösterilir. Üye olmayanların görüp göremeyeceğini ilanda seçersiniz.",
     "passwordTitle": "Şifre",
     "currentPassword": "Mevcut şifre",
     "newPassword": "Yeni şifre",
@@ -1097,6 +1099,8 @@
     "ACCOUNT_BANNED": "Hesabınız askıya alınmış.",
     "NOT_FOUND": "Aradığınız kayıt bulunamadı.",
     "TOO_MANY_REQUESTS": "Çok fazla deneme yaptınız. Lütfen biraz sonra tekrar deneyin.",
+    "CAPTCHA_FAILED": "Doğrulama yapılamadı. Lütfen tekrar deneyin.",
+    "CHALLENGE_EXPIRED": "QR kodun süresi doldu. Yeni bir kod alın.",
     "INTERNAL_ERROR": "Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.",
     "TERMS_NOT_ACCEPTED": "KVKK Aydınlatma Metni ve Kullanım Şartları kabul edilmelidir.",
     "PASSWORD_WEAK": "Şifre en az 8 karakter olmalı; harf ve rakam içermelidir.",
@@ -2576,7 +2580,7 @@
         },
         "phone": {
           "q": "Telefon numaram görünür mü?",
-          "a": "Varsayılan olarak hayır; iletişim site içi mesajlaşmayla olur. İlanda \"Telefonumu göster\"i açarsanız numaranız yalnızca giriş yapmış kullanıcılara gösterilir. Paylaşım görsellerinde telefon numarası hiçbir zaman yer almaz."
+          "a": "Varsayılan olarak hayır; iletişim site içi mesajlaşmayla olur. İlanda \"Telefonumu göster\"i açarsanız giriş yapmış kullanıcılar numaranızı görebilir. \"Üye olmayanlar da görebilsin\" seçeneği açıksa ziyaretçiler de robot olmadıklarını doğrulayarak görebilir; bu seçeneği ilan formunda kapatabilirsiniz. Paylaşım görsellerinde telefon numarası hiçbir zaman yer almaz."
         },
         "report": {
           "q": "Şüpheli bir ilan veya mesajı nasıl bildiririm?",
@@ -2699,6 +2703,23 @@
       "read": "Mesaj okundu olarak işaretlendi.",
       "replied": "Mesaj yanıtlandı olarak işaretlendi."
     }
+  },
+  "GuestPhone": {
+    "title": "Numarayı görmek için doğrula",
+    "close": "Kapat",
+    "qrText": "QR kodu telefonunuzun kamerasıyla okutun. Telefonunuzda kısa bir kontrol yapılır, ardından numara burada görünür.",
+    "qrAlt": "Telefonla okutulacak doğrulama QR kodu",
+    "preparing": "QR kod hazırlanıyor…",
+    "waiting": "Telefonunuz bekleniyor…",
+    "newCode": "Yeni QR kod al",
+    "touchText": "Robot olmadığınızı doğruladığımızda numara görünür.",
+    "retry": "Tekrar dene",
+    "signIn": "Ya da <a>giriş yapın</a>, numarayı doğrudan görün.",
+    "checkTitle": "Numara doğrulaması",
+    "checkText": "Robot olmadığınızı kontrol ediyoruz. Kutu görünürse dokunun.",
+    "doneTitle": "Doğrulandı",
+    "doneText": "Telefon numarası bilgisayarınızda göründü. Bu sayfayı kapatabilirsiniz.",
+    "expiredText": "Bu kodun süresi dolmuş ya da kod zaten kullanılmış. Bilgisayarınızdan yeni bir QR kod alın."
   },
   "LlmsTxt": {
     "summary": "Pati Dostu (patidostu.org), Türkiye'de sahiplendirme, geçici yuva, kayıp ve bulunan hayvan ilanlarını, topluluk soru-cevabını ve evcil hayvan bakımı üzerine blog yazılarıyla haberleri bir araya getiren, tamamen sosyal sorumluluk amaçlı ücretsiz bir platformdur.",

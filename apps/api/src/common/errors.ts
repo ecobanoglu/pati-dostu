@@ -64,6 +64,10 @@ export const ErrorCode = {
   SPECIES_INVALID: "SPECIES_INVALID",
   /** "Telefonumu göster" açık ama profilde telefon yok. */
   PHONE_REQUIRED: "PHONE_REQUIRED",
+  /** "Robot değilim" kontrolü (Turnstile) geçilemedi. */
+  CAPTCHA_FAILED: "CAPTCHA_FAILED",
+  /** QR kodla telefon doğrulamasının süresi doldu ya da kullanıldı. */
+  CHALLENGE_EXPIRED: "CHALLENGE_EXPIRED",
   /** Fotoğraf anahtarı geçersiz: başkasına ait, yüklenmemiş, bozuk ya da desteklenmeyen dosya. */
   IMAGE_INVALID: "IMAGE_INVALID",
   // Hesap

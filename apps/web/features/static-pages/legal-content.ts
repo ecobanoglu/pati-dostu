@@ -28,7 +28,7 @@ const CONTACT = "iletisim@patidostu.org"
 const PROCESSORS = [
   "Vercel Inc. — web sitesinin ve API'nin barındırılması (ABD)",
   "Supabase Inc. — veritabanı barındırma (AB — Frankfurt, Almanya)",
-  "Cloudflare Inc. — fotoğraf ve dosya depolama (R2)",
+  "Cloudflare Inc. — fotoğraf ve dosya depolama (R2); telefon numarası görüntülenirken robot kontrolü (Turnstile)",
   "Resend (Plus Five Five Inc.) — işlem ve bildirim e-postalarının gönderimi (ABD)",
   "Upstash Inc. — kötüye kullanımı önlemek için istek sınırlama (AB — Frankfurt, Almanya)",
 ]
@@ -99,7 +99,7 @@ export const legalDocs: Record<LegalSlug, LegalDoc> = {
         id: "aktarim",
         title: "5. Aktarım",
         blocks: [
-          "İlanlarınızda yayınlanan bilgiler (ilan metni, fotoğraflar, il / ilçe, adınızın kısaltılmış hâli) herkese açıktır. Telefon numaranız varsayılan olarak gizlidir; yalnız siz açarsanız giriş yapmış kullanıcılara gösterilir.",
+          'İlanlarınızda yayınlanan bilgiler (ilan metni, fotoğraflar, il / ilçe, adınızın kısaltılmış hâli) herkese açıktır. Telefon numaranız varsayılan olarak gizlidir; yalnız siz açarsanız giriş yapmış kullanıcılara, ayrıca "Üye olmayanlar da numaramı görebilsin" seçeneği açıksa robot kontrolünü geçen ziyaretçilere gösterilir.',
           "Platformun çalışması için aşağıdaki hizmet sağlayıcılarla, yalnız hizmetin gerektirdiği ölçüde veri paylaşılır. Bu sağlayıcıların bir kısmı yurt dışındadır; aktarım KVKK m.9 kapsamındaki güvencelerle (ör. standart sözleşme) yapılır [hukuki danışmanla teyit edilecek]:",
           { list: PROCESSORS },
           "Bunun dışında kişisel verileriniz yalnızca yasal zorunluluk hâlinde yetkili kamu kurum ve kuruluşlarına aktarılır; reklam veya pazarlama amacıyla üçüncü kişilerle paylaşılmaz.",
@@ -172,7 +172,7 @@ export const legalDocs: Record<LegalSlug, LegalDoc> = {
               "Klinik ve barınak hesaplarında kurum adı ve onaylanan kurum bilgileri.",
             ],
           },
-          'E-posta adresiniz hiçbir zaman herkese gösterilmez. Telefon numaranız varsayılan olarak gizlidir; ilanda göstermeyi seçerseniz yalnızca giriş yapmış kullanıcılar "Numarayı göster" ile görebilir. Paylaşım görsellerinde telefon numarası asla yer almaz.',
+          'E-posta adresiniz hiçbir zaman herkese gösterilmez. Telefon numaranız varsayılan olarak gizlidir; ilanda göstermeyi seçerseniz giriş yapmış kullanıcılar "Numarayı göster" ile görebilir. "Üye olmayanlar da numaramı görebilsin" seçeneği açıksa ziyaretçiler de robot kontrolünü geçerek görebilir; bu seçeneği ilan formunda kapatabilirsiniz. Kontrol sırasında ziyaretçinin IP adresi ve tarayıcı bilgileri Cloudflare (Turnstile) tarafından işlenir. Paylaşım görsellerinde telefon numarası asla yer almaz.',
         ],
       },
       {
@@ -232,6 +232,7 @@ export const legalDocs: Record<LegalSlug, LegalDoc> = {
               "Dil tercihi: siteyi hangi dilde gördüğünüzü hatırlar.",
             ],
           },
+          "Üye olmadan bir ilanın telefon numarasını görmek istediğinizde robot kontrolü için Cloudflare Turnstile yüklenir; bu hizmet yalnızca güvenlik amacıyla tarayıcınızdan teknik bilgiler okuyabilir.",
           "Ayrıca tarayıcınızın yerel depolamasında, size kolaylık sağlayan ve sunucuya gönderilmeyen tercihler tutulur (ör. ilanları ızgara mı liste olarak gördüğünüz, bir ilanı bu oturumda görüntülediğiniz).",
         ],
       },

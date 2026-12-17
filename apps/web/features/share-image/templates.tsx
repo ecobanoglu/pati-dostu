@@ -16,6 +16,12 @@ export const BRAND = {
   white: "#ffffff",
 } as const
 
+/**
+ * Yazı tipi: Türkçe'ye özgü harfler (ğ, ş, ı, İ) ayrı dosyada olduğu için ayrı adla verilir. İkisi aynı adı taşısa Satori
+ * eksik harfi kalınlığa bakmadan ilk bulduğu dosyadan alıyor, kalın yazıda bu harfler ince çıkıyordu.
+ */
+export const FONT_FAMILY = "Nunito, NunitoExt"
+
 /** Şablonun ihtiyaç duyduğu, ilandan hazırlanmış metinler ve görseller. Telefon numarası bilerek yoktur. */
 export type ShareData = {
   /** Hayvanın adı (yoksa ilan başlığı). */
@@ -233,8 +239,18 @@ function Polaroid({ data, story }: Props) {
   )
 }
 
+/**
+ * Afiş başlığının yazı boyutu: "KAYIP" tam boyda, uzun başlıklar ("GEÇİCİ YUVA ARIYOR") tek satıra sığacak kadar küçük.
+ * Kalın büyük harf, harf aralığıyla birlikte yaklaşık 0,76 em yer kaplar; kullanılabilir genişlik ~1000 px.
+ */
+function posterTitleSize(title: string, base: number): number {
+  return Math.min(base, Math.floor(1000 / (title.length * 0.76)))
+}
+
 /** Afiş: bordo çerçeve, üstte büyük "KAYIP" başlığı, fotoğraf + bilgiler, altta logo + ilan no ve QR. */
 function Poster({ data, story }: Props) {
+  const titleSize = posterTitleSize(data.badge, story ? 170 : 130)
+  const titleSpacing = Math.round(titleSize * 0.1)
   return (
     <div
       style={{
@@ -253,9 +269,12 @@ function Poster({ data, story }: Props) {
           padding: story ? "40px 0 48px" : "18px 0 26px",
           lineHeight: 1.1,
           color: BRAND.white,
-          fontSize: story ? 170 : 130,
+          fontSize: titleSize,
           fontWeight: 800,
-          letterSpacing: 18,
+          letterSpacing: titleSpacing,
+          // Son harften sonraki boşluk başlığı sola kaydırmasın.
+          paddingLeft: titleSpacing,
+          whiteSpace: "nowrap",
         }}
       >
         {data.badge}
@@ -507,7 +526,7 @@ export function ShareImage({
 }) {
   const Template = TEMPLATES[template]
   return (
-    <div style={{ display: "flex", width: "100%", height: "100%", fontFamily: "Nunito" }}>
+    <div style={{ display: "flex", width: "100%", height: "100%", fontFamily: FONT_FAMILY }}>
       <Template data={data} story={format === "story"} />
     </div>
   )

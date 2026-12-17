@@ -4,6 +4,7 @@ import { Lock, MessageCircle, Pencil, Phone } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
 
+import { TURNSTILE_SITE_KEY } from "@/components/form/turnstile"
 import { buttonVariants } from "@/components/ui/button"
 import { Link } from "@/i18n/navigation"
 import { apiFetch } from "@/lib/api-browser"
@@ -12,6 +13,7 @@ import type { ListingDetailData } from "@/lib/listings"
 import { formatPhone } from "@/lib/phone"
 import { cn } from "@/lib/utils"
 
+import { GuestPhoneDialog } from "./guest-phone-dialog"
 import { FavoriteButton } from "@/components/listing/favorite-button"
 import { ReportButton } from "@/components/dialog/report-dialog"
 
@@ -84,7 +86,8 @@ function OwnerHeading({ owner, size }: { owner: ContactProps["owner"]; size: "lg
 
 /**
  * Telefon numarası: maskeli gösterilir; "Numarayı göster" giriş yapmış kullanıcıya tam numarayı API'den getirir
- * (GET /listings/{no}/phone), ardından "Ara" ve "WhatsApp ile yaz" görünür. Misafir giriş sayfasına yönlendirilir.
+ * (GET /listings/{no}/phone), ardından "Ara" ve "WhatsApp ile yaz" görünür. Misafir: ilan sahibi izin verdiyse doğrulama
+ * penceresi (bilgisayarda QR, telefonda Turnstile), vermediyse giriş sayfası.
  * İlan sahibi numarasını paylaşmıyorsa bilgi kutusu gösterilir.
  */
 function PhoneBlock({ listingNo, title, contact, viewer, next, compact }: ContactProps & { compact?: boolean }) {
@@ -93,6 +96,8 @@ function PhoneBlock({ listingNo, title, contact, viewer, next, compact }: Contac
   const [phone, setPhone] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [verifying, setVerifying] = useState(false)
+  const needsSignIn = viewer === "guest" && !(contact.guestPhone && TURNSTILE_SITE_KEY)
 
   /** Tam numarayı API'den ister. */
   async function reveal() {
@@ -130,7 +135,7 @@ function PhoneBlock({ listingNo, title, contact, viewer, next, compact }: Contac
           {phone ? formatPhone(phone) : contact.phoneMasked}
         </span>
         {!phone &&
-          (viewer === "guest" ? (
+          (needsSignIn ? (
             <Link
               href={{ pathname: "/sign-in", query: { next } }}
               className="min-h-tap content-center text-sm font-bold whitespace-nowrap text-primary"
@@ -141,7 +146,7 @@ function PhoneBlock({ listingNo, title, contact, viewer, next, compact }: Contac
           ) : (
             <button
               type="button"
-              onClick={reveal}
+              onClick={viewer === "guest" ? () => setVerifying(true) : reveal}
               disabled={loading}
               className="min-h-tap text-sm font-bold whitespace-nowrap text-primary disabled:opacity-60"
             >
@@ -149,6 +154,17 @@ function PhoneBlock({ listingNo, title, contact, viewer, next, compact }: Contac
             </button>
           ))}
       </div>
+      {verifying && (
+        <GuestPhoneDialog
+          listingNo={listingNo}
+          next={next}
+          onPhone={(value) => {
+            setPhone(value)
+            setVerifying(false)
+          }}
+          onClose={() => setVerifying(false)}
+        />
+      )}
       {error && (
         <p role="alert" className="text-sm font-bold text-danger">
           {error}

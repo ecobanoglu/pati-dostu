@@ -38,6 +38,8 @@ const envSchema = z.object({
     (v) => (typeof v === "string" ? v.trim() || undefined : v),
     z.string().min(32).optional()
   ),
+  /** Cloudflare Turnstile gizli anahtarı; boşsa misafirler telefon numarasını göremez (yalnız üyeler). */
+  TURNSTILE_SECRET_KEY: optional,
   SMTP_HOST: optional,
   SMTP_PORT: z.coerce.number().int().default(1025),
 
@@ -72,6 +74,9 @@ const PRODUCTION_REQUIRED = [
 
 const checkedEnvSchema = envSchema.superRefine((value, ctx) => {
   if (value.NODE_ENV !== "production") return
+  // Cloudflare'in herkese açık deneme anahtarları (1x00…, 2x00…, 3x00…) her yanıtı kabul eder: korumasız kalınmasın.
+  if (/^[123]x0{10}/.test(value.TURNSTILE_SECRET_KEY ?? ""))
+    ctx.addIssue({ code: "custom", path: ["TURNSTILE_SECRET_KEY"], message: "yayında deneme anahtarı olamaz" })
   for (const key of PRODUCTION_REQUIRED) {
     const raw = process.env[key]
     if (!raw) ctx.addIssue({ code: "custom", path: [key], message: "yayında zorunlu" })

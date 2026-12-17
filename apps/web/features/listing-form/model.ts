@@ -26,6 +26,7 @@ export type OwnListing = {
   districtId: string | null
   lastSeenAddress: string | null
   showPhone: boolean
+  phonePublic: boolean
   /** İlana özel telefon (E.164); null = profildeki numara. */
   contactPhone: string | null
   images: Array<{ key: string; url: string }>
@@ -55,6 +56,8 @@ export type FormValues = {
   districtId: string
   lastSeenAddress: string
   showPhone: boolean
+  /** Üye olmayanlar da robot kontrolüyle görebilsin (yalnız showPhone açıkken). */
+  phonePublic: boolean
   /** Yalnızca formda: ilanda profildeki numara mı, ilana özel bir numara mı gösterilecek. */
   phoneSource: "profile" | "other"
   contactPhone: string
@@ -95,6 +98,8 @@ export function initialValues(
     districtId: listing?.districtId ?? "",
     lastSeenAddress: listing?.lastSeenAddress ?? "",
     showPhone: listing?.showPhone ?? defaultShowPhone,
+    // Telefonu zaten gösterilen ilanda sahibinin seçimi; diğerlerinde açık başlar (karar).
+    phonePublic: listing?.showPhone ? listing.phonePublic : true,
     phoneSource: listing?.contactPhone || !hasProfilePhone ? "other" : "profile",
     contactPhone: listing?.contactPhone ? formatPhone(listing.contactPhone) : "",
     images: listing?.images.map((i) => i.key) ?? [],
@@ -130,6 +135,7 @@ export function toPayload(v: FormValues, submit: boolean) {
     districtId: orNull(v.districtId),
     lastSeenAddress: v.lastSeenAddress,
     showPhone: v.showPhone,
+    phonePublic: v.showPhone && v.phonePublic,
     contactPhone: usesOtherPhone(v) ? v.contactPhone : "",
     images: v.images,
     confirmNoFee: v.confirmNoFee,
@@ -144,7 +150,7 @@ export const STEPS = [
   { sections: ["location"], fields: ["cityId", "districtId", "lastSeenAddress"] },
   { sections: ["photos"], fields: ["images"] },
   { sections: ["description", "features"], fields: ["description", "microchipNumber", "source"] },
-  { sections: ["contact"], fields: ["showPhone", "contactPhone", "confirmNoFee", "acceptTerms"] },
+  { sections: ["contact"], fields: ["showPhone", "phonePublic", "contactPhone", "confirmNoFee", "acceptTerms"] },
 ] as const satisfies ReadonlyArray<{ sections: readonly SectionKey[]; fields: readonly FieldName[] }>
 
 export type SectionKey = "type" | "animal" | "location" | "photos" | "description" | "features" | "contact"

@@ -661,6 +661,21 @@ export function ListingForm({
                 </Field>
               </div>
             )}
+            {values.showPhone && (
+              <Controller
+                control={control}
+                name="phonePublic"
+                render={({ field }) => (
+                  <Switch
+                    id="phonePublic"
+                    checked={field.value}
+                    onChange={field.onChange}
+                    label={t("phonePublic")}
+                    description={t("phonePublicHint")}
+                  />
+                )}
+              />
+            )}
             <div className="border-t border-border pt-2">
               <Checkbox
                 id="confirmNoFee"

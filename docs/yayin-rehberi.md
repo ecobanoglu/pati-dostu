@@ -120,10 +120,13 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
    | `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | R2 API token değerleri |
    | `S3_BUCKET` | `pati-dostu` |
    | `S3_PUBLIC_URL` | `https://cdn.patidostu.org` |
+   | `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile gizli anahtarı (aşağıda; boşsa numarayı yalnız üyeler görür) |
    | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | isteğe bağlı (10. adım) |
 
    `NODE_ENV`'i girme; Vercel `production` verir. API yayında bu listeden biri eksikse ya da `localhost` içeriyorsa
    açılmaz ve hatada eksikleri sayar (`apps/api/src/config/env.ts`) — Vercel → Logs'tan görülür.
+   **Turnstile:** Cloudflare paneli → **Turnstile** → Add widget → alan adı `patidostu.org`, mod **Managed**. "Site Key"
+   web projesine, "Secret Key" API projesine girilir.
 3. **Deploy**. Sonra Settings → **Domains** → `api.patidostu.org` ekle; Vercel'in verdiği CNAME kaydını Cloudflare'e
    **DNS only** olarak gir.
 4. Kontrol: `https://api.patidostu.org/api/v1/health` → `{"status":"ok",…}`. (Swagger yayında kapalıdır.)
@@ -140,6 +143,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
    | `NEXT_PUBLIC_SITE_URL` | `https://patidostu.org` | hepsi |
    | `NEXT_PUBLIC_LOCALES` | `tr` | hepsi |
    | `NEXT_PUBLIC_SITE_ENV` | `production` | **yalnız Production** (önizlemeler arama motorlarına kapalı kalsın) |
+   | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile site anahtarı | Production |
    | `NEXT_PUBLIC_GOOGLE_AUTH` | `false` (Google girişi kurulunca `true`) | hepsi |
    | `NEXT_PUBLIC_MAINTENANCE_WINDOW` | boş; planlı bakımda ör. `3 Aralık 03:00–04:00` | isteğe bağlı |
 

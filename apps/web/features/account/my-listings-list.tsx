@@ -7,7 +7,7 @@ import { useState } from "react"
 
 import { ConfirmDialog } from "@/components/dialog/confirm-dialog"
 import { PdMark } from "@/components/brand/logo"
-import { listingSlug } from "@/components/listing/listing-card"
+import { listingHref } from "@/lib/listing-href"
 import { ListingTypeBadge } from "@/components/listing/listing-type-badge"
 import { ShareDialog } from "@/components/listing/share-dialog"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -225,7 +225,7 @@ function Row({
   const status: Status = l.status
   const active = status === "active"
   const editable = status !== "adopted" && status !== "closed"
-  const detailHref = { pathname: "/listing/[slug]" as const, params: { slug: listingSlug(l) } }
+  const detailHref = listingHref(l)
   const editHref = { pathname: "/account/listings/[id]/edit" as const, params: { id: l.id } }
   const editLabel =
     status === "draft"
@@ -330,7 +330,7 @@ function Row({
             </Link>
           )}
           {active && (
-            <ShareDialog listingNo={l.listingNo} title={title} type={l.type} slug={listingSlug(l)} variant="image" />
+            <ShareDialog listingNo={l.listingNo} title={title} type={l.type} href={detailHref} variant="image" />
           )}
           {active && (
             <button

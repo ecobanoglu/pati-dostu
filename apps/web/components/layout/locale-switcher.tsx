@@ -26,8 +26,10 @@ export function LocaleSwitcher() {
   /** Seçilen dile geçer; dinamik segmentler (ör. [slug]) korunur. */
   function change(next: Locale) {
     startTransition(() => {
-      // usePathname iç yolu verir; dinamik yollarda parametreleri de iletmek gerekir.
-      router.replace({ pathname, params } as never, { locale: next })
+      // usePathname iç yolu verir; dinamik yollarda parametreleri de iletmek gerekir. İlan detayı ırk sayfasıyla aynı
+      // biçimde olduğu için iç yolu yanlış eşleşir; parametrelerinden ("species") tanınır.
+      const path = "species" in params ? "/listing/[species]/[slug]" : pathname
+      router.replace({ pathname: path, params } as never, { locale: next })
     })
   }
 

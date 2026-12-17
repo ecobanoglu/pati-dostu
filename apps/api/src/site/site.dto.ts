@@ -17,10 +17,14 @@ export class SiteStatsDto extends createZodDto(siteStatsSchema) {}
 const lastMod = z.iso.datetime()
 const siteMapSchema = z
   .object({
-    /** Yayındaki ilanlar: adres /ilan/{slug}-{no}. */
-    listings: z.array(z.object({ no: z.number().int(), slug: z.string(), updatedAt: lastMod })),
+    /** Yayındaki ilanlar: adres /{tür}-sahiplendirme/{slug}-{no}. */
+    listings: z.array(
+      z.object({ no: z.number().int(), slug: z.string(), species: z.string().nullable(), updatedAt: lastMod })
+    ),
     /** Yayında ilanı olan hayvan türleri ve tür × şehir sayfaları (`city` boşsa yalnız tür); son güncelleme en yeni ilan. */
     listingCategories: z.array(z.object({ species: z.string(), city: z.string().nullable(), updatedAt: lastMod })),
+    /** Yayında ilanı olan ırk sayfaları: adres /{tür}-sahiplendirme/{ırk}. */
+    listingBreeds: z.array(z.object({ species: z.string(), breed: z.string(), updatedAt: lastMod })),
     /** Topluluk kategorileri (silinmemiş). */
     forumCategories: z.array(z.object({ slug: z.string() })),
     /** Yayındaki topluluk konuları: adres /topluluk/{kategori}/{slug}. */

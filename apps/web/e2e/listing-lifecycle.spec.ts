@@ -97,8 +97,12 @@ test("kayıt, ilan ver, onay, favori ve sahiplendirme", async ({ page, browser }
       await expect(page.getByRole("link", { name: title }).first()).toBeVisible({ timeout: 2_000 })
     }).toPass({ timeout: 90_000 })
     await page.getByRole("link", { name: title }).first().click()
-    await page.waitForURL(new RegExp(`/ilan/.+-${listingNo}$`))
+    await page.waitForURL(new RegExp(`/kedi-sahiplendirme/.+-${listingNo}$`))
     detailPath = new URL(page.url()).pathname
+    // Kısa adres (e-posta, QR) asıl adrese kalıcı yönlenir.
+    const short = await page.request.get(`/ilan/PD-${listingNo}?utm_source=x`, { maxRedirects: 0 })
+    expect(short.status()).toBe(308)
+    expect(short.headers().location).toContain(`${detailPath}?utm_source=x`)
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible()
   })
 

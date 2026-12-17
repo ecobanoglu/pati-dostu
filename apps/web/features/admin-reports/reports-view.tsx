@@ -282,7 +282,7 @@ async function CaseCard({ data, now }: { data: ReportCase; now: number }) {
     data.listing && data.targetType !== "user"
       ? {
           href: {
-            pathname: "/listing/[slug]" as const,
+            pathname: "/listing-link/[slug]" as const,
             params: { slug: `${data.listing.slug ?? "ilan"}-${data.listing.no}` },
             ...(data.targetType === "comment" ? { hash: "comments" } : {}),
           },

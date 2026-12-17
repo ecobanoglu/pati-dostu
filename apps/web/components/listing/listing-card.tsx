@@ -4,17 +4,13 @@ import { useTranslations } from "next-intl"
 import { PdMark } from "@/components/brand/logo"
 import { RelativeDate } from "@/components/listing/relative-date"
 import { Link } from "@/i18n/navigation"
+import { listingHref } from "@/lib/listing-href"
 import type { ListingCardData } from "@/lib/listings"
 import { cn } from "@/lib/utils"
 
 import { FavoriteButton } from "./favorite-button"
 import { ListingTypeBadge } from "./listing-type-badge"
 import { ListingTraitBadges } from "./trait-icons"
-
-/** İlan detay adresinin slug parçası: /ilan/{slug}-{ilanNo}. */
-export function listingSlug(listing: Pick<ListingCardData, "slug" | "listingNo">): string {
-  return listing.slug ? `${listing.slug}-${listing.listingNo}` : String(listing.listingNo)
-}
 
 /**
  * İlan kartı (tasarım: 02-ilan-listeleme, 17-mobil-ilan-listeleme): kapak fotoğrafı, tür rozeti, başlık, il/ilçe ve
@@ -95,7 +91,7 @@ export function ListingCard({
             title
           ) : (
             <Link
-              href={{ pathname: "/listing/[slug]", params: { slug: listingSlug(listing) } }}
+              href={listingHref(listing)}
               title={title}
               className="text-title after:absolute after:inset-0 focus-visible:outline-none after:focus-visible:rounded-card after:focus-visible:outline-2 after:focus-visible:outline-ring"
             >

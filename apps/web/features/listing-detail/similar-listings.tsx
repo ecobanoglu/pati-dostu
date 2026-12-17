@@ -2,9 +2,9 @@ import { MapPin } from "lucide-react"
 import { useTranslations } from "next-intl"
 
 import { PdMark } from "@/components/brand/logo"
-import { listingSlug } from "@/components/listing/listing-card"
 import { ListingTypeBadge } from "@/components/listing/listing-type-badge"
 import { Link } from "@/i18n/navigation"
+import { listingHref } from "@/lib/listing-href"
 import type { ListingCardData } from "@/lib/listings"
 import { cn } from "@/lib/utils"
 
@@ -34,7 +34,7 @@ function SimilarCard({ listing, layout }: { listing: ListingCardData; layout: "r
         {row && <ListingTypeBadge type={listing.type} className="justify-self-start py-1 text-[11px] font-bold" />}
         <h3 className="truncate text-[15px] font-extrabold">
           <Link
-            href={{ pathname: "/listing/[slug]", params: { slug: listingSlug(listing) } }}
+            href={listingHref(listing)}
             title={listing.title ?? undefined}
             className="text-title after:absolute after:inset-0 focus-visible:outline-none after:focus-visible:rounded-card after:focus-visible:outline-2 after:focus-visible:outline-ring"
           >

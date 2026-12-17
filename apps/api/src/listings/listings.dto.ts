@@ -48,7 +48,7 @@ export const listingCardSchema = z
   .object({
     id: z.uuid(),
     listingNo: z.number().int(),
-    /** Başlıktan üretilen kısa ad; adres /ilan/{slug}-{listingNo}. Taslakta boş olabilir. */
+    /** Başlıktan üretilen kısa ad; adres /{tür}-sahiplendirme/{slug}-{listingNo}. Taslakta boş olabilir. */
     slug: z.string().nullable(),
     title: z.string().nullable(),
     type: z.enum(listingTypes),

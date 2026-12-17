@@ -6,7 +6,6 @@ import { connection } from "next/server"
 
 import { ReportButton } from "@/components/dialog/report-dialog"
 import { ViewTracker } from "@/components/tracking/view-tracker"
-import { listingSlug } from "@/components/listing/listing-card"
 import { ListingTypeBadge } from "@/components/listing/listing-type-badge"
 import { getPathname, Link, permanentRedirect } from "@/i18n/navigation"
 import type { Locale } from "@/i18n/routing"
@@ -16,6 +15,7 @@ import { apiServer } from "@/lib/server-api"
 import { defaultTemplate, shareImagePath } from "@/lib/share-image"
 import { getCurrentUser } from "@/lib/session"
 import { emptyFilters, filtersHref } from "@/lib/listing-filters"
+import { listingHref, parseListingNo } from "@/lib/listing-href"
 import { localizedUrl, pageAlternates, SITE_URL } from "@/lib/seo"
 import { JsonLd } from "@/components/seo/json-ld"
 import { breadcrumbLd, plainText, publisherLd } from "@/lib/structured-data"
@@ -27,12 +27,6 @@ import { ListingDescription } from "./listing-description"
 import { FeaturesTable, FeatureTiles, SafeAdoptionNote } from "./listing-features"
 import { MobileActionBar, MobileTopBar } from "./mobile-bars"
 import { SimilarListingsAside, SimilarListingsStrip } from "./similar-listings"
-
-/** Adresin slug parçasından ilan numarasını çıkarır: "luna-2-aylik-tekir-kedi-104582" → 104582. */
-export function parseListingNo(slug: string): number | null {
-  const match = /(?:^|-)(\d{1,9})$/.exec(decodeURIComponent(slug))
-  return match ? Number(match[1]) : null
-}
 
 /** Sekme başlığı ve paylaşım önizlemesi: ilan başlığı, açıklamanın ilk ~160 karakteri ve ilanın paylaşım görseli. */
 export async function listingDetailMetadata(slug: string): Promise<Metadata> {
@@ -51,7 +45,7 @@ export async function listingDetailMetadata(slug: string): Promise<Metadata> {
     title,
     description,
     openGraph: { title, description, type: "article", images: [{ url: image, width: 1080, height: 1080 }] },
-    alternates: await pageAlternates({ pathname: "/listing/[slug]", params: { slug: listingSlug(listing) } }),
+    alternates: await pageAlternates(listingHref(listing)),
   }
 }
 
@@ -85,11 +79,11 @@ async function loadComments(no: number): Promise<CommentPage> {
  * İlan detay sayfası (tasarım: 03-ilan-detay, 19-mobil-ilan-detay). Masaüstü üç sütun: başlık + galeri + açıklama ·
  * özellikler · ilan sahibi + benzer ilanlar. Mobilde sayfanın kendi üst çubuğu, kaydırmalı galeri, özellik
  * kutucukları ve altta sabit "Mesaj gönder". Yalnızca yayındaki ilan görünür (sahibi ve admin önizleyebilir);
- * eski/yanlış slug kalıcı olarak doğru adrese yönlendirilir. Oturuma baktığı için <Suspense> içinde render edilir.
+ * eski/yanlış slug ya da tür (`species` yoksa kısa adres /ilan/…) kalıcı olarak doğru adrese yönlendirilir. Oturuma baktığı için <Suspense> içinde render edilir.
  * Açıklamanın altında yorumlar (önizlemede yok). Şikâyet: masaüstünde sahip kartında, mobilde sayfa sonunda.
  */
-export async function ListingDetailView({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params
+export async function ListingDetailView({ params }: { params: Promise<{ species?: string; slug: string }> }) {
+  const { species, slug } = await params
   const locale = (await getLocale()) as Locale
   const no = parseListingNo(slug)
   if (!no) notFound()
@@ -99,9 +93,10 @@ export async function ListingDetailView({ params }: { params: Promise<{ slug: st
   if (!loaded) notFound()
   const { listing, preview } = loaded
 
-  const canonical = listingSlug(listing)
-  if (decodeURIComponent(slug) !== canonical) {
-    permanentRedirect({ href: { pathname: "/listing/[slug]", params: { slug: canonical } }, locale })
+  const href = listingHref(listing)
+  const canonicalSpecies = "species" in href.params ? href.params.species : undefined
+  if (decodeURIComponent(slug) !== href.params.slug || species !== canonicalSpecies) {
+    permanentRedirect({ href, locale })
   }
 
   const [t, tp, tl, format, similar, comments] = await Promise.all([
@@ -128,7 +123,7 @@ export async function ListingDetailView({ params }: { params: Promise<{ slug: st
     owner: listing.owner,
     contact: listing.contact,
     viewer: !user ? "guest" : user.id === listing.owner.id ? "owner" : "user",
-    next: getPathname({ href: { pathname: "/listing/[slug]", params: { slug: canonical } }, locale }),
+    next: getPathname({ href, locale }),
     canFavorite: !preview && user?.id !== listing.owner.id,
   }
 
@@ -144,7 +139,7 @@ export async function ListingDetailView({ params }: { params: Promise<{ slug: st
     { name: tp("breadcrumbHome"), url: localizedUrl("/", locale) },
     { name: tp("breadcrumbListings"), url: localizedUrl("/listings", locale) },
     ...(listing.species && speciesHref ? [{ name: listing.species.name, url: localizedUrl(speciesHref, locale) }] : []),
-    { name: title, url: localizedUrl({ pathname: "/listing/[slug]", params: { slug: canonical } }, locale) },
+    { name: title, url: localizedUrl(href, locale) },
   ]
 
   // İlan sayfası (ItemPage): ürün / teklif şeması kullanılmaz (satış yok); konum yalnız il / ilçe düzeyinde.

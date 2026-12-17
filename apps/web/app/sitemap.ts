@@ -5,6 +5,7 @@ import type { Link } from "@/i18n/navigation"
 import { routing } from "@/i18n/routing"
 import { legalSlugs } from "@/features/static-pages/legal-content"
 import { adoptionSlug } from "@/lib/listing-filters"
+import { listingHref } from "@/lib/listing-href"
 import { localizedUrl } from "@/lib/seo"
 import { getSiteMapData } from "@/lib/site-stats"
 
@@ -41,7 +42,7 @@ function entries(href: Href, extra: Omit<Entry, "url" | "alternates"> = {}): Ent
 }
 
 /**
- * sitemap.xml (karar, 6. aşama 2: hepsi): sabit sayfalar, yayında ilanı olan tür, şehir ve şehir × tür
+ * sitemap.xml (karar, 6. aşama 2: hepsi): sabit sayfalar, yayında ilanı olan tür, ırk, şehir ve şehir × tür
  * sahiplendirme sayfaları, yayındaki ilanlar, topluluk kategorileri ve konuları, blog yazıları ve haberler. Veri API'den saatlik önbellekle; yumuşak
  * 404 veren adresler listelenmez.
  */
@@ -89,11 +90,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         { lastModified: at(c.updatedAt), changeFrequency: "daily", priority: c.priority }
       )
     ),
-    ...(data?.listings ?? []).flatMap((l) =>
+    ...(data?.listingBreeds ?? []).flatMap((b) =>
       entries(
-        { pathname: "/listing/[slug]", params: { slug: `${l.slug}-${l.no}` } },
-        { lastModified: at(l.updatedAt), changeFrequency: "weekly", priority: 0.7 }
+        { pathname: "/listings/[slug]/[breed]", params: { slug: b.species, breed: b.breed } },
+        { lastModified: at(b.updatedAt), changeFrequency: "daily", priority: 0.6 }
       )
+    ),
+    ...(data?.listings ?? []).flatMap((l) =>
+      entries(listingHref({ slug: l.slug, listingNo: l.no, species: l.species ? { slug: l.species } : null }), {
+        lastModified: at(l.updatedAt),
+        changeFrequency: "weekly",
+        priority: 0.7,
+      })
     ),
     ...(data?.forumCategories ?? []).flatMap((c) =>
       entries(

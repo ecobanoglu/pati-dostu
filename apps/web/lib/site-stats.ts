@@ -28,8 +28,11 @@ export async function getSiteStats(): Promise<SiteStats | null> {
 
 /** GET /site/sitemap yanıtı (apps/api › SiteMapDto). */
 export type SiteMapData = {
-  listings: Array<{ no: number; slug: string; updatedAt: string }>
+  /** `species`: web, API'den önce yayına girerse yanıtta bulunmayabilir. */
+  listings: Array<{ no: number; slug: string; species?: string | null; updatedAt: string }>
   listingCategories: Array<{ species: string; city: string | null; updatedAt: string }>
+  /** Web, API'den önce yayına girerse yanıtta bulunmayabilir. */
+  listingBreeds?: Array<{ species: string; breed: string; updatedAt: string }>
   forumCategories: Array<{ slug: string }>
   topics: Array<{ slug: string; category: string; updatedAt: string }>
   posts: Array<{ type: "blog" | "news"; slug: string; updatedAt: string }>

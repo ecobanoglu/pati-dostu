@@ -2,7 +2,7 @@ import type { listingFeatures } from "@pati-dostu/validators"
 
 /*
  * İlan listesi filtrelerinin adres (URL) karşılığı. Tür ve/veya şehir seçiliyse adres sahiplendirme sayfasıdır
- * (/kedi-sahiplendirme, /izmir-sahiplendirme, /izmir-kedi-sahiplendirme) ve tip seçilmemişse
+ * (/kedi-sahiplendirme, /izmir-sahiplendirme, /izmir-kedi-sahiplendirme; ırkla /kedi-sahiplendirme/tekir) ve tip seçilmemişse
  * sahiplendirme + geçici yuva ilanlarını gösterir; kayıp / bulunan ?tip=kayip ile istenir. Diğerleri de
  * Türkçe sorgu parametresidir: ?tip=kayip&yas=yavru&ozellik=asili&ara=tekir&sirala=eski&sayfa=2
  * Değerler URL'de Türkçe, API'de İngilizce (enum) — çeviri burada yapılır.
@@ -130,11 +130,11 @@ export const isAdoptionPage = (f: ListingFilters) =>
   isPlacePage(f) && f.type.every((type) => ADOPTION_TYPES.includes(type))
 
 /**
- * Filtreleri okur. Tür ve şehir `path` verilmişse (sahiplendirme sayfası) yalnız oradan, yoksa sorgudan gelir
- * (?tur=kedi&sehir=izmir).
+ * Filtreleri okur. Tür, şehir ve ırk `path` verilmişse (sahiplendirme sayfası) yalnız oradan, yoksa sorgudan gelir
+ * (?tur=kedi&sehir=izmir&irk=tekir).
  */
 export function parseFilters(
-  path: { species: string | null; city: string | null } | null,
+  path: { species: string | null; city: string | null; breed: string | null } | null,
   search: SearchParams
 ): ListingFilters {
   const page = Number(first(search[PARAM.page]))
@@ -142,7 +142,7 @@ export function parseFilters(
     species: path ? path.species : slug(first(search.tur)),
     city: path ? path.city : slug(first(search.sehir)),
     district: slug(first(search[PARAM.district])),
-    breed: slug(first(search[PARAM.breed])),
+    breed: path ? path.breed : slug(first(search[PARAM.breed])),
     type: parseList("type", first(search[PARAM.type])),
     ageGroup: parseList("ageGroup", first(search[PARAM.ageGroup])),
     gender: parseList("gender", first(search[PARAM.gender])),
@@ -161,7 +161,7 @@ export function toUrlValue<K extends ListFilter>(key: K, value: ApiValue<K>): st
   return entry ? entry[0] : String(value)
 }
 
-/** Filtrelerin sorgu parametreleri (tür ve şehir hariç; onları `filtersHref` yazar). Boş/varsayılanlar yazılmaz. */
+/** Filtrelerin sorgu parametreleri (tür, şehir ve ırk hariç; onları `filtersHref` yola yazar). Boş/varsayılanlar yazılmaz. */
 export function toSearchParams(f: ListingFilters): Record<string, string> {
   const out: Record<string, string> = {}
   for (const key of LIST_FILTERS) {
@@ -169,22 +169,30 @@ export function toSearchParams(f: ListingFilters): Record<string, string> {
     if (values.length) out[PARAM[key]] = values.map((v) => toUrlValue(key, v)).join(",")
   }
   if (f.district) out[PARAM.district] = f.district
-  if (f.breed) out[PARAM.breed] = f.breed
   if (f.q) out[PARAM.q] = f.q
   if (f.sort === "oldest") out[PARAM.sort] = "eski"
   if (f.page > 1) out[PARAM.page] = String(f.page)
   return out
 }
 
-/** Filtrelerin dile duyarlı bağlantı hedefi (@/i18n/navigation Link/router için). İlçe şehir olmadan anlamsızdır. */
+/** Bağlantı hedefinin sorgu kısmı; boşsa hiç verilmez (next-intl boş sorguda adresin sonuna "?" bırakır). */
+const queryPart = (f: ListingFilters) => {
+  const query = toSearchParams(f)
+  return Object.keys(query).length ? { query } : {}
+}
+
+/** Filtrelerin dile duyarlı bağlantı hedefi (@/i18n/navigation Link/router için). İlçe şehir, ırk tür olmadan anlamsızdır. */
 export function filtersHref(f: ListingFilters) {
   if (isPlacePage(f)) {
     // Sahiplendirme + geçici yuva birlikte sayfanın varsayılanıdır; adrese yazılmaz.
     const isDefault = isAdoptionPage(f) && f.type.length === ADOPTION_TYPES.length
-    const query = toSearchParams(isDefault ? { ...f, type: [] } : f)
-    return { pathname: "/listings/[slug]" as const, params: { slug: adoptionSlug(f) }, query }
+    const query = queryPart(isDefault ? { ...f, type: [] } : f)
+    const slug = adoptionSlug(f)
+    return f.species && f.breed
+      ? { pathname: "/listings/[slug]/[breed]" as const, params: { slug, breed: f.breed }, ...query }
+      : { pathname: "/listings/[slug]" as const, params: { slug }, ...query }
   }
-  return { pathname: "/listings" as const, query: toSearchParams(f) }
+  return { pathname: "/listings" as const, ...queryPart(f) }
 }
 
 /** API isteği (GET /listings) için sorgu dizesi; sahiplendirme sayfasında tip seçilmemişse sahiplendirme + geçici yuva. */

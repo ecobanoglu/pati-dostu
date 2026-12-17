@@ -9,6 +9,7 @@ import { ConfirmDialog } from "@/components/dialog/confirm-dialog"
 import { Field } from "@/components/form/field"
 import { Select, Textarea } from "@/components/form/input"
 import { ListingTypeBadge } from "@/components/listing/listing-type-badge"
+import { listingHref } from "@/lib/listing-href"
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
@@ -71,8 +72,7 @@ export function ListingsTable({ rows, reasons }: { rows: AdminListingRow[]; reas
   const date = (row: AdminListingRow) =>
     row.submittedAt ? format.dateTime(new Date(row.submittedAt), { dateStyle: "medium" }) : "—"
   const location = (row: AdminListingRow) => [row.city?.name, row.district].filter(Boolean).join(", ") || "—"
-  const href = (row: AdminListingRow) =>
-    ({ pathname: "/listing/[slug]", params: { slug: `${row.slug ?? "ilan"}-${row.listingNo}` } }) as const
+  const href = (row: AdminListingRow) => listingHref(row)
 
   /** Satırın birincil eylemi: onay bekleyende İncele, diğerlerinde Görüntüle. */
   const primary = (row: AdminListingRow) =>

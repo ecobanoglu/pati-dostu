@@ -44,16 +44,25 @@ test.describe("genel sayfalar", () => {
       ["/kedi-sahiplendirme", "Kedi sahiplendirme ilanları"],
       ["/izmir-sahiplendirme", "İzmir sahiplendirme ilanları"],
       ["/izmir-kedi-sahiplendirme", "İzmir kedi sahiplendirme ilanları"],
+      ["/kedi-sahiplendirme/tekir", "Tekir sahiplendirme ilanları"],
+      ["/kedi-sahiplendirme/melez", "Melez kedi sahiplendirme ilanları"],
+      ["/izmir-kopek-sahiplendirme/labrador-retriever", "İzmir Labrador Retriever sahiplendirme ilanları"],
     ] as const) {
       await page.goto(`${path}?yas=yavru`)
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(h1)
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://patidostu.org${path}`)
+      // Yol izi verisinin son adresi sayfanın kendisi (sonda "?" yok).
+      expect(await page.locator('script[type="application/ld+json"]').allTextContents()).toEqual(
+        expect.arrayContaining([expect.stringContaining(`"https://patidostu.org${path}"`)])
+      )
     }
 
     for (const [from, to] of [
       ["/ilanlar/kopek", "/kopek-sahiplendirme"],
       ["/ilanlar/kedi/izmir?yas=yavru&utm_source=x", "/izmir-kedi-sahiplendirme?yas=yavru&utm_source=x"],
       ["/ilanlar?sehir=izmir&tur=", "/izmir-sahiplendirme"],
+      ["/ilanlar/kedi?irk=tekir&yas=yavru", "/kedi-sahiplendirme/tekir?yas=yavru"],
+      ["/izmir-kedi-sahiplendirme?irk=tekir&tip=kayip", "/izmir-kedi-sahiplendirme/tekir?tip=kayip"],
       ["/ilanlar/kedi/izmir?tip=kayip", "/izmir-kedi-sahiplendirme?tip=kayip"],
       ["/ilanlar?tip=kayip&tur=kedi&sehir=izmir", "/izmir-kedi-sahiplendirme?tip=kayip"],
     ] as const) {
@@ -67,8 +76,11 @@ test.describe("genel sayfalar", () => {
     await page.goto("/izmir-kedi-sahiplendirme?tip=kayip")
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("İzmir kedi ilanları")
     expect((await request.get("/ilanlar?tip=kayip", { maxRedirects: 0 })).status()).toBe(200)
-    await page.goto("/bilinmeyen-sahiplendirme")
-    await expect(page.getByRole("heading", { level: 1, name: "Bu sayfa yuvasını bulamadı" })).toBeVisible()
+    // Bilinmeyen tür, başka türün ırkı ve türsüz ırk 404 sayfasını gösterir.
+    for (const path of ["/bilinmeyen-sahiplendirme", "/kopek-sahiplendirme/tekir", "/izmir-sahiplendirme/tekir"]) {
+      await page.goto(path)
+      await expect(page.getByRole("heading", { level: 1, name: "Bu sayfa yuvasını bulamadı" }), path).toBeVisible()
+    }
   })
 
   test("robots.txt yayın dışında siteyi kapatır, sitemap çalışır", async ({ request }) => {

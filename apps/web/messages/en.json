@@ -2625,7 +2625,7 @@
     "emailHint": "We'll reply to this address",
     "listing": "Related listing link",
     "listingHint": "If it's about a listing; a link or listing number (PD-…)",
-    "listingPlaceholder": "https://patidostu.org/ilan/…",
+    "listingPlaceholder": "https://patidostu.org/kedi-sahiplendirme/…",
     "message": "Your message",
     "messageHint": "At least {min} characters · {count}/{max}",
     "kvkk": "I have read the <link>privacy notice (KVKK)</link>.",

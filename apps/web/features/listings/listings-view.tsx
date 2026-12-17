@@ -7,7 +7,6 @@ import { Link } from "@/i18n/navigation"
 import type { Locale } from "@/i18n/routing"
 import { getBreeds, getCities, getDistricts, getSpecies } from "@/lib/dictionary"
 import {
-  adoptionSlug,
   emptyFilters,
   filtersHref,
   isAdoptionPage,
@@ -28,8 +27,8 @@ import { type FilterChip, ListingResults } from "./listing-results"
 /** Sayfa başına ilan (3 ve 2 sütuna tam bölünür). */
 const PAGE_SIZE = 18
 
-/** Sahiplendirme sayfasında yol parçası ("izmir-kedi"); /ilanlar'da yok. */
-type PathParams = { slug?: string }
+/** Sahiplendirme sayfasında yol parçaları ("izmir-kedi" ve isteğe bağlı ırk "tekir"); /ilanlar'da yok. */
+type PathParams = { slug?: string; breed?: string }
 type SearchParams = Record<string, string | string[] | undefined>
 
 /** Çok seçimli filtrelerin Listing çeviri grupları (etiket adları için). */
@@ -43,16 +42,19 @@ const LABEL_GROUP: Record<(typeof LIST_FILTERS)[number], string> = {
 }
 
 /**
- * Filtreleri ve sözlük adlarını çözer. Yol parçası bilinen bir tür / şehir değilse 404 (sahte kategori sayfası
- * olmasın); sorgudaki geçersiz değerler yok sayılır.
+ * Filtreleri ve sözlük adlarını çözer. Yol parçası bilinen bir tür / şehir / ırk değilse 404 (sahte kategori
+ * sayfası olmasın); sorgudaki geçersiz değerler yok sayılır.
  */
-async function resolve({ slug }: PathParams, search: SearchParams) {
+async function resolve({ slug, breed }: PathParams, search: SearchParams) {
   const locale = (await getLocale()) as Locale
   const [species, cities] = await Promise.all([getSpecies(locale), getCities()])
   const path = slug === undefined ? null : parseAdoptionSlug(slug, species, cities)
   if (slug !== undefined && !path) notFound()
 
-  const filters = parseFilters(path && { species: path.species?.slug ?? null, city: path.city?.slug ?? null }, search)
+  const filters = parseFilters(
+    path && { species: path.species?.slug ?? null, city: path.city?.slug ?? null, breed: breed ?? null },
+    search
+  )
   const speciesItem = species.find((s) => s.slug === filters.species) ?? null
   const cityItem = cities.find((c) => c.slug === filters.city) ?? null
   if (!speciesItem) filters.species = null
@@ -63,38 +65,71 @@ async function resolve({ slug }: PathParams, search: SearchParams) {
     speciesItem ? getBreeds(speciesItem.id, locale) : Promise.resolve([]),
   ])
   if (filters.district && !districts.some((d) => d.slug === filters.district)) filters.district = null
-  if (filters.breed && !breeds.some((b) => b.slug === filters.breed)) filters.breed = null
+  const breedItem = breeds.find((b) => b.slug === filters.breed) ?? null
+  if (breed !== undefined && !breedItem) notFound()
+  if (!breedItem) filters.breed = null
 
-  return { locale, filters, species, cities, districts, breeds, speciesItem, cityItem }
+  return { locale, filters, species, cities, districts, breeds, speciesItem, cityItem, breedItem }
 }
 
 type Translator = Awaited<ReturnType<typeof getTranslations<"ListingsPage">>>
 
-/** Sahiplendirme sayfasının başlığı: "İzmir kedi sahiplendirme ilanları" (yalnız tür ya da yalnız şehir de olabilir). */
-function adoptionTitle(t: Translator, locale: Locale, species: string | undefined, city: string | undefined) {
-  if (species && city) return t("titleAdoptionBoth", { city, species: species.toLocaleLowerCase(locale) })
-  return city ? t("titleAdoptionCity", { city }) : t("titleAdoptionSpecies", { species: species ?? "" })
+type Place = {
+  species: { name: string } | null
+  city: { name: string } | null
+  breed: { name: string; slug: string } | null
+}
+
+/** "Melez / Bilinmiyor" ırkının slug'ı (her türde aynı). */
+const MIXED_BREED = "melez"
+
+/**
+ * Başlıkta geçen hayvan: ırk ("Tekir", "Van Kedisi"; parantez ve "/" sonrası atılır), yoksa tür. Irk adları çoğunlukla
+ * türü de söylediği için tür yalnız melezde eklenir ("Melez kedi"). Şehir adından sonra tür küçük harfle yazılır.
+ */
+function animalName({ species, city, breed }: Place, locale: Locale): string {
+  const kind = species?.name ?? ""
+  const lower = kind.toLocaleLowerCase(locale)
+  if (!breed) return city ? lower : kind
+  const name = breed.name.split(/ \/ | \(/)[0] ?? breed.name
+  return breed.slug === MIXED_BREED ? `${name} ${lower}` : name
+}
+
+/** Sahiplendirme sayfasının başlığı: "İzmir kedi sahiplendirme ilanları", "Tekir sahiplendirme ilanları"… */
+function adoptionTitle(t: Translator, locale: Locale, place: Place) {
+  const { species, city } = place
+  if (species && city) return t("titleAdoptionBoth", { city: city.name, species: animalName(place, locale) })
+  return city
+    ? t("titleAdoptionCity", { city: city.name })
+    : t("titleAdoptionSpecies", { species: animalName(place, locale) })
 }
 
 /** Sekme başlığı, açıklama ve canonical (süzgeç / sayfa sorguları olmadan). Bilinmeyen yol parçasında canonical yok. */
-export async function listingsMetadata({ slug }: PathParams): Promise<Metadata> {
+export async function listingsMetadata({ slug, breed }: PathParams): Promise<Metadata> {
   const locale = (await getLocale()) as Locale
   const t = await getTranslations("ListingsPage")
   const [species, cities] = await Promise.all([getSpecies(locale), getCities()])
   const path = slug === undefined ? null : parseAdoptionSlug(slug, species, cities)
-  if (!path) {
+  const breeds = breed !== undefined && path?.species ? await getBreeds(path.species.id, locale) : []
+  const breedItem = breeds.find((b) => b.slug === breed) ?? null
+  if (!path || (breed !== undefined && !breedItem)) {
     return {
       title: t("titleAll"),
       description: t("metaDescription"),
       ...(slug === undefined ? { alternates: await pageAlternates("/listings") } : {}),
     }
   }
-  const title = adoptionTitle(t, locale, path.species?.name, path.city?.name)
-  const canonical = adoptionSlug({ species: path.species?.slug ?? null, city: path.city?.slug ?? null })
+  const title = adoptionTitle(t, locale, { ...path, breed: breedItem })
+  const canonical = filtersHref({
+    ...emptyFilters,
+    species: path.species?.slug ?? null,
+    city: path.city?.slug ?? null,
+    breed: breedItem?.slug ?? null,
+  })
   return {
     title,
     description: t("metaDescriptionAdoption", { title }),
-    alternates: await pageAlternates({ pathname: "/listings/[slug]", params: { slug: canonical } }),
+    alternates: await pageAlternates(canonical),
   }
 }
 
@@ -111,7 +146,7 @@ export async function ListingsView({
   searchParams: Promise<SearchParams>
 }) {
   const [path, search] = await Promise.all([params, searchParams])
-  const { locale, filters, species, cities, districts, breeds, speciesItem, cityItem } = await resolve(path, search)
+  const { locale, filters, species, cities, districts, speciesItem, cityItem, breedItem } = await resolve(path, search)
   const [t, tl, page] = await Promise.all([
     getTranslations("ListingsPage"),
     getTranslations("Listing"),
@@ -123,13 +158,7 @@ export async function ListingsView({
   const without = (changes: Partial<ListingFilters>): ListingFilters => ({ ...filters, ...changes, page: 1 })
   if (speciesItem)
     chips.push({ key: "species", label: speciesItem.name, without: without({ species: null, breed: null }) })
-  if (filters.breed) {
-    chips.push({
-      key: "breed",
-      label: breeds.find((b) => b.slug === filters.breed)?.name ?? filters.breed,
-      without: without({ breed: null }),
-    })
-  }
+  if (breedItem) chips.push({ key: "breed", label: breedItem.name, without: without({ breed: null }) })
   if (cityItem) chips.push({ key: "city", label: cityItem.name, without: without({ city: null, district: null }) })
   if (filters.district) {
     chips.push({
@@ -150,25 +179,32 @@ export async function ListingsView({
   if (filters.q) chips.push({ key: "q", label: t("searchChip", { q: filters.q }), without: without({ q: null }) })
 
   const adoption = isAdoptionPage(filters)
+  const place: Place = { species: speciesItem, city: cityItem, breed: breedItem }
   const title = adoption
-    ? adoptionTitle(t, locale, speciesItem?.name, cityItem?.name)
+    ? adoptionTitle(t, locale, place)
     : speciesItem || cityItem
       ? // Kayıp / bulunan seçili: "İzmir kedi ilanları".
         t("titleSpecies", {
-          species: cityItem
-            ? [cityItem.name, speciesItem?.name.toLocaleLowerCase(locale)].filter(Boolean).join(" ")
-            : (speciesItem?.name ?? ""),
+          species: [cityItem?.name, animalName(place, locale)].filter(Boolean).join(" "),
         })
       : t("titleAll")
   const named = (items: Array<{ id: string; name: string; slug: string }>) =>
     items.map(({ id, name, slug }) => ({ id, name, slug }))
 
-  // Yol izi: Anasayfa › İlanlar › Kedi › İzmir. Kayıp / bulunan listesinde bağlantılar seçili tipi korur.
+  // Yol izi: Anasayfa › İlanlar › Kedi › İzmir › Tekir. Kayıp / bulunan listesinde bağlantılar seçili tipi korur.
   const base: ListingFilters = { ...emptyFilters, type: adoption ? [] : filters.type }
   const trail = [
     ...(speciesItem ? [{ name: speciesItem.name, href: filtersHref({ ...base, species: speciesItem.slug }) }] : []),
     ...(cityItem
       ? [{ name: cityItem.name, href: filtersHref({ ...base, species: filters.species, city: cityItem.slug }) }]
+      : []),
+    ...(breedItem
+      ? [
+          {
+            name: breedItem.name,
+            href: filtersHref({ ...base, species: filters.species, city: filters.city, breed: breedItem.slug }),
+          },
+        ]
       : []),
   ]
   const crumbs = adoption

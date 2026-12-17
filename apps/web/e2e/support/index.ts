@@ -203,7 +203,7 @@ export async function createListing(
     submit: true,
   })
   if (opts.approver) await opts.approver.ok("POST", `/admin/listings/${created.id}/approve`)
-  return { ...created, title, path: `/ilan/${created.slug}-${created.listingNo}` }
+  return { ...created, title, path: `/kedi-sahiplendirme/${created.slug}-${created.listingNo}` }
 }
 
 /** Sayfada yatay taşma yok mu (CLAUDE.md › mobil yatay taşma tuzağı). */

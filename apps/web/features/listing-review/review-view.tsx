@@ -8,6 +8,7 @@ import { elapsed, FLAG_BADGE, shortName } from "@/components/admin/review-format
 import { PdMark } from "@/components/brand/logo"
 import { AdminTopBar } from "@/components/layout/admin/admin-top-bar"
 import { ListingTypeBadge } from "@/components/listing/listing-type-badge"
+import { listingHref } from "@/lib/listing-href"
 import { Badge } from "@/components/ui/badge"
 import { Link } from "@/i18n/navigation"
 import { requireAdmin } from "@/lib/admin"
@@ -272,7 +273,7 @@ async function DetailCard({ detail, info }: { detail: ListingDetailData; info: R
         </div>
         {detail.slug && (
           <Link
-            href={{ pathname: "/listing/[slug]", params: { slug: `${detail.slug}-${detail.listingNo}` } }}
+            href={listingHref(detail)}
             target="_blank"
             className="inline-flex min-h-tap items-center gap-1.5 text-sm font-extrabold text-primary underline underline-offset-4 hover:no-underline"
           >

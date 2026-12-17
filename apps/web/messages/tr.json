@@ -2625,7 +2625,7 @@
     "emailHint": "Yanıtı bu adrese göndeririz",
     "listing": "İlgili ilan bağlantısı",
     "listingHint": "Bir ilanla ilgiliyse; bağlantı ya da ilan numarası (PD-…)",
-    "listingPlaceholder": "https://patidostu.org/ilan/…",
+    "listingPlaceholder": "https://patidostu.org/kedi-sahiplendirme/…",
     "message": "Mesajınız",
     "messageHint": "En az {min} karakter · {count}/{max}",
     "kvkk": "<link>KVKK Aydınlatma Metni</link>'ni okudum.",

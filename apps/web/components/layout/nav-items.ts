@@ -12,7 +12,7 @@ export const mainNav = [
 
 /**
  * Bağlantı şu anki sayfaya mı ait? Anasayfa yalnızca tam eşleşmede, diğerleri alt sayfalarında da aktif sayılır
- * (/listings → /listings ve /listing/[slug] değil; ilan detayı ayrı bir yol).
+ * (/listings → tür / şehir / ırk sayfaları ve aynı adres biçimindeki ilan detayı).
  */
 export function isActivePath(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/"

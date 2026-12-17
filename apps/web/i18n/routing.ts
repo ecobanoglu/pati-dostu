@@ -33,7 +33,12 @@ export const routing = defineRouting({
     // Tür / şehir sayfaları: /kedi-sahiplendirme, /izmir-sahiplendirme, /izmir-kedi-sahiplendirme (lib/listing-filters.ts).
     // Eski /ilanlar/kedi/izmir adresleri proxy.ts'te kalıcı yönlendirilir.
     "/listings/[slug]": { tr: "/[slug]-sahiplendirme", en: "/[slug]-adoption" },
-    "/listing/[slug]": { tr: "/ilan/[slug]", en: "/listing/[slug]" },
+    // Irk (türle birlikte): /kedi-sahiplendirme/tekir, /izmir-kedi-sahiplendirme/tekir.
+    "/listings/[slug]/[breed]": { tr: "/[slug]-sahiplendirme/[breed]", en: "/[slug]-adoption/[breed]" },
+    // İlan detayı: /kedi-sahiplendirme/{slug}-{ilanNo}. Irk sayfasıyla aynı biçimde; sondaki ilan numarasıyla ayrılır
+    // (proxy.ts). /ilan/{slug}-{ilanNo} kısa kalıcı bağlantıdır (e-posta, bildirim, QR), asıl adrese yönlenir.
+    "/listing/[species]/[slug]": { tr: "/[species]-sahiplendirme/[slug]", en: "/[species]-adoption/[slug]" },
+    "/listing-link/[slug]": { tr: "/ilan/[slug]", en: "/listing/[slug]" },
     "/post-listing": { tr: "/ilan-ver", en: "/post-listing" },
     "/community": { tr: "/topluluk", en: "/community" },
     "/community/ask": { tr: "/topluluk/soru-sor", en: "/community/ask" },

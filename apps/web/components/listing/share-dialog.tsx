@@ -14,6 +14,7 @@ import {
   type ShareTemplate,
 } from "@/lib/share-image"
 import { getPathname } from "@/i18n/navigation"
+import type { ListingHref } from "@/lib/listing-href"
 import { cn } from "@/lib/utils"
 
 type Props = {
@@ -27,10 +28,10 @@ type Props = {
    */
   variant: "full" | "icon" | "image"
   /**
-   * İlan adresinin kısa adı ({slug}-{no}). Verilirse bağlantı kopyala / WhatsApp / X ilanın adresini paylaşır;
+   * İlanın adresi (`listingHref`). Verilirse bağlantı kopyala / WhatsApp / X ilanın adresini paylaşır;
    * verilmezse bulunulan sayfanın adresi (ilan detayı) kullanılır.
    */
-  slug?: string
+  href?: ListingHref
 }
 
 /**
@@ -40,7 +41,7 @@ type Props = {
  * WhatsApp, Instagram (dosya paylaşımı destekleniyorsa sistem penceresi, değilse indirir), X.
  * Görsel /api/og/listing/{no} adresinden gelir; telefon numarası görselde yer almaz.
  */
-export function ShareDialog({ listingNo, title, type, variant, slug }: Props) {
+export function ShareDialog({ listingNo, title, type, variant, href }: Props) {
   const t = useTranslations("ShareDialog")
   const locale = useLocale()
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -129,8 +130,8 @@ export function ShareDialog({ listingNo, title, type, variant, slug }: Props) {
   const pageUrl =
     typeof window === "undefined"
       ? ""
-      : slug
-        ? window.location.origin + getPathname({ href: { pathname: "/listing/[slug]", params: { slug } }, locale })
+      : href
+        ? window.location.origin + getPathname({ href, locale })
         : window.location.href
   const text = t("shareText", { title })
   const formatLabel = format === "post" ? t("formatPost") : t("formatStory")

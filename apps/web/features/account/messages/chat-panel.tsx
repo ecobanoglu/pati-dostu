@@ -133,7 +133,7 @@ export function ChatPanel({
       <div ref={logRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4 lg:px-5">
         {listingLinked ? (
           <Link
-            href={{ pathname: "/listing/[slug]", params: { slug: `${listing.slug}-${listing.listingNo}` } }}
+            href={{ pathname: "/listing-link/[slug]", params: { slug: `${listing.slug}-${listing.listingNo}` } }}
             className="mb-4 flex items-center gap-3 rounded-card border border-border bg-background p-3 hover:bg-smoke-2/60 focus-visible:outline-2 focus-visible:outline-ring"
           >
             {listingCard}

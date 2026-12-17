@@ -126,7 +126,7 @@ function targetOf(n: NotificationItem) {
     const no = str(n.payload, "listingNo")
     if (slug && no) {
       return {
-        pathname: "/listing/[slug]" as const,
+        pathname: "/listing-link/[slug]" as const,
         params: { slug: `${slug}-${no}` },
         ...(n.type === "listing_comment" ? { hash: "comments" } : {}),
       }
@@ -138,7 +138,7 @@ function targetOf(n: NotificationItem) {
     const no = str(n.payload, "listingNo")
     if (slug && no) {
       return {
-        pathname: "/listing/[slug]" as const,
+        pathname: "/listing-link/[slug]" as const,
         params: { slug: `${slug}-${no}` },
         ...(str(n.payload, "targetType") === "comment" ? { hash: "comments" } : {}),
       }

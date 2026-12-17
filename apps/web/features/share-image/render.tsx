@@ -88,11 +88,11 @@ async function buildData(
   const statusText = t(`status.${listing.type}`)
 
   const shortPath = getPathname({
-    href: { pathname: "/listing/[slug]", params: { slug: `PD-${listing.listingNo}` } },
+    href: { pathname: "/listing-link/[slug]", params: { slug: `PD-${listing.listingNo}` } },
     locale,
   })
   const fullPath = getPathname({
-    href: { pathname: "/listing/[slug]", params: { slug: `${listing.slug}-${listing.listingNo}` } },
+    href: { pathname: "/listing-link/[slug]", params: { slug: `${listing.slug}-${listing.listingNo}` } },
     locale,
   })
   const host = new URL(origin).host.replace(/^www\./, "")

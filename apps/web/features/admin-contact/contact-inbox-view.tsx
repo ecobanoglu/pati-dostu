@@ -229,7 +229,7 @@ async function Detail({ data, state }: { data: ContactDetail; state: ContactInbo
                   {data.listing.slug && (
                     <Link
                       href={{
-                        pathname: "/listing/[slug]",
+                        pathname: "/listing-link/[slug]",
                         params: { slug: `${data.listing.slug}-${data.listing.no}` },
                       }}
                       target="_blank"

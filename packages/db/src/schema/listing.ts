@@ -45,7 +45,7 @@ export const listing = pgTable(
     // Taslakta (status = draft) boş olabilir; diğer durumlarda zorunlu (listing_complete_unless_draft kısıtı).
     /** 10–80 karakter (doğrulama packages/validators › listings.ts). */
     title: text(),
-    /** URL'deki kısa ad (başlıktan); adres: /ilan/{slug}-{listingNo}. */
+    /** URL'deki kısa ad (başlıktan); adres: /{tür}-sahiplendirme/{slug}-{listingNo}. */
     slug: text(),
     description: text(),
 

@@ -1,5 +1,15 @@
 import { Injectable } from "@nestjs/common"
-import { city, type Database, forumCategory, forumTopic, listing, organization, post, species } from "@pati-dostu/db"
+import {
+  breed,
+  city,
+  type Database,
+  forumCategory,
+  forumTopic,
+  listing,
+  organization,
+  post,
+  species,
+} from "@pati-dostu/db"
 import { and, count, desc, eq, inArray, isNotNull, isNull, max, or, sql } from "drizzle-orm"
 
 import { InjectDb } from "../database/database.module.js"
@@ -37,15 +47,26 @@ export class SiteService {
 
   /**
    * Sitemap verisi (yalnız herkese açık ve gerçekten var olan sayfalar — yumuşak 404'ler listelenmez): yayındaki
-   * ilanlar, yayında sahiplendirme / geçici yuva ilanı olan tür ve tür × şehir sayfaları, topluluk kategorileri ve konuları, yayındaki yazılar.
+   * ilanlar, yayında sahiplendirme / geçici yuva ilanı olan tür, ırk ve tür × şehir sayfaları, topluluk kategorileri ve konuları, yayındaki yazılar.
    */
   async sitemap(): Promise<SiteMap> {
     const activeListing = and(eq(listing.status, "active"), isNull(listing.deletedAt), isNotNull(listing.slug))
+    const adoptionListing = and(
+      eq(listing.status, "active"),
+      isNull(listing.deletedAt),
+      inArray(listing.type, ["adoption", "foster"])
+    )
     const iso = (d: Date | string) => new Date(d).toISOString()
-    const [listings, combos, categories, topics, posts] = await Promise.all([
+    const [listings, combos, breeds, categories, topics, posts] = await Promise.all([
       this.db
-        .select({ no: listing.listingNo, slug: listing.slug, updatedAt: listing.updatedAt })
+        .select({
+          no: listing.listingNo,
+          slug: listing.slug,
+          species: species.slug,
+          updatedAt: listing.updatedAt,
+        })
         .from(listing)
+        .leftJoin(species, eq(species.id, listing.speciesId))
         .where(activeListing)
         .orderBy(desc(listing.updatedAt))
         .limit(SITEMAP_LIMIT),
@@ -54,10 +75,15 @@ export class SiteService {
         .from(listing)
         .innerJoin(species, eq(species.id, listing.speciesId))
         .innerJoin(city, eq(city.id, listing.cityId))
-        .where(
-          and(eq(listing.status, "active"), isNull(listing.deletedAt), inArray(listing.type, ["adoption", "foster"]))
-        )
+        .where(adoptionListing)
         .groupBy(species.slug, city.slug),
+      this.db
+        .select({ species: species.slug, breed: breed.slug, updatedAt: max(listing.updatedAt) })
+        .from(listing)
+        .innerJoin(species, eq(species.id, listing.speciesId))
+        .innerJoin(breed, eq(breed.id, listing.breedId))
+        .where(and(adoptionListing, eq(breed.active, true)))
+        .groupBy(species.slug, breed.slug),
       this.db.select({ slug: forumCategory.slug }).from(forumCategory).where(isNull(forumCategory.deletedAt)),
       this.db
         .select({ slug: forumTopic.slug, category: forumCategory.slug, updatedAt: forumTopic.lastActivityAt })
@@ -86,11 +112,14 @@ export class SiteService {
       if (!prev || at > prev) bySpecies.set(c.species, at)
     }
     return {
-      listings: listings.flatMap((l) => (l.slug ? [{ no: l.no, slug: l.slug, updatedAt: iso(l.updatedAt) }] : [])),
+      listings: listings.flatMap((l) =>
+        l.slug ? [{ no: l.no, slug: l.slug, species: l.species, updatedAt: iso(l.updatedAt) }] : []
+      ),
       listingCategories: [
         ...[...bySpecies].map(([speciesSlug, updatedAt]) => ({ species: speciesSlug, city: null, updatedAt })),
         ...combos.map((c) => ({ species: c.species, city: c.city, updatedAt: iso(c.updatedAt ?? new Date()) })),
       ],
+      listingBreeds: breeds.map((b) => ({ ...b, updatedAt: iso(b.updatedAt ?? new Date()) })),
       forumCategories: categories,
       topics: topics.map((t) => ({ slug: t.slug, category: t.category, updatedAt: iso(t.updatedAt) })),
       posts: posts.map((p) => ({ type: p.type, slug: p.slug, updatedAt: iso(p.updatedAt) })),

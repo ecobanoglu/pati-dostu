@@ -26,7 +26,7 @@ function toSlug(word: string): string {
 
 /**
  * Yazılan aramayı ilan filtrelerine çevirir: şehir ve tür adıyla eşleşen kelimeler filtre olur
- * ("izmir kedi tekir" → /ilanlar/kedi/izmir?ara=tekir), kalanlar başlık + açıklamada metin araması.
+ * ("izmir kedi tekir" → /izmir-kedi-sahiplendirme?ara=tekir), kalanlar başlık + açıklamada metin araması.
  * (API'nin metin araması yalnız başlık ve açıklamaya bakar; şehir/tür bu yüzden ayrıca eşleştirilir.)
  */
 export function queryToFilters(text: string, cities: City[], species: Species[]) {
@@ -103,7 +103,7 @@ export function QuickSearch({ cities, species, locale }: { cities: City[]; speci
         <ul className="-mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
           {species.map((s) => (
             <li key={s.id}>
-              <Link href={{ pathname: "/listings/[species]", params: { species: s.slug } }} className={chip}>
+              <Link href={filtersHref({ ...emptyFilters, species: s.slug })} className={chip}>
                 {s.name}
               </Link>
             </li>

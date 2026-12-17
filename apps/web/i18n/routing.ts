@@ -30,8 +30,9 @@ export const routing = defineRouting({
   pathnames: {
     "/": "/",
     "/listings": { tr: "/ilanlar", en: "/listings" },
-    "/listings/[species]": { tr: "/ilanlar/[species]", en: "/listings/[species]" },
-    "/listings/[species]/[city]": { tr: "/ilanlar/[species]/[city]", en: "/listings/[species]/[city]" },
+    // Tür / şehir sayfaları: /kedi-sahiplendirme, /izmir-sahiplendirme, /izmir-kedi-sahiplendirme (lib/listing-filters.ts).
+    // Eski /ilanlar/kedi/izmir adresleri proxy.ts'te kalıcı yönlendirilir.
+    "/listings/[slug]": { tr: "/[slug]-sahiplendirme", en: "/[slug]-adoption" },
     "/listing/[slug]": { tr: "/ilan/[slug]", en: "/listing/[slug]" },
     "/post-listing": { tr: "/ilan-ver", en: "/post-listing" },
     "/community": { tr: "/topluluk", en: "/community" },

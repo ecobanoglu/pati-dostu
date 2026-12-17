@@ -70,7 +70,7 @@ export async function GET() {
         .map((s) =>
           line(
             t("speciesItem", { name: s.name }),
-            localizedUrl({ pathname: "/listings/[species]", params: { species: s.slug } }, locale)
+            localizedUrl({ pathname: "/listings/[slug]", params: { slug: s.slug } }, locale)
           )
         ),
     ],

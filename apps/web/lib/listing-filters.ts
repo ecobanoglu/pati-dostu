@@ -1,8 +1,10 @@
 import type { listingFeatures } from "@pati-dostu/validators"
 
 /*
- * İlan listesi filtrelerinin adres (URL) karşılığı. Tür ve şehir yol parçasıdır (/ilanlar/kedi/izmir, SEO dostu),
- * diğerleri Türkçe sorgu parametresidir: ?tip=sahiplendirme,kayip&yas=yavru&ozellik=asili&ara=tekir&sirala=eski&sayfa=2
+ * İlan listesi filtrelerinin adres (URL) karşılığı. Tür ve/veya şehir seçiliyse adres sahiplendirme sayfasıdır
+ * (/kedi-sahiplendirme, /izmir-sahiplendirme, /izmir-kedi-sahiplendirme) ve tip seçilmemişse
+ * sahiplendirme + geçici yuva ilanlarını gösterir; kayıp / bulunan ?tip=kayip ile istenir. Diğerleri de
+ * Türkçe sorgu parametresidir: ?tip=kayip&yas=yavru&ozellik=asili&ara=tekir&sirala=eski&sayfa=2
  * Değerler URL'de Türkçe, API'de İngilizce (enum) — çeviri burada yapılır.
  */
 
@@ -93,15 +95,52 @@ function parseList<K extends ListFilter>(key: K, raw: string | null): ApiValue<K
   ]
 }
 
+/** Tür / şehir sayfalarında tip seçilmemişken gösterilen ilan tipleri. */
+const ADOPTION_TYPES: readonly ApiValue<"type">[] = ["adoption", "foster"]
+
+/** Sahiplendirme sayfasının yol parçası: "izmir-kedi", "kedi" ya da "izmir". */
+export const adoptionSlug = (f: { species: string | null; city: string | null }) =>
+  [f.city, f.species].filter(Boolean).join("-")
+
 /**
- * Yol parçaları (tür, şehir) ve sorgu parametrelerinden filtreleri okur. Tür/şehir yol yerine sorguda da gelebilir
- * (?tur=kedi&sehir=izmir: anasayfa arama formu; ya da yalnız şehir seçilince).
+ * Yol parçasını sözlükteki tür ve şehre ayırır ("izmir-kedi" → İzmir + kedi); eşleşmezse null. Tire hem ayraç hem
+ * slug'ın parçası olabildiği için metin bölünmez, bilinen slug'larla karşılaştırılır.
  */
-export function parseFilters(path: { species?: string; city?: string }, search: SearchParams): ListingFilters {
+export function parseAdoptionSlug<S extends { slug: string }, C extends { slug: string }>(
+  value: string,
+  species: S[],
+  cities: C[]
+): { species: S | null; city: C | null } | null {
+  const onlySpecies = species.find((s) => s.slug === value)
+  if (onlySpecies) return { species: onlySpecies, city: null }
+  const onlyCity = cities.find((c) => c.slug === value)
+  if (onlyCity) return { species: null, city: onlyCity }
+  for (const s of species) {
+    const city = cities.find((c) => adoptionSlug({ species: s.slug, city: c.slug }) === value)
+    if (city) return { species: s, city }
+  }
+  return null
+}
+
+/** Tür ya da şehir seçili mi (adres /izmir-kedi-sahiplendirme biçiminde)? */
+const isPlacePage = (f: ListingFilters) => Boolean(f.species || f.city)
+
+/** Tür / şehir sayfası yalnız sahiplendirme (ve geçici yuva) ilanlarını mı gösteriyor (kayıp / bulunan seçili değil)? */
+export const isAdoptionPage = (f: ListingFilters) =>
+  isPlacePage(f) && f.type.every((type) => ADOPTION_TYPES.includes(type))
+
+/**
+ * Filtreleri okur. Tür ve şehir `path` verilmişse (sahiplendirme sayfası) yalnız oradan, yoksa sorgudan gelir
+ * (?tur=kedi&sehir=izmir).
+ */
+export function parseFilters(
+  path: { species: string | null; city: string | null } | null,
+  search: SearchParams
+): ListingFilters {
   const page = Number(first(search[PARAM.page]))
   return {
-    species: slug(path.species ?? first(search.tur)),
-    city: slug(path.city ?? first(search.sehir)),
+    species: path ? path.species : slug(first(search.tur)),
+    city: path ? path.city : slug(first(search.sehir)),
     district: slug(first(search[PARAM.district])),
     breed: slug(first(search[PARAM.breed])),
     type: parseList("type", first(search[PARAM.type])),
@@ -122,7 +161,7 @@ export function toUrlValue<K extends ListFilter>(key: K, value: ApiValue<K>): st
   return entry ? entry[0] : String(value)
 }
 
-/** Filtrelerin sorgu parametreleri (tür ve şehir hariç; onlar yol parçası). Boş/varsayılanlar yazılmaz. */
+/** Filtrelerin sorgu parametreleri (tür ve şehir hariç; onları `filtersHref` yazar). Boş/varsayılanlar yazılmaz. */
 export function toSearchParams(f: ListingFilters): Record<string, string> {
   const out: Record<string, string> = {}
   for (const key of LIST_FILTERS) {
@@ -139,16 +178,16 @@ export function toSearchParams(f: ListingFilters): Record<string, string> {
 
 /** Filtrelerin dile duyarlı bağlantı hedefi (@/i18n/navigation Link/router için). İlçe şehir olmadan anlamsızdır. */
 export function filtersHref(f: ListingFilters) {
-  const query = toSearchParams(f)
-  if (f.species && f.city) {
-    return { pathname: "/listings/[species]/[city]" as const, params: { species: f.species, city: f.city }, query }
+  if (isPlacePage(f)) {
+    // Sahiplendirme + geçici yuva birlikte sayfanın varsayılanıdır; adrese yazılmaz.
+    const isDefault = isAdoptionPage(f) && f.type.length === ADOPTION_TYPES.length
+    const query = toSearchParams(isDefault ? { ...f, type: [] } : f)
+    return { pathname: "/listings/[slug]" as const, params: { slug: adoptionSlug(f) }, query }
   }
-  if (f.species) return { pathname: "/listings/[species]" as const, params: { species: f.species }, query }
-  // Şehir var ama tür yoksa şehir sorgu parametresine düşer (yol yapısı /tür/şehir).
-  return { pathname: "/listings" as const, query: f.city ? { ...query, sehir: f.city } : query }
+  return { pathname: "/listings" as const, query: toSearchParams(f) }
 }
 
-/** API isteği (GET /listings) için sorgu dizesi. */
+/** API isteği (GET /listings) için sorgu dizesi; sahiplendirme sayfasında tip seçilmemişse sahiplendirme + geçici yuva. */
 export function toApiQuery(f: ListingFilters, locale: string, pageSize: number): string {
   const params = new URLSearchParams({ locale, pageSize: String(pageSize), page: String(f.page), sort: f.sort })
   if (f.species) params.set("species", f.species)
@@ -157,7 +196,7 @@ export function toApiQuery(f: ListingFilters, locale: string, pageSize: number):
   if (f.breed) params.set("breed", f.breed)
   if (f.q) params.set("q", f.q)
   for (const key of LIST_FILTERS) {
-    const values = f[key] as string[]
+    const values: readonly string[] = key === "type" && !f.type.length && isPlacePage(f) ? ADOPTION_TYPES : f[key]
     if (values.length) params.set(key, values.join(","))
   }
   return params.toString()

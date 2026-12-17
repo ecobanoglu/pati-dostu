@@ -18,9 +18,9 @@ const GENDERS = ["female", "male"] as const
 
 /**
  * Masaüstü hero arama formu (tasarım 01): Şehir, Tür, Cinsiyet, Yaş + Ara → ilan listesi.
- * Tür/şehir adres yoluna yazılır (/ilanlar/kedi/izmir), diğerleri sorguya (?cinsiyet=disi&yas=yavru).
- * JavaScript yüklenmeden de çalışır: form GET ile /ilanlar?sehir=&tur=&cinsiyet=&yas= gönderir (ilan listesi bunları
- * okur). Seçenek değerleri bu yüzden adresteki Türkçe karşılıklardır.
+ * Tür/şehir adres yoluna yazılır (/izmir-kedi-sahiplendirme), diğerleri sorguya (?cinsiyet=disi&yas=yavru).
+ * JavaScript yüklenmeden de çalışır: form GET ile /ilanlar?sehir=&tur=&cinsiyet=&yas= gönderir (proxy aynı adrese
+ * yönlendirir). Seçenek değerleri bu yüzden adresteki Türkçe karşılıklardır.
  */
 export function HeroSearch({ cities, species, locale }: { cities: City[]; species: Species[]; locale: Locale }) {
   const t = useTranslations("HomePage")
@@ -33,7 +33,7 @@ export function HeroSearch({ cities, species, locale }: { cities: City[]; specie
     event.preventDefault()
     const data = new FormData(event.currentTarget)
     const search = Object.fromEntries([...data.entries()].filter(([, v]) => v !== "").map(([k, v]) => [k, String(v)]))
-    router.push(filtersHref(parseFilters({}, search)))
+    router.push(filtersHref(parseFilters(null, search)))
   }
 
   return (

@@ -15,6 +15,7 @@ import { getListing, getSimilarListings, type ListingDetailData } from "@/lib/li
 import { apiServer } from "@/lib/server-api"
 import { defaultTemplate, shareImagePath } from "@/lib/share-image"
 import { getCurrentUser } from "@/lib/session"
+import { emptyFilters, filtersHref } from "@/lib/listing-filters"
 import { localizedUrl, pageAlternates, SITE_URL } from "@/lib/seo"
 import { JsonLd } from "@/components/seo/json-ld"
 import { breadcrumbLd, plainText, publisherLd } from "@/lib/structured-data"
@@ -131,17 +132,18 @@ export async function ListingDetailView({ params }: { params: Promise<{ slug: st
     canFavorite: !preview && user?.id !== listing.owner.id,
   }
 
+  // Yol izindeki tür: sahiplendirme sayfası; kayıp / bulunan ilanda aynı tipteki ilanların listesi.
+  const speciesHref = listing.species
+    ? filtersHref({
+        ...emptyFilters,
+        species: listing.species.slug,
+        type: listing.type === "lost" || listing.type === "found" ? [listing.type] : [],
+      })
+    : null
   const crumbs = [
     { name: tp("breadcrumbHome"), url: localizedUrl("/", locale) },
     { name: tp("breadcrumbListings"), url: localizedUrl("/listings", locale) },
-    ...(listing.species
-      ? [
-          {
-            name: listing.species.name,
-            url: localizedUrl({ pathname: "/listings/[species]", params: { species: listing.species.slug } }, locale),
-          },
-        ]
-      : []),
+    ...(listing.species && speciesHref ? [{ name: listing.species.name, url: localizedUrl(speciesHref, locale) }] : []),
     { name: title, url: localizedUrl({ pathname: "/listing/[slug]", params: { slug: canonical } }, locale) },
   ]
 
@@ -213,14 +215,11 @@ export async function ListingDetailView({ params }: { params: Promise<{ slug: st
                 {tp("breadcrumbListings")}
               </Link>
             </li>
-            {listing.species && (
+            {listing.species && speciesHref && (
               <>
                 <li aria-hidden="true">/</li>
                 <li>
-                  <Link
-                    href={{ pathname: "/listings/[species]", params: { species: listing.species.slug } }}
-                    className="font-bold text-primary"
-                  >
+                  <Link href={speciesHref} className="font-bold text-primary">
                     {listing.species.name}
                   </Link>
                 </li>

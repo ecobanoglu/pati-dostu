@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import createMiddleware from "next-intl/middleware"
 
 import { routing } from "./i18n/routing"
+import { filtersHref, parseFilters } from "./lib/listing-filters"
 
 const intl = createMiddleware(routing)
 
@@ -27,11 +28,38 @@ function localizedPath(internal: keyof typeof routing.pathnames, locale: string)
 const protectedPaths = routing.locales.flatMap((locale) => PROTECTED.map((p) => localizedPath(p, locale)))
 
 /**
+ * İlan listesinin eski ya da yinelenen adreslerinin yenisi; yönlendirme gerekmiyorsa null:
+ * /ilanlar/kedi/izmir → /izmir-kedi-sahiplendirme, /ilanlar?sehir=izmir → /izmir-sahiplendirme (JavaScript'siz arama
+ * formu da buraya gelir), /ilanlar/kedi?tip=kayip → /kedi-sahiplendirme?tip=kayip. Diğer sorgular (utm_… dahil) korunur.
+ */
+function adoptionRedirect(request: NextRequest): URL | null {
+  const { pathname, searchParams } = request.nextUrl
+  for (const locale of routing.locales) {
+    const base = localizedPath("/listings", locale)
+    if (pathname !== base && !pathname.startsWith(`${base}/`)) continue
+    const parts = pathname.slice(base.length).split("/").filter(Boolean)
+    if (parts.length > 2) return null
+    const search = Object.fromEntries(searchParams)
+    if (parts[0]) search.tur = parts[0]
+    if (parts[1]) search.sehir = parts[1]
+    const href = filtersHref(parseFilters(null, search))
+    if (href.pathname === "/listings") return null
+    const url = new URL(request.url)
+    url.searchParams.delete("tur")
+    url.searchParams.delete("sehir")
+    url.pathname = localizedPath(href.pathname, locale).replace("[slug]", href.params.slug)
+    return url
+  }
+  return null
+}
+
+/**
  * Next.js 16 proxy'si:
  * 1. Korumalı sayfaya oturum cookie'si olmadan gelen kullanıcıyı, dönüş adresiyle giriş sayfasına yönlendirir
  *    (/hesabim/ilanlarim → /giris?next=/hesabim/ilanlarim). Yalnızca cookie varlığına bakar; oturumun geçerliliği
  *    ve yetki kontrolü API'dedir (CLAUDE.md › Mimari kuralları).
- * 2. next-intl: URL'den dili belirler, çevrilmiş adresleri doğru sayfaya yönlendirir, gereksiz /tr önekini kaldırır.
+ * 2. İlan listesinin eski tür / şehir adreslerini sahiplendirme sayfalarına kalıcı (308) yönlendirir.
+ * 3. next-intl: URL'den dili belirler, çevrilmiş adresleri doğru sayfaya yönlendirir, gereksiz /tr önekini kaldırır.
  */
 export default function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl
@@ -45,6 +73,9 @@ export default function proxy(request: NextRequest) {
     signIn.searchParams.set("next", pathname + search)
     return NextResponse.redirect(signIn)
   }
+
+  const moved = adoptionRedirect(request)
+  if (moved) return NextResponse.redirect(moved, 308)
 
   return intl(request)
 }

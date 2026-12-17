@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import { city, type Database, forumCategory, forumTopic, listing, organization, post, species } from "@pati-dostu/db"
-import { and, count, desc, eq, isNotNull, isNull, max, or, sql } from "drizzle-orm"
+import { and, count, desc, eq, inArray, isNotNull, isNull, max, or, sql } from "drizzle-orm"
 
 import { InjectDb } from "../database/database.module.js"
 import type { SiteMap, SiteStats } from "./site.dto.js"
@@ -37,7 +37,7 @@ export class SiteService {
 
   /**
    * Sitemap verisi (yalnız herkese açık ve gerçekten var olan sayfalar — yumuşak 404'ler listelenmez): yayındaki
-   * ilanlar, yayında ilanı olan tür ve tür × şehir sayfaları, topluluk kategorileri ve konuları, yayındaki yazılar.
+   * ilanlar, yayında sahiplendirme / geçici yuva ilanı olan tür ve tür × şehir sayfaları, topluluk kategorileri ve konuları, yayındaki yazılar.
    */
   async sitemap(): Promise<SiteMap> {
     const activeListing = and(eq(listing.status, "active"), isNull(listing.deletedAt), isNotNull(listing.slug))
@@ -54,7 +54,9 @@ export class SiteService {
         .from(listing)
         .innerJoin(species, eq(species.id, listing.speciesId))
         .innerJoin(city, eq(city.id, listing.cityId))
-        .where(and(eq(listing.status, "active"), isNull(listing.deletedAt)))
+        .where(
+          and(eq(listing.status, "active"), isNull(listing.deletedAt), inArray(listing.type, ["adoption", "foster"]))
+        )
         .groupBy(species.slug, city.slug),
       this.db.select({ slug: forumCategory.slug }).from(forumCategory).where(isNull(forumCategory.deletedAt)),
       this.db

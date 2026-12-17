@@ -156,7 +156,7 @@ Sayfalar üç route grubunda toplanır: herkese açık `(public)`, giriş gerekt
 | URL | Sayfa | Render | Erişim |
 | --- | --- | --- | --- |
 | `/` | Anasayfa | Cache Components (`"use cache"`, 60 sn) | Herkes |
-| `/ilanlar`, `/ilanlar/[kategori]`, `/ilanlar/[kategori]/[sehir]` | İlan listeleme (SEO dostu kategori/şehir sayfaları) | SSR + TanStack Query | Herkes |
+| `/ilanlar`, `/{tür}-sahiplendirme`, `/{şehir}-sahiplendirme`, `/{şehir}-{tür}-sahiplendirme` | İlan listeleme (SEO dostu kategori/şehir sayfaları) | SSR + TanStack Query | Herkes |
 | `/ilan/[slug]-[id]` | İlan detay (yalnızca onaylanmış ilanlar) | SSR | Herkes |
 | `/topluluk`, `/topluluk/[kategori]` | Topluluk listeleme (`ara`, `sirala`, `sayfa` sorguda) | SSR | Herkes |
 | `/topluluk/[kategori]/[konu]` | Topluluk konu detay | SSR | Herkes |
@@ -506,7 +506,7 @@ Görsel hash kontrolü, mesajda spam filtresi ve yapay zekâ ile otomatik modera
 | Site içi mesaj | Telefon paylaşmadan iletişim | Telefon varsayılan gizli; Realtime mesaj ana iletişim yolu | MVP |
 | Moderasyon | AI + insan kontrolü, ticari satıcı filtresi | Her ilan admin onayından geçer; şikayet sistemi; "satılık" kelime filtresi | MVP |
 | KVKK sayfaları | KVKK, gizlilik, kullanım koşulları, SSS | Statik sayfalar + kayıtta açık rıza onayı | MVP |
-| Şehir/tür landing sayfaları | Şehir ve hayvan türü bağlantıları | `/ilanlar/kedi/izmir` gibi SEO sayfaları | MVP |
+| Şehir/tür landing sayfaları | Şehir ve hayvan türü bağlantıları | `/izmir-kedi-sahiplendirme` gibi SEO sayfaları | MVP |
 | Karanlık mod | Var | `next-themes` + shadcn | MVP |
 | Doğrulanmış veteriner dizini | Şehre göre arama, rozet | `clinic` rolü + `/veterinerler` dizini | v1.1 |
 | Barınak dizini | Doğrulanmış barınaklar, toplu ilan | `shelter` rolü (arayüzde "Barınak") + `/barinaklar` dizini, toplu ilan yükleme | v1.1 |
@@ -657,4 +657,5 @@ Her aşama sonunda çalışan bir sürüm preview ortamına çıkar; v1.1 ve son
 - Dosyalar (ilan fotoğrafları, avatar, blog kapakları) Cloudflare R2'de tutulur; S3 API'siyle erişildiği için sağlayıcı değiştirilebilir. Geliştirmede docker-compose'daki RustFS (S3 uyumlu) kullanılır.
 - İstek sınırları (yayın hazırlığı): giriş 5 dakikada 20, kayıt 10 dakikada 10, şifre sıfırlama ve doğrulama e-postası 10 dakikada 5 (IP başına; mobil operatörlerde IP paylaşıldığı için geniş tutuldu, IP'nin yalnız özeti saklanır); fotoğraf yükleme saatte 100, yeni ilan saatte 20, kurum başvurusu saatte 5 (kullanıcı başına). Kimlik uçlarının dokümanı yayında kapalıdır. İçerik filtresi `patidostu.org` bağlantılarına izin verir; alt alan adları ve benzer adresler engellenir.
 - İçerik ajanı: Claude'un zamanlanmış bulut görevi günde 3 kez (10.00, 14.00, 16.00) blog / haber taslağı hazırlar; yayınlayan her zaman admin'dir ve yazının yazarı olarak onun adı görünür. Yapay zekâ notu eklenmez. Kapaklar Wikimedia Commons'tan, fotoğrafçı ve lisans yazıda gösterilir. Konu listesini kullanıcı belirler (`docs/icerik-ajani.md`). Kapak görselleri yalnız Wikimedia Commons'tan (gerçek, serbest lisanslı fotoğraf); yapay zekâ ile görsel üretilmez (karar). Uygun fotoğraf yoksa yazı kapaksız gelir, admin isterse elle ekler. Yazılar arama motorları ve yapay zekâ yanıtları için düzenlenir (karar, SEO / GEO denetimi): ilk paragraf 2–3 cümlelik doğrudan cevap, doğal yerde soru biçimli ara başlık, blogda sonda "Sık sorulanlar", kaynaklar metin içi bağlantıyla.
+- Tür / şehir adresleri (Aralık 2026): `/kedi-sahiplendirme`, `/izmir-sahiplendirme`, `/izmir-kedi-sahiplendirme` (kökte). Bu sayfalar tip seçilmemişse sahiplendirme + geçici yuva ilanlarını gösterir; kayıp / bulunan aynı adreste `?tip=` ile açılır (`/izmir-kedi-sahiplendirme?tip=kayip`). Eski `/ilanlar/kedi/izmir` ve `/ilanlar?sehir=izmir` adresleri kalıcı (308) yönlenir.
 - SEO / GEO (yayın öncesi denetim): `/llms.txt` (yapay zekâ araçları için site özeti), SSS'de FAQPage, ilan detayında ItemPage (ürün / teklif şeması kullanılmaz — satış yok), yazılarda `dateModified`, PNG logo. Sosyal hesap bağlantıları (`sameAs`) hesaplar açılınca güncellenecek.

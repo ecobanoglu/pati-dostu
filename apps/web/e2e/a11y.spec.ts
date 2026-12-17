@@ -46,7 +46,7 @@ async function scanBoth(page: Page, path: string): Promise<string[]> {
 const PUBLIC = [
   "/",
   "/ilanlar",
-  "/ilanlar/kedi",
+  "/kedi-sahiplendirme",
   "{ilan}",
   "/topluluk",
   "/blog",

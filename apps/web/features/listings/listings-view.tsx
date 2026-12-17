@@ -1,11 +1,22 @@
 import type { Metadata } from "next"
 import { getLocale, getTranslations } from "next-intl/server"
 import { notFound } from "next/navigation"
+import { Fragment } from "react"
 
 import { Link } from "@/i18n/navigation"
 import type { Locale } from "@/i18n/routing"
 import { getBreeds, getCities, getDistricts, getSpecies } from "@/lib/dictionary"
-import { LIST_FILTERS, type ListingFilters, parseFilters, toApiQuery } from "@/lib/listing-filters"
+import {
+  adoptionSlug,
+  emptyFilters,
+  filtersHref,
+  isAdoptionPage,
+  LIST_FILTERS,
+  type ListingFilters,
+  parseAdoptionSlug,
+  parseFilters,
+  toApiQuery,
+} from "@/lib/listing-filters"
 import { getListings } from "@/lib/listings"
 import { localizedUrl, pageAlternates } from "@/lib/seo"
 import { JsonLd } from "@/components/seo/json-ld"
@@ -17,7 +28,8 @@ import { type FilterChip, ListingResults } from "./listing-results"
 /** Sayfa başına ilan (3 ve 2 sütuna tam bölünür). */
 const PAGE_SIZE = 18
 
-type PathParams = { species?: string; city?: string }
+/** Sahiplendirme sayfasında yol parçası ("izmir-kedi"); /ilanlar'da yok. */
+type PathParams = { slug?: string }
 type SearchParams = Record<string, string | string[] | undefined>
 
 /** Çok seçimli filtrelerin Listing çeviri grupları (etiket adları için). */
@@ -31,17 +43,18 @@ const LABEL_GROUP: Record<(typeof LIST_FILTERS)[number], string> = {
 }
 
 /**
- * Filtreleri ve sözlük adlarını çözer. Yol parçasındaki tür/şehir geçersizse 404 (sahte kategori sayfası olmasın);
- * sorgudaki geçersiz değerler yok sayılır.
+ * Filtreleri ve sözlük adlarını çözer. Yol parçası bilinen bir tür / şehir değilse 404 (sahte kategori sayfası
+ * olmasın); sorgudaki geçersiz değerler yok sayılır.
  */
-async function resolve(path: PathParams, search: SearchParams) {
+async function resolve({ slug }: PathParams, search: SearchParams) {
   const locale = (await getLocale()) as Locale
-  const filters = parseFilters(path, search)
   const [species, cities] = await Promise.all([getSpecies(locale), getCities()])
+  const path = slug === undefined ? null : parseAdoptionSlug(slug, species, cities)
+  if (slug !== undefined && !path) notFound()
 
+  const filters = parseFilters(path && { species: path.species?.slug ?? null, city: path.city?.slug ?? null }, search)
   const speciesItem = species.find((s) => s.slug === filters.species) ?? null
   const cityItem = cities.find((c) => c.slug === filters.city) ?? null
-  if ((path.species && !speciesItem) || (path.city && !cityItem)) notFound()
   if (!speciesItem) filters.species = null
   if (!cityItem) filters.city = null
 
@@ -55,25 +68,33 @@ async function resolve(path: PathParams, search: SearchParams) {
   return { locale, filters, species, cities, districts, breeds, speciesItem, cityItem }
 }
 
-/** Sayfa başlığı: "Kedi ilanları" / "Tüm ilanlar"; şehir varsa sekme başlığında "İzmir – Kedi ilanları". */
-export async function listingsMetadata(path: PathParams): Promise<Metadata> {
+type Translator = Awaited<ReturnType<typeof getTranslations<"ListingsPage">>>
+
+/** Sahiplendirme sayfasının başlığı: "İzmir kedi sahiplendirme ilanları" (yalnız tür ya da yalnız şehir de olabilir). */
+function adoptionTitle(t: Translator, locale: Locale, species: string | undefined, city: string | undefined) {
+  if (species && city) return t("titleAdoptionBoth", { city, species: species.toLocaleLowerCase(locale) })
+  return city ? t("titleAdoptionCity", { city }) : t("titleAdoptionSpecies", { species: species ?? "" })
+}
+
+/** Sekme başlığı, açıklama ve canonical (süzgeç / sayfa sorguları olmadan). Bilinmeyen yol parçasında canonical yok. */
+export async function listingsMetadata({ slug }: PathParams): Promise<Metadata> {
   const locale = (await getLocale()) as Locale
   const t = await getTranslations("ListingsPage")
   const [species, cities] = await Promise.all([getSpecies(locale), getCities()])
-  const s = species.find((x) => x.slug === path.species)
-  const c = cities.find((x) => x.slug === path.city)
-  const title = s ? t("titleSpecies", { species: s.name }) : t("titleAll")
-  // Canonical: süzgeç / sayfa sorguları olmadan tür / şehir yolu (olmayan tür / şehir yumuşak 404 — noindex).
-  const href =
-    s && c
-      ? { pathname: "/listings/[species]/[city]" as const, params: { species: s.slug, city: c.slug } }
-      : s
-        ? { pathname: "/listings/[species]" as const, params: { species: s.slug } }
-        : ("/listings" as const)
+  const path = slug === undefined ? null : parseAdoptionSlug(slug, species, cities)
+  if (!path) {
+    return {
+      title: t("titleAll"),
+      description: t("metaDescription"),
+      ...(slug === undefined ? { alternates: await pageAlternates("/listings") } : {}),
+    }
+  }
+  const title = adoptionTitle(t, locale, path.species?.name, path.city?.name)
+  const canonical = adoptionSlug({ species: path.species?.slug ?? null, city: path.city?.slug ?? null })
   return {
-    title: c ? t("metaTitleCity", { city: c.name, title }) : title,
-    description: t("metaDescription"),
-    alternates: await pageAlternates(href),
+    title,
+    description: t("metaDescriptionAdoption", { title }),
+    alternates: await pageAlternates({ pathname: "/listings/[slug]", params: { slug: canonical } }),
   }
 }
 
@@ -128,33 +149,33 @@ export async function ListingsView({
   }
   if (filters.q) chips.push({ key: "q", label: t("searchChip", { q: filters.q }), without: without({ q: null }) })
 
-  const title = speciesItem ? t("titleSpecies", { species: speciesItem.name }) : t("titleAll")
+  const adoption = isAdoptionPage(filters)
+  const title = adoption
+    ? adoptionTitle(t, locale, speciesItem?.name, cityItem?.name)
+    : speciesItem || cityItem
+      ? // Kayıp / bulunan seçili: "İzmir kedi ilanları".
+        t("titleSpecies", {
+          species: cityItem
+            ? [cityItem.name, speciesItem?.name.toLocaleLowerCase(locale)].filter(Boolean).join(" ")
+            : (speciesItem?.name ?? ""),
+        })
+      : t("titleAll")
   const named = (items: Array<{ id: string; name: string; slug: string }>) =>
     items.map(({ id, name, slug }) => ({ id, name, slug }))
 
-  // Yol izi (yapılandırılmış veri): tür sayfasında Anasayfa › İlanlar › Kedi (› İzmir).
-  const crumbs = speciesItem
+  // Yol izi: Anasayfa › İlanlar › Kedi › İzmir. Kayıp / bulunan listesinde bağlantılar seçili tipi korur.
+  const base: ListingFilters = { ...emptyFilters, type: adoption ? [] : filters.type }
+  const trail = [
+    ...(speciesItem ? [{ name: speciesItem.name, href: filtersHref({ ...base, species: speciesItem.slug }) }] : []),
+    ...(cityItem
+      ? [{ name: cityItem.name, href: filtersHref({ ...base, species: filters.species, city: cityItem.slug }) }]
+      : []),
+  ]
+  const crumbs = adoption
     ? breadcrumbLd([
         { name: t("breadcrumbHome"), url: localizedUrl("/", locale) },
         { name: t("breadcrumbListings"), url: localizedUrl("/listings", locale) },
-        {
-          name: speciesItem.name,
-          url: localizedUrl({ pathname: "/listings/[species]", params: { species: speciesItem.slug } }, locale),
-        },
-        ...(cityItem
-          ? [
-              {
-                name: cityItem.name,
-                url: localizedUrl(
-                  {
-                    pathname: "/listings/[species]/[city]",
-                    params: { species: speciesItem.slug, city: cityItem.slug },
-                  },
-                  locale
-                ),
-              },
-            ]
-          : []),
+        ...trail.map(({ name, href }) => ({ name, url: localizedUrl(href, locale) })),
       ])
     : null
 
@@ -172,7 +193,7 @@ export async function ListingsView({
               </li>
               <li aria-hidden="true">/</li>
               <li>
-                {speciesItem ? (
+                {trail.length > 0 ? (
                   <Link href="/listings" className="font-bold text-primary">
                     {t("breadcrumbListings")}
                   </Link>
@@ -182,14 +203,22 @@ export async function ListingsView({
                   </span>
                 )}
               </li>
-              {speciesItem && (
-                <>
+              {trail.map(({ name, href }, i) => (
+                <Fragment key={name}>
                   <li aria-hidden="true">/</li>
-                  <li aria-current="page" className="text-heading">
-                    {speciesItem.name}
+                  <li>
+                    {i < trail.length - 1 ? (
+                      <Link href={href} className="font-bold text-primary">
+                        {name}
+                      </Link>
+                    ) : (
+                      <span aria-current="page" className="text-heading">
+                        {name}
+                      </span>
+                    )}
                   </li>
-                </>
-              )}
+                </Fragment>
+              ))}
             </ol>
           </nav>
           <h1 className="mt-2 text-h1 text-heading">{title}</h1>

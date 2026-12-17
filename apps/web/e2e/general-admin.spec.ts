@@ -39,6 +39,38 @@ test.describe("genel sayfalar", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Bu sayfa yuvasını bulamadı" })).toBeVisible()
   })
 
+  test("tür / şehir sahiplendirme adresleri ve eski adreslerin yönlendirmesi", async ({ page, request }) => {
+    for (const [path, h1] of [
+      ["/kedi-sahiplendirme", "Kedi sahiplendirme ilanları"],
+      ["/izmir-sahiplendirme", "İzmir sahiplendirme ilanları"],
+      ["/izmir-kedi-sahiplendirme", "İzmir kedi sahiplendirme ilanları"],
+    ] as const) {
+      await page.goto(`${path}?yas=yavru`)
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(h1)
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://patidostu.org${path}`)
+    }
+
+    for (const [from, to] of [
+      ["/ilanlar/kopek", "/kopek-sahiplendirme"],
+      ["/ilanlar/kedi/izmir?yas=yavru&utm_source=x", "/izmir-kedi-sahiplendirme?yas=yavru&utm_source=x"],
+      ["/ilanlar?sehir=izmir&tur=", "/izmir-sahiplendirme"],
+      ["/ilanlar/kedi/izmir?tip=kayip", "/izmir-kedi-sahiplendirme?tip=kayip"],
+      ["/ilanlar?tip=kayip&tur=kedi&sehir=izmir", "/izmir-kedi-sahiplendirme?tip=kayip"],
+    ] as const) {
+      const res = await request.get(from, { maxRedirects: 0 })
+      expect(res.status(), from).toBe(308)
+      const location = new URL(res.headers().location!, "http://localhost")
+      expect(location.pathname + location.search).toBe(to)
+    }
+
+    // Kayıp / bulunan aynı adreste ?tip= ile; başlık "sahiplendirme" demez.
+    await page.goto("/izmir-kedi-sahiplendirme?tip=kayip")
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("İzmir kedi ilanları")
+    expect((await request.get("/ilanlar?tip=kayip", { maxRedirects: 0 })).status()).toBe(200)
+    await page.goto("/bilinmeyen-sahiplendirme")
+    await expect(page.getByRole("heading", { level: 1, name: "Bu sayfa yuvasını bulamadı" })).toBeVisible()
+  })
+
   test("robots.txt yayın dışında siteyi kapatır, sitemap çalışır", async ({ request }) => {
     const robots = await request.get("/robots.txt")
     expect(await robots.text()).toMatch(/Disallow: \/\s*$/m)

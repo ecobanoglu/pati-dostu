@@ -93,7 +93,7 @@ test("kayıt, ilan ver, onay, favori ve sahiplendirme", async ({ page, browser }
   let detailPath = ""
   await test.step("ilan listede ve detayda", async () => {
     await expect(async () => {
-      await page.goto("/ilanlar/kedi")
+      await page.goto("/kedi-sahiplendirme")
       await expect(page.getByRole("link", { name: title }).first()).toBeVisible({ timeout: 2_000 })
     }).toPass({ timeout: 90_000 })
     await page.getByRole("link", { name: title }).first().click()
@@ -106,7 +106,7 @@ test("kayıt, ilan ver, onay, favori ve sahiplendirme", async ({ page, browser }
     const fanCtx = await browser.newContext()
     await signIn(fanCtx, fan)
     const f = await fanCtx.newPage()
-    await f.goto("/ilanlar/kedi")
+    await f.goto("/kedi-sahiplendirme")
     const heart = f.getByRole("button", { name: `Favorilere ekle: ${title}` })
     await heart.click()
     await expect(heart).toHaveAttribute("aria-pressed", "true")

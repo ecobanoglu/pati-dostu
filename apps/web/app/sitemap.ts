@@ -4,6 +4,7 @@ import type { ComponentProps } from "react"
 import type { Link } from "@/i18n/navigation"
 import { routing } from "@/i18n/routing"
 import { legalSlugs } from "@/features/static-pages/legal-content"
+import { adoptionSlug } from "@/lib/listing-filters"
 import { localizedUrl } from "@/lib/seo"
 import { getSiteMapData } from "@/lib/site-stats"
 
@@ -40,8 +41,8 @@ function entries(href: Href, extra: Omit<Entry, "url" | "alternates"> = {}): Ent
 }
 
 /**
- * sitemap.xml (karar, 6. aşama 2: hepsi): sabit sayfalar, yayında ilanı olan tür ve tür × şehir sayfaları, yayındaki
- * ilanlar, topluluk kategorileri ve konuları, blog yazıları ve haberler. Veri API'den saatlik önbellekle; yumuşak
+ * sitemap.xml (karar, 6. aşama 2: hepsi): sabit sayfalar, yayında ilanı olan tür, şehir ve şehir × tür
+ * sahiplendirme sayfaları, yayındaki ilanlar, topluluk kategorileri ve konuları, blog yazıları ve haberler. Veri API'den saatlik önbellekle; yumuşak
  * 404 veren adresler listelenmez.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -64,6 +65,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]
     .filter((d): d is Date => !!d)
     .sort((a, b) => b.getTime() - a.getTime())[0]
+  // Yalnız şehir sayfaları (/izmir-sahiplendirme): şehrin türlerinden en yeni güncelleme.
+  const byCity = new Map<string, string>()
+  for (const c of data?.listingCategories ?? []) {
+    if (c.city && c.updatedAt > (byCity.get(c.city) ?? "")) byCity.set(c.city, c.updatedAt)
+  }
+  const adoptionPages = [
+    ...(data?.listingCategories ?? []).map((c) => ({ ...c, priority: c.city ? 0.6 : 0.8 })),
+    ...[...byCity].map(([city, updatedAt]) => ({ species: null, city, updatedAt, priority: 0.7 })),
+  ]
   return [
     ...STATIC.flatMap((s) => {
       const lastModified = typeof s.href === "string" ? listModified[s.href] : undefined
@@ -73,12 +83,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ...(lastModified ? { lastModified } : {}),
       })
     }),
-    ...(data?.listingCategories ?? []).flatMap((c) =>
+    ...adoptionPages.flatMap((c) =>
       entries(
-        c.city
-          ? { pathname: "/listings/[species]/[city]", params: { species: c.species, city: c.city } }
-          : { pathname: "/listings/[species]", params: { species: c.species } },
-        { lastModified: at(c.updatedAt), changeFrequency: "daily", priority: c.city ? 0.6 : 0.8 }
+        { pathname: "/listings/[slug]", params: { slug: adoptionSlug(c) } },
+        { lastModified: at(c.updatedAt), changeFrequency: "daily", priority: c.priority }
       )
     ),
     ...(data?.listings ?? []).flatMap((l) =>

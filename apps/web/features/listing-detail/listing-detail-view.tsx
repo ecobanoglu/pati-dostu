@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { getFormatter, getLocale, getTranslations } from "next-intl/server"
 import { notFound } from "next/navigation"
 import { connection } from "next/server"
+import { Fragment } from "react"
 
 import { ReportButton } from "@/components/dialog/report-dialog"
 import { ViewTracker } from "@/components/tracking/view-tracker"
@@ -14,7 +15,8 @@ import { getListing, getSimilarListings, type ListingDetailData } from "@/lib/li
 import { apiServer } from "@/lib/server-api"
 import { defaultTemplate, shareImagePath } from "@/lib/share-image"
 import { getCurrentUser } from "@/lib/session"
-import { emptyFilters, filtersHref } from "@/lib/listing-filters"
+import { getBreeds, getSpecies } from "@/lib/dictionary"
+import { emptyFilters, filtersHref, shortBreedName } from "@/lib/listing-filters"
 import { listingHref, parseListingNo } from "@/lib/listing-href"
 import { localizedUrl, pageAlternates, SITE_URL } from "@/lib/seo"
 import { JsonLd } from "@/components/seo/json-ld"
@@ -127,18 +129,30 @@ export async function ListingDetailView({ params }: { params: Promise<{ species?
     canFavorite: !preview && user?.id !== listing.owner.id,
   }
 
-  // Yol izindeki tür: sahiplendirme sayfası; kayıp / bulunan ilanda aynı tipteki ilanların listesi.
-  const speciesHref = listing.species
-    ? filtersHref({
-        ...emptyFilters,
-        species: listing.species.slug,
-        type: listing.type === "lost" || listing.type === "found" ? [listing.type] : [],
-      })
-    : null
+  // Yol izi adresle aynı sırada: Anasayfa › Kedi sahiplendirme › Tekir › başlık. Kayıp / bulunan ilanda tür ve ırk,
+  // aynı tipteki ilanların listesine gider ("Kedi ilanları"). Pasife alınmış ırkın sayfası olmadığı için gösterilmez.
+  const { species: animal, breed } = listing
+  const lostOrFound = listing.type === "lost" || listing.type === "found"
+  const trail: Array<{ name: string; href: ReturnType<typeof filtersHref> }> = []
+  if (animal) {
+    const base = { ...emptyFilters, species: animal.slug, type: lostOrFound ? [listing.type] : [] }
+    trail.push({
+      name: lostOrFound
+        ? tp("titleSpecies", { species: animal.name })
+        : tp("breadcrumbAdoption", { name: animal.name }),
+      href: filtersHref(base),
+    })
+    const animalId = breed && (await getSpecies(locale)).find((s) => s.slug === animal.slug)?.id
+    const breeds = animalId ? await getBreeds(animalId, locale) : []
+    if (breed && breeds.some((b) => b.slug === breed.slug)) {
+      trail.push({ name: shortBreedName(breed.name), href: filtersHref({ ...base, breed: breed.slug }) })
+    }
+  } else {
+    trail.push({ name: tp("breadcrumbListings"), href: filtersHref(emptyFilters) })
+  }
   const crumbs = [
     { name: tp("breadcrumbHome"), url: localizedUrl("/", locale) },
-    { name: tp("breadcrumbListings"), url: localizedUrl("/listings", locale) },
-    ...(listing.species && speciesHref ? [{ name: listing.species.name, url: localizedUrl(speciesHref, locale) }] : []),
+    ...trail.map(({ name, href: to }) => ({ name, url: localizedUrl(to, locale) })),
     { name: title, url: localizedUrl(href, locale) },
   ]
 
@@ -204,22 +218,16 @@ export async function ListingDetailView({ params }: { params: Promise<{ species?
                 {tp("breadcrumbHome")}
               </Link>
             </li>
-            <li aria-hidden="true">/</li>
-            <li>
-              <Link href="/listings" className="font-bold text-primary">
-                {tp("breadcrumbListings")}
-              </Link>
-            </li>
-            {listing.species && speciesHref && (
-              <>
+            {trail.map(({ name, href: to }) => (
+              <Fragment key={name}>
                 <li aria-hidden="true">/</li>
                 <li>
-                  <Link href={speciesHref} className="font-bold text-primary">
-                    {listing.species.name}
+                  <Link href={to} className="font-bold text-primary">
+                    {name}
                   </Link>
                 </li>
-              </>
-            )}
+              </Fragment>
+            ))}
             <li aria-hidden="true">/</li>
             <li aria-current="page" className="font-bold text-heading">
               {title}

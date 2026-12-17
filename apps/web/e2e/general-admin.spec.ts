@@ -57,6 +57,19 @@ test.describe("genel sayfalar", () => {
       )
     }
 
+    // Görünen yol izi adresle aynı sırada; kayıp listesinde "sahiplendirme" demez.
+    for (const [path, trail] of [
+      ["/kedi-sahiplendirme/tekir", ["Anasayfa", "Kedi sahiplendirme", "Tekir"]],
+      ["/izmir-kedi-sahiplendirme/melez", ["Anasayfa", "Kedi sahiplendirme", "İzmir", "Melez"]],
+      ["/izmir-sahiplendirme", ["Anasayfa", "İzmir sahiplendirme"]],
+      ["/kedi-sahiplendirme?tip=kayip", ["Anasayfa", "Kedi ilanları"]],
+      ["/ilanlar", ["Anasayfa", "İlanlar"]],
+    ] as const) {
+      await page.goto(path)
+      const items = page.locator('nav[aria-label="breadcrumb"] li:not([aria-hidden])').filter({ visible: true })
+      await expect(items, path).toHaveText([...trail])
+    }
+
     for (const [from, to] of [
       ["/ilanlar/kopek", "/kopek-sahiplendirme"],
       ["/ilanlar/kedi/izmir?yas=yavru&utm_source=x", "/izmir-kedi-sahiplendirme?yas=yavru&utm_source=x"],

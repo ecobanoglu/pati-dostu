@@ -122,6 +122,9 @@ export function parseAdoptionSlug<S extends { slug: string }, C extends { slug: 
   return null
 }
 
+/** Irkın kısa adı: parantez ve "/" sonrası atılır ("Melez / Bilinmiyor" → "Melez"). */
+export const shortBreedName = (name: string) => name.split(/ \/ | \(/)[0] ?? name
+
 /** Tür ya da şehir seçili mi (adres /izmir-kedi-sahiplendirme biçiminde)? */
 const isPlacePage = (f: ListingFilters) => Boolean(f.species || f.city)
 

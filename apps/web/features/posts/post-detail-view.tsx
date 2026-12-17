@@ -1,4 +1,4 @@
-import { ArrowRight, ExternalLink } from "lucide-react"
+import { ArrowRight, ExternalLink, Info } from "lucide-react"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { getFormatter, getLocale, getTranslations } from "next-intl/server"
@@ -64,23 +64,40 @@ function AuthorAvatar({ author }: { author: PostDetailData["author"] }) {
   )
 }
 
-/** Kapağın altındaki kaynak satırı: fotoğrafçı (Commons sayfası) ve lisans bağlantısı. */
+/** Atıf şartı olmayan lisanslar (CC0, kamu malı): kaynak gösterilmez. */
+const NO_ATTRIBUTION = /^(cc0|public domain|pd\b)/i
+
+/**
+ * Kapağın köşesindeki küçük bilgi düğmesi: açılınca fotoğrafçı (Commons sayfası) ve lisans bağlantısı. CC BY / BY-SA
+ * lisansları atfı zorunlu tuttuğu için bilgi tümüyle kaldırılmaz, yalnız geri plana alınır.
+ */
 async function CoverCredit({ credit }: { credit: PhotoCreditData }) {
+  if (NO_ATTRIBUTION.test(credit.license)) return null
   const t = await getTranslations("Posts")
   const link = "underline underline-offset-2 hover:text-primary"
   return (
-    <figcaption className="mt-2 text-[13px] text-body">
-      <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className={link}>
-        {t("photoBy", { author: credit.author })} <span className="sr-only">{t("opensNewTab")}</span>
-      </a>
-      <span aria-hidden="true"> · </span>
-      {credit.licenseUrl ? (
-        <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer nofollow" className={link}>
-          {credit.license} <span className="sr-only">{t("opensNewTab")}</span>
-        </a>
-      ) : (
-        credit.license
-      )}
+    <figcaption className="absolute right-1 bottom-1 text-[13px]">
+      <details>
+        <summary className="flex size-tap cursor-pointer list-none items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+          <span className="flex size-7 items-center justify-center rounded-full bg-background/85 text-heading shadow-pop">
+            <Info aria-hidden="true" className="size-4" />
+          </span>
+          <span className="sr-only">{t("photoInfo")}</span>
+        </summary>
+        <div className="absolute right-1 bottom-full w-max max-w-[min(20rem,80vw)] rounded-xl bg-background px-3 py-2 text-body shadow-pop">
+          <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className={link}>
+            {t("photoBy", { author: credit.author })} <span className="sr-only">{t("opensNewTab")}</span>
+          </a>
+          <span aria-hidden="true"> · </span>
+          {credit.licenseUrl ? (
+            <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer nofollow" className={link}>
+              {credit.license} <span className="sr-only">{t("opensNewTab")}</span>
+            </a>
+          ) : (
+            credit.license
+          )}
+        </div>
+      </details>
     </figcaption>
   )
 }
@@ -209,7 +226,7 @@ export async function PostDetailView({ type, params }: { type: PostType; params:
         <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-8 lg:mt-7 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
           <div className="grid content-start gap-6">
             {/* Kapak içerik sütununda, 16:9 (önerilen kapak 1600×900): geniş ekranda tüm genişliğe yayılıp kırpılmasın. */}
-            <figure>
+            <figure className="relative">
               <PostCover post={post} priority className="aspect-[16/9] w-full rounded-card object-[50%_30%]" />
               {post.coverCredit && <CoverCredit credit={post.coverCredit} />}
             </figure>

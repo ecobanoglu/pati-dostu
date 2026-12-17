@@ -14,6 +14,7 @@ import {
   type ListingFilters,
   parseAdoptionSlug,
   parseFilters,
+  shortBreedName,
   toApiQuery,
 } from "@/lib/listing-filters"
 import { getListings } from "@/lib/listings"
@@ -91,7 +92,7 @@ function animalName({ species, city, breed }: Place, locale: Locale): string {
   const kind = species?.name ?? ""
   const lower = kind.toLocaleLowerCase(locale)
   if (!breed) return city ? lower : kind
-  const name = breed.name.split(/ \/ | \(/)[0] ?? breed.name
+  const name = shortBreedName(breed.name)
   return breed.slug === MIXED_BREED ? `${name} ${lower}` : name
 }
 
@@ -191,17 +192,27 @@ export async function ListingsView({
   const named = (items: Array<{ id: string; name: string; slug: string }>) =>
     items.map(({ id, name, slug }) => ({ id, name, slug }))
 
-  // Yol izi: Anasayfa › İlanlar › Kedi › İzmir › Tekir. Kayıp / bulunan listesinde bağlantılar seçili tipi korur.
+  // Yol izi adresle aynı sırada: Anasayfa › Kedi sahiplendirme › İzmir › Tekir (tür / şehir yoksa Anasayfa › İlanlar).
+  // Kayıp / bulunan listesinde ilk parça "Kedi ilanları" olur, bağlantılar seçili tipi korur.
+  const rootName = (name: string) =>
+    adoption ? t("breadcrumbAdoption", { name }) : t("titleSpecies", { species: name })
   const base: ListingFilters = { ...emptyFilters, type: adoption ? [] : filters.type }
   const trail = [
-    ...(speciesItem ? [{ name: speciesItem.name, href: filtersHref({ ...base, species: speciesItem.slug }) }] : []),
+    ...(speciesItem
+      ? [{ name: rootName(speciesItem.name), href: filtersHref({ ...base, species: speciesItem.slug }) }]
+      : []),
     ...(cityItem
-      ? [{ name: cityItem.name, href: filtersHref({ ...base, species: filters.species, city: cityItem.slug }) }]
+      ? [
+          {
+            name: speciesItem ? cityItem.name : rootName(cityItem.name),
+            href: filtersHref({ ...base, species: filters.species, city: cityItem.slug }),
+          },
+        ]
       : []),
     ...(breedItem
       ? [
           {
-            name: breedItem.name,
+            name: shortBreedName(breedItem.name),
             href: filtersHref({ ...base, species: filters.species, city: filters.city, breed: breedItem.slug }),
           },
         ]
@@ -210,7 +221,6 @@ export async function ListingsView({
   const crumbs = adoption
     ? breadcrumbLd([
         { name: t("breadcrumbHome"), url: localizedUrl("/", locale) },
-        { name: t("breadcrumbListings"), url: localizedUrl("/listings", locale) },
         ...trail.map(({ name, href }) => ({ name, url: localizedUrl(href, locale) })),
       ])
     : null
@@ -227,18 +237,14 @@ export async function ListingsView({
                   {t("breadcrumbHome")}
                 </Link>
               </li>
-              <li aria-hidden="true">/</li>
-              <li>
-                {trail.length > 0 ? (
-                  <Link href="/listings" className="font-bold text-primary">
+              {trail.length === 0 && (
+                <>
+                  <li aria-hidden="true">/</li>
+                  <li aria-current="page" className="text-heading">
                     {t("breadcrumbListings")}
-                  </Link>
-                ) : (
-                  <span aria-current="page" className="text-heading">
-                    {t("breadcrumbListings")}
-                  </span>
-                )}
-              </li>
+                  </li>
+                </>
+              )}
               {trail.map(({ name, href }, i) => (
                 <Fragment key={name}>
                   <li aria-hidden="true">/</li>

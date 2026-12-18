@@ -1820,7 +1820,7 @@
   "OrgApplication": {
     "metaTitle": "Organization application",
     "title": "Organization application",
-    "subtitle": "Open a verified profile on Pati Dostu as a veterinary clinic or shelter.",
+    "subtitle": "Open a verified organization account on Pati Dostu as a veterinary clinic or shelter.",
     "asideLabel": "About the application",
     "verifyFirst": "Verify your email address before sending an application.",
     "verifyLink": "Send verification email",
@@ -2459,7 +2459,7 @@
       "values": {
         "free": {
           "title": "Completely free",
-          "text": "Listings, messaging and organization profiles are free; there are no ads or paid boosts."
+          "text": "Listings, messaging and organization accounts are free; there are no ads or paid boosts."
         },
         "welfare": {
           "title": "Animal welfare first",
@@ -2475,7 +2475,7 @@
         }
       },
       "ctaTitle": "Are you a clinic or a shelter?",
-      "ctaText": "Open a verified profile; publish your listings and answer questions in the community as an expert.",
+      "ctaText": "Open a verified organization account; publish your listings and answer questions in the community as an expert.",
       "ctaApply": "Organization application",
       "ctaContact": "Write to us"
     },
@@ -2496,7 +2496,7 @@
         },
         "lost": {
           "title": "Quick help for lost pets",
-          "text": "With last-seen locations, shareable poster images and notifications, we help lost and found animals get back home."
+          "text": "With last-seen locations and shareable poster images, we help lost and found animals get back home."
         },
         "safe": {
           "title": "Safe communication",
@@ -2508,7 +2508,7 @@
         "foster": "Become a foster: open your home to an animal until it is adopted.",
         "share": "Share listings: with share images, a listing reaches more people.",
         "community": "Share your experience: answer questions in the community.",
-        "organization": "Join with your organization: clinics and shelters can open a verified profile for free."
+        "organization": "Join with your organization: clinics and shelters can open a verified account for free."
       },
       "browse": "Browse listings",
       "post": "Post a listing"
@@ -2568,7 +2568,7 @@
       "items": {
         "free": {
           "q": "Is Pati Dostu paid?",
-          "a": "No. Posting listings, messaging and opening an organization profile are completely free. There are no ads or paid boosts."
+          "a": "No. Posting listings, messaging and opening an organization account are completely free. There are no ads or paid boosts."
         },
         "who": {
           "q": "Who runs Pati Dostu?",
@@ -2580,7 +2580,7 @@
         },
         "sale": {
           "q": "Can I sell an animal?",
-          "a": "No. Listings that ask for a fee, deposit or costs are not published. If you see such a request, report the listing or the message."
+          "a": "No. Listings that ask for a fee, deposit or costs are not published. If you see such a request, report the listing or the user who wrote to you."
         },
         "adopted": {
           "q": "What should I do when my friend finds a home?",
@@ -2592,11 +2592,11 @@
         },
         "phone": {
           "q": "Is my phone number visible?",
-          "a": "Not by default; communication happens through on-site messaging. If you turn on \"Show my phone\" on a listing, signed-in users can see your number. If \"Let non-members see my number\" is on, visitors can also see it after confirming they're not a robot; you can turn this off in the listing form. Phone numbers never appear on share images."
+          "a": "Not by default; communication happens through on-site messaging. If you turn on \"Show my phone on the listing\", signed-in users can see your number. If \"Let non-members see my number\" is on, visitors can also see it after confirming they're not a robot; you can turn this off in the listing form. Phone numbers never appear on share images."
         },
         "report": {
           "q": "How do I report a suspicious listing or message?",
-          "a": "Use the \"Report\" link on the listing page, a comment or the conversation header. Only the Pati Dostu team sees your report; the reported person isn't told who you are."
+          "a": "Use the report button on the listing page or next to a comment. If you received a disturbing message, report the user with the button at the top of the conversation and describe what happened. Only the Pati Dostu team sees your report; the reported person isn't told who you are."
         },
         "safeAdoption": {
           "q": "What should I watch out for when adopting?",
@@ -2620,7 +2620,7 @@
         },
         "delete": {
           "q": "How do I delete my account?",
-          "a": "From the \"Delete account\" section on My account › Profile and settings. Your account is closed immediately; your listings go offline and your personal details are deleted."
+          "a": "From the \"Delete account\" section on My account › Profile and settings. Your account is closed immediately; your listings and comments go offline, and your name, email, phone and photo are deleted. Your messages and community posts remain under the name \"Deleted user\"."
         }
       }
     }
@@ -2736,7 +2736,7 @@
   "LlmsTxt": {
     "summary": "Pati Dostu (patidostu.org) is a free, purely non-profit platform in Türkiye that brings together adoption, foster home, lost and found pet listings, a community Q&A, and blog posts and news on pet care.",
     "facts": {
-      "free": "Posting listings, messaging and creating an organization profile are free; there are no ads, paid listings or donation brokering.",
+      "free": "Posting listings, messaging and creating an organization account are free; there are no ads, paid listings or donation brokering.",
       "noSale": "Selling animals is forbidden: listings with a fee, deposit or sale are not published.",
       "review": "Every listing is reviewed by the team before publishing; only approved listings are shown.",
       "phone": "Phone numbers are hidden by default; contact happens through on-site messaging.",

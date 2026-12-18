@@ -4,13 +4,12 @@ import { notFound } from "next/navigation"
 import { getFormatter, getLocale, getTranslations } from "next-intl/server"
 
 import { ShareBox } from "@/components/share/share-box"
-import { PdMark } from "@/components/brand/logo"
 import { extractToc, TiptapContent } from "@/components/content/tiptap"
 import { ViewTracker } from "@/components/tracking/view-tracker"
 import { Link, permanentRedirect } from "@/i18n/navigation"
 import type { Locale } from "@/i18n/routing"
-import { getPost, type PhotoCreditData, type PostDetailData } from "@/lib/posts"
-import { defaultOgImage, localizedUrl, pageAlternates, SITE_URL } from "@/lib/seo"
+import { getPost, type PhotoCreditData } from "@/lib/posts"
+import { defaultOgImage, localizedUrl, pageAlternates } from "@/lib/seo"
 import { JsonLd } from "@/components/seo/json-ld"
 import { breadcrumbLd, publisherLd } from "@/lib/structured-data"
 
@@ -45,23 +44,6 @@ export async function postMetadata(type: PostType, params: Params): Promise<Meta
         : { pathname: "/news/[slug]", params: { slug: post.slug } }
     ),
   }
-}
-
-/** Yazarın küçük resmi: fotoğrafı yoksa marka işareti (yazıları editör hesabı yayınlar). */
-function AuthorAvatar({ author }: { author: PostDetailData["author"] }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary"
-    >
-      {author.image ? (
-        // eslint-disable-next-line @next/next/no-img-element -- depo adresi (avatars/)
-        <img src={author.image} alt="" className="size-full object-cover" />
-      ) : (
-        <PdMark tone="dark" className="size-7" />
-      )}
-    </span>
-  )
 }
 
 /** Atıf şartı olmayan lisanslar (CC0, kamu malı): kaynak gösterilmez. */
@@ -152,7 +134,8 @@ export async function PostDetailView({ type, params }: { type: PostType; params:
           inLanguage: locale,
           ...(post.category ? { articleSection: post.category.name } : {}),
           ...(post.tags.length ? { keywords: post.tags.map((tag) => tag.name).join(", ") } : {}),
-          author: { "@type": "Person", name: post.author.name, worksFor: { "@id": `${SITE_URL}/#organization` } },
+          // Yazar adı sayfada gösterilmediği için (karar) yazar Pati Dostu kurumudur.
+          author: publisherLd(),
           publisher: publisherLd(),
           mainEntityOfPage: pageUrl,
         }}
@@ -208,12 +191,8 @@ export async function PostDetailView({ type, params }: { type: PostType; params:
           </p>
           <h1 className="text-h2 leading-tight font-extrabold text-heading lg:text-[46px]">{post.title}</h1>
           <p className="flex flex-wrap items-center gap-x-1 gap-y-1 text-sm text-body">
-            {isBlog && <AuthorAvatar author={post.author} />}
-            <span className={isBlog ? "ml-2 font-extrabold text-heading" : undefined}>
-              {isBlog ? post.author.name : date}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>{isBlog ? date : post.author.name}</span>
+            {/* Yazarın adı gösterilmez (karar): yalnız tarih ve okuma süresi. */}
+            <span>{date}</span>
             {post.readingTime && (
               <>
                 <span aria-hidden="true">·</span>

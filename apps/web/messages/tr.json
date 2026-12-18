@@ -1820,7 +1820,7 @@
   "OrgApplication": {
     "metaTitle": "Kurumsal başvuru",
     "title": "Kurumsal başvuru",
-    "subtitle": "Veteriner kliniği veya barınak olarak Pati Dostu'da doğrulanmış profil açın.",
+    "subtitle": "Veteriner kliniği veya barınak olarak Pati Dostu'da doğrulanmış kurum hesabı açın.",
     "asideLabel": "Başvuru hakkında",
     "verifyFirst": "Başvuru göndermek için önce e-posta adresinizi doğrulayın.",
     "verifyLink": "Doğrulama e-postası gönder",
@@ -2459,7 +2459,7 @@
       "values": {
         "free": {
           "title": "Tamamen ücretsiz",
-          "text": "İlan, mesajlaşma ve kurum profilleri ücretsizdir; reklam ve ücretli öne çıkarma yoktur."
+          "text": "İlan, mesajlaşma ve kurum hesapları ücretsizdir; reklam ve ücretli öne çıkarma yoktur."
         },
         "welfare": {
           "title": "Önce hayvan refahı",
@@ -2475,7 +2475,7 @@
         }
       },
       "ctaTitle": "Klinik veya barınak mısınız?",
-      "ctaText": "Doğrulanmış profil açın; ilanlarınızı yayınlayın, toplulukta uzman olarak sorulara cevap verin.",
+      "ctaText": "Doğrulanmış kurum hesabı açın; ilanlarınızı yayınlayın, toplulukta uzman olarak sorulara cevap verin.",
       "ctaApply": "Kurumsal başvuru",
       "ctaContact": "Bize yazın"
     },
@@ -2496,7 +2496,7 @@
         },
         "lost": {
           "title": "Kayıplar için hızlı yardım",
-          "text": "Kayıp ve bulunan ilanları için son görülme yeri, sosyal medyada paylaşılabilen afiş görselleri ve bildirimlerle hayvanların evlerine dönmesine yardım ediyoruz."
+          "text": "Kayıp ve bulunan ilanları için son görülme yeri ve sosyal medyada paylaşılabilen afiş görselleriyle hayvanların evlerine dönmesine yardım ediyoruz."
         },
         "safe": {
           "title": "Güvenli iletişim",
@@ -2508,7 +2508,7 @@
         "foster": "Geçici yuva olun: sahiplenilene kadar bir hayvana evinizi açın.",
         "share": "İlanları paylaşın: paylaşım görselleriyle bir ilan daha fazla kişiye ulaşır.",
         "community": "Deneyiminizi paylaşın: toplulukta soruları cevaplayın.",
-        "organization": "Kurumunuzla katılın: klinik ve barınaklar ücretsiz doğrulanmış profil açabilir."
+        "organization": "Kurumunuzla katılın: klinik ve barınaklar ücretsiz doğrulanmış hesap açabilir."
       },
       "browse": "İlanlara göz at",
       "post": "İlan ver"
@@ -2561,14 +2561,14 @@
       },
       "results": "{count, plural, =0 {Soru bulunamadı} other {# soru}}",
       "empty": "Aramanıza uyan soru bulunamadı.",
-      "ctaTitle": "Cevabını bulamadın mı?",
-      "ctaText": "Topluluğa sor ya da bize yaz.",
+      "ctaTitle": "Cevabınızı bulamadınız mı?",
+      "ctaText": "Topluluğa sorun ya da bize yazın.",
       "askCommunity": "Topluluğa sor",
       "contact": "İletişim",
       "items": {
         "free": {
           "q": "Pati Dostu ücretli mi?",
-          "a": "Hayır. İlan vermek, mesajlaşmak ve kurum profili açmak tamamen ücretsizdir. Reklam veya ücretli öne çıkarma yoktur."
+          "a": "Hayır. İlan vermek, mesajlaşmak ve kurum hesabı açmak tamamen ücretsizdir. Reklam veya ücretli öne çıkarma yoktur."
         },
         "who": {
           "q": "Pati Dostu'yu kim yürütüyor?",
@@ -2580,7 +2580,7 @@
         },
         "sale": {
           "q": "Hayvan satışı yapabilir miyim?",
-          "a": "Hayır. Ücret, kapora veya masraf karşılığı isteyen ilanlar yayınlanmaz. Böyle bir talep görürseniz ilanı ya da mesajı şikayet edin."
+          "a": "Hayır. Ücret, kapora veya masraf karşılığı isteyen ilanlar yayınlanmaz. Böyle bir talep görürseniz ilanı ya da size yazan kullanıcıyı şikayet edin."
         },
         "adopted": {
           "q": "Dostum yuvasını bulunca ne yapmalıyım?",
@@ -2592,11 +2592,11 @@
         },
         "phone": {
           "q": "Telefon numaram görünür mü?",
-          "a": "Varsayılan olarak hayır; iletişim site içi mesajlaşmayla olur. İlanda \"Telefonumu göster\"i açarsanız giriş yapmış kullanıcılar numaranızı görebilir. \"Üye olmayanlar da görebilsin\" seçeneği açıksa ziyaretçiler de robot olmadıklarını doğrulayarak görebilir; bu seçeneği ilan formunda kapatabilirsiniz. Paylaşım görsellerinde telefon numarası hiçbir zaman yer almaz."
+          "a": "Varsayılan olarak hayır; iletişim site içi mesajlaşmayla olur. \"Telefonumu ilanda göster\" seçeneğini açarsanız giriş yapmış kullanıcılar numaranızı görebilir. \"Üye olmayanlar da numaramı görebilsin\" seçeneği açıksa ziyaretçiler de robot olmadıklarını doğrulayarak görebilir; bu seçeneği ilan formunda kapatabilirsiniz. Paylaşım görsellerinde telefon numarası hiçbir zaman yer almaz."
         },
         "report": {
           "q": "Şüpheli bir ilan veya mesajı nasıl bildiririm?",
-          "a": "İlan sayfasındaki, yorumdaki ya da konuşma başlığındaki \"Şikayet et\" bağlantısını kullanın. Şikayetinizi yalnızca Pati Dostu ekibi görür; şikayet edilen kişiye kim olduğunuz söylenmez."
+          "a": "İlan için ilan sayfasındaki, yorum için yorumun yanındaki şikayet düğmesini kullanın. Rahatsız edici bir mesaj aldıysanız konuşmanın üstündeki düğmeyle yazan kullanıcıyı şikayet edip açıklamaya ne olduğunu yazın. Şikayetinizi yalnızca Pati Dostu ekibi görür; şikayet edilen kişiye kim olduğunuz söylenmez."
         },
         "safeAdoption": {
           "q": "Sahiplenirken nelere dikkat etmeliyim?",
@@ -2620,7 +2620,7 @@
         },
         "delete": {
           "q": "Hesabımı nasıl silerim?",
-          "a": "Hesabım › Profil ve ayarlar sayfasındaki \"Hesabı sil\" bölümünden. Hesabınız hemen kapatılır; ilanlarınız yayından kalkar, kişisel bilgileriniz silinir."
+          "a": "Hesabım › Profil ve ayarlar sayfasındaki \"Hesabı sil\" bölümünden. Hesabınız hemen kapatılır; ilanlarınız ve yorumlarınız yayından kalkar; adınız, e-postanız, telefonunuz ve fotoğrafınız silinir. Mesajlarınız ve topluluk yazılarınız \"Silinmiş kullanıcı\" adıyla kalır."
         }
       }
     }
@@ -2736,7 +2736,7 @@
   "LlmsTxt": {
     "summary": "Pati Dostu (patidostu.org), Türkiye'de sahiplendirme, geçici yuva, kayıp ve bulunan hayvan ilanlarını, topluluk soru-cevabını ve evcil hayvan bakımı üzerine blog yazılarıyla haberleri bir araya getiren, tamamen sosyal sorumluluk amaçlı ücretsiz bir platformdur.",
     "facts": {
-      "free": "İlan vermek, mesajlaşmak ve kurum profili açmak ücretsizdir; reklam, ücretli ilan veya bağış aracılığı yoktur.",
+      "free": "İlan vermek, mesajlaşmak ve kurum hesabı açmak ücretsizdir; reklam, ücretli ilan veya bağış aracılığı yoktur.",
       "noSale": "Hayvan satışı yasaktır: ücret, kapora veya satış içeren ilan yayınlanmaz.",
       "review": "Her ilan yayından önce ekip tarafından incelenir; yalnız onaylanan ilanlar yayında görünür.",
       "phone": "Telefon numaraları varsayılan olarak gizlidir; iletişim site içi mesajlaşmayla kurulur.",

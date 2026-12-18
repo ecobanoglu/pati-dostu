@@ -96,7 +96,7 @@ export function BlogCard({ post, headingLevel = 2 }: { post: PostCardData; headi
   )
 }
 
-/** Öne çıkan yazı (blog ilk sayfası, masaüstünde iki sütun): "Öne çıkan" rozeti, kategori · okuma süresi, yazar · tarih. */
+/** Öne çıkan yazı (blog ilk sayfası, masaüstünde iki sütun): "Öne çıkan" rozeti, kategori · okuma süresi, tarih (yazar adı gösterilmez — karar). */
 export function FeaturedCard({ post }: { post: PostCardData }) {
   const t = useTranslations("Posts")
   const format = useFormatter()
@@ -118,9 +118,7 @@ export function FeaturedCard({ post }: { post: PostCardData }) {
           </Link>
         </h2>
         {post.excerpt && <p className="text-base text-primary">{post.excerpt}</p>}
-        <p className="text-[13px] text-primary">
-          {post.author.name} · {format.dateTime(new Date(post.publishedAt), { dateStyle: "long" })}
-        </p>
+        <p className="text-[13px] text-primary">{format.dateTime(new Date(post.publishedAt), { dateStyle: "long" })}</p>
       </div>
     </article>
   )

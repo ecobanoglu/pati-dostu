@@ -2598,6 +2598,14 @@
           "q": "How do I report a suspicious listing or message?",
           "a": "Use the report button on the listing page or next to a comment. If you received a disturbing message, report the user with the button at the top of the conversation and describe what happened. Only the Pati Dostu team sees your report; the reported person isn't told who you are."
         },
+        "foster": {
+          "q": "What is a foster home?",
+          "a": "It means caring for an animal in your home until it finds a permanent family or its owner can look after it again. Choose a suitable \"Foster\" listing and message its owner. Before you start, agree on how long it will last, who pays for food and vet costs, and whom to call in an emergency."
+        },
+        "safeRehoming": {
+          "q": "What should I watch out for when rehoming my pet?",
+          "a": "Take your time; ask applicants about their living conditions, other animals at home and past experience, and see the new home if you can. Be open about your pet's health and habits, and hand over the vaccination record. If your pet is microchipped, ask your vet how to register the change of owner. Don't ask for a fee or deposit; such listings are not published."
+        },
         "safeAdoption": {
           "q": "What should I watch out for when adopting?",
           "a": "Don't decide without seeing the animal and learning about its health; hold the first meeting in a public place. Never pay anyone asking for a fee, deposit or shipping costs, and report the listing."
@@ -2651,11 +2659,11 @@
     "submit": "Send",
     "sending": "Sending…",
     "sentTitle": "We received your message",
-    "sentText": "Thank you! We usually reply to your email within 2 business days.",
+    "sentText": "Thank you! We'll reply to your email as soon as we can.",
     "sendAnother": "Send another message",
     "channelsTitle": "Other channels",
     "social": "Instagram, X, Facebook, YouTube:",
-    "responseTime": "We're a volunteer team, so we don't have a phone line. We usually reply within 2 business days.",
+    "responseTime": "We're a volunteer team, so we don't have a phone line. We'll reply to your message as soon as we can.",
     "urgentTitle": "Is it an emergency?",
     "urgentText": "For an injured or endangered animal, contact the nearest vet or your municipality's veterinary services.",
     "faq": "Frequently asked questions"

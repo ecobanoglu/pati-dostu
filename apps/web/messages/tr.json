@@ -2598,6 +2598,14 @@
           "q": "Şüpheli bir ilan veya mesajı nasıl bildiririm?",
           "a": "İlan için ilan sayfasındaki, yorum için yorumun yanındaki şikayet düğmesini kullanın. Rahatsız edici bir mesaj aldıysanız konuşmanın üstündeki düğmeyle yazan kullanıcıyı şikayet edip açıklamaya ne olduğunu yazın. Şikayetinizi yalnızca Pati Dostu ekibi görür; şikayet edilen kişiye kim olduğunuz söylenmez."
         },
+        "foster": {
+          "q": "Geçici yuva nedir?",
+          "a": "Bir hayvana kalıcı ailesini bulana ya da sahibi yeniden bakabilecek duruma gelene kadar evinizde bakmanızdır. \"Geçici Yuva\" ilanlarından size uygun birini seçip ilan sahibine mesaj gönderebilirsiniz. Başlamadan önce ne kadar süreceğini, mama ve veteriner masraflarını kimin karşılayacağını ve acil bir durumda kimi arayacağınızı netleştirin."
+        },
+        "safeRehoming": {
+          "q": "Dostumu sahiplendirirken nelere dikkat etmeliyim?",
+          "a": "Acele etmeyin; başvuran kişiye yaşam koşullarını, evdeki diğer hayvanları ve daha önceki deneyimini sorun, mümkünse yaşayacağı evi görün. Sağlık durumunu ve alışkanlıklarını açıkça anlatın, aşı karnesini teslim edin. Mikroçipliyse sahip değişikliğinin kayda geçmesi için veterinerinize danışın. Ücret ya da kapora istemeyin; bu ilanlar yayınlanmaz."
+        },
         "safeAdoption": {
           "q": "Sahiplenirken nelere dikkat etmeliyim?",
           "a": "Hayvanı görmeden ve sağlık bilgilerini öğrenmeden karar vermeyin; ilk görüşmeyi kalabalık bir yerde yapın. Ücret, kapora veya kargo masrafı isteyenlere ödeme yapmayın ve ilanı şikayet edin."
@@ -2651,11 +2659,11 @@
     "submit": "Gönder",
     "sending": "Gönderiliyor…",
     "sentTitle": "Mesajınız bize ulaştı",
-    "sentText": "Teşekkürler! Genellikle 2 iş günü içinde e-posta adresinize yanıt veriyoruz.",
+    "sentText": "Teşekkürler! En kısa sürede e-posta adresinize yanıt vereceğiz.",
     "sendAnother": "Yeni mesaj gönder",
     "channelsTitle": "Diğer kanallar",
     "social": "Instagram, X, Facebook, YouTube:",
-    "responseTime": "Gönüllü bir ekip olduğumuz için telefon hattımız yok. Genellikle 2 iş günü içinde yanıtlıyoruz.",
+    "responseTime": "Gönüllü bir ekip olduğumuz için telefon hattımız yok. Mesajınızı en kısa sürede yanıtlarız.",
     "urgentTitle": "Acil bir durum mu?",
     "urgentText": "Yaralı veya tehlikedeki bir hayvan için en yakın veterinere ya da belediyenizin veteriner işleri müdürlüğüne başvurun.",
     "faq": "Sık sorulan sorular"

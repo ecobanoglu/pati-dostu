@@ -14,7 +14,10 @@ export const InjectDb = () => Inject(DB)
     {
       provide: DB,
       // Vercel Function başına küçük havuz; Supabase pooler bağlantıları paylaştırır.
-      useFactory: (): Database => createDb(env.DATABASE_URL, { max: env.NODE_ENV === "production" ? 1 : 10 }),
+      // Sorgu süresi Vercel'in 30 sn sınırından kısa: veritabanı yanıt vermezse istek CORS başlığı olmayan 504 yerine
+      // API'nin kendi hata yanıtıyla biter ve neden günlüğe düşer.
+      useFactory: (): Database =>
+        createDb(env.DATABASE_URL, { max: env.NODE_ENV === "production" ? 1 : 10, queryTimeout: 15 }),
     },
   ],
   exports: [DB],
